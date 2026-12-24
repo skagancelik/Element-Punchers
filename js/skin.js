@@ -24,6 +24,18 @@
   vec3 metal(vec3 p,vec3 c,float r){ float n=fbm(p*vec3(26.,70.,26.)); cMe=1.; cRo=r+.2*(n-.4); cH=fbm(p*60.)*.0008; return c*(.8+.3*n); }
   vec3 fiber(vec3 p,vec3 c){ vec2 q=vec2(p.x+p.z,p.y)*110.; float a=step(.5,fract((floor(q.x)+floor(q.y))*.25)); vec2 f=fract(q); float b=a>.5?sin(f.x*3.14):sin(f.y*3.14); cRo=mix(.24,.5,a); cMe=.35; cH=b*.0011; return c*(.55+.6*b*(.6+.4*a)); }
   vec3 eye(vec3 p,vec3 ir,float gl){ vec2 q=vec2(abs(p.x)-.0276,p.y-1.6658); float d=length(q)*1000.; cRo=.08; vec3 c=vec3(.82,.8,.78)*smoothstep(15.,7.,d); c=mix(c,ir*(.5+.6*smoothstep(1.5,5.5,d)),1.-smoothstep(5.6,6.3,d)); c=mix(c,vec3(.01),1.-smoothstep(2.1,2.7,d)); cEm+=ir*gl*(1.-smoothstep(4.,6.6,d))*smoothstep(1.8,2.6,d); return c; }
+  // Kenar: yüzeyin en kıvrık yerleri. Zırhta aşınma ve yaldız buraya düşer
+  float edg(){ return smoothstep(45.,150.,length(fwidth(vNb))/max(length(fwidth(vP)),1e-5))*smoothstep(.45,.8,vAO); }
+  // Kıvrım bezeme: karo başına bir sarmal ve çember
+  float fil(vec2 q){ vec2 i=floor(q),f=fract(q)-.5; float s=mod(i.x+i.y,2.)*2.-1.,r=length(f),a=atan(f.y,f.x*s),w=fwidth(q.y)+fwidth(q.x)*.5; float v=abs(fract(r*3.1-a/6.2832)-.5); float o=(1.-smoothstep(.11,.17+w*2.,v))*step(r,.44)*smoothstep(.04,.1,r); return max(o,1.-smoothstep(.022,.05+w,abs(r-.47)))*(1.-smoothstep(.12,.4,w)); }
+  // Pul dizisi: her pulun alt ucu yükselir
+  float scl(vec2 q){ q.x+=.5*mod(floor(q.y),2.); vec2 f=fract(q); float d=length(vec2((f.x-.5)*1.2,(1.-f.y)*.92)); return d>.8?.12:d/.8; }
+  vec3 plate(vec3 p,vec3 c,vec3 tr,float r){ vec3 m=metal(p,c,r); float e=edg(),d=smoothstep(.8,.35,vAO); float sc=line(vn(p*vec3(140.,12.,140.))-.5,.01)*.35; m=mix(m,tr,e*.9); cRo=clamp(mix(cRo,.2,e)+d*.3+sc*.2,.05,1.); return m*(1.-d*.6)*(1.-sc*.25); }
+  vec3 engr(vec3 p,vec3 c,vec3 tr,float r,float s){ vec3 m=plate(p,c,tr,r); float w=fil(vec2(p.x+p.z*.7,p.y)*s); w*=smoothstep(.46,.64,vn(p*6.5+5.))*step(p.y,1.5); cH-=w*.0011; return mix(m,m*.35+tr*.3,w*.6); }
+  vec3 broc(vec3 p,vec3 c,vec3 tr,float s){ float w=fil(vec2(p.x+p.z*.8,p.y)*s); vec3 m=cloth(p,c,620.); w*=.5; cMe=w; cRo=mix(.74,.34,w); cH+=w*.0007; return mix(m,tr,w*.8); }
+  vec3 mail(vec3 p,vec3 c){ vec2 q=vec2(p.x+p.z,p.y)*150.; float h=sin(q.x)*sin(q.y+1.57*step(0.,sin(q.x))); cMe=.85; cRo=.4; cH=h*.0007; return c*(.6+.4*h); }
+  // Dikişli dövüş tulumu: panel derzleri ve ince kabartma örgü
+  vec3 suit(vec3 p,vec3 c){ float x=hexE(vec2(p.x+p.z,p.y)*70.),t=armT(p); cRo=.5; cMe=.08; float sm=t>0.?line(p.z+.02,.0022):line(abs(p.x)-(.055+.25*abs(p.y-1.18)),.0022)+line(p.z-.0,.0022)*step(.1,abs(p.x)); cH=.0009*st(.07,x)-sm*.002+fbm(vec3(p.x*9.,p.y*3.,p.z*9.))*.004; return c*(.7+.4*fbm(p*12.))*(1.-.6*saturate(sm)); }
   `;
   // surf: vec3 surf(vec3 p, float k) gövdesi. k parça numarası (body.js PART)
   EP.skinMat = function (surf) {

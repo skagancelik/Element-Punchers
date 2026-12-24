@@ -5,6 +5,8 @@ Elementlerin dövüştüğü tarayıcı oyunu. Dövüş yandan görülür ve iki
 ## Değişmez kurallar
 
 - Görsel yön: ciddi, sinematik bir dövüş oyunu. Çocuk oyunu ya da çizgi film gibi görünmez, dövüşçüler gülmez. Derinlikli mekan, belirgin dövüşçüler, bol efekt ve yakın çekim.
+- Dövüşçülerin hepsi tam kıyafetli ve maskelidir, çıplak ten görünmez. Hidrojen, Oksijen, Helyum ve Neon kadındır (`cast.js` içinde `f: 1`).
+- Her hareketin sesi vardır. Dövüşçüler nefes ve bağırışla ses çıkarır, söz söylemez, komik ses çıkarmaz.
 - Asıl amaç eğlence. Kimya tadımlıktır: dövüşte açıklama yazısı, maç sonunda bilgi ekranı ve laboratuvar defteri yok. Yalnızca element vuruşuyla biten maçta bileşiğin formülü ve adı görünür.
 - Bilgi diye gösterilen her cümle (`js/data.js` içindeki `compounds`, `noReaction` ve `moveText` ikinci sütunu) bilimsel olarak doğru olmalı. Emin değilsen kaynaktan doğrula. Oyun kuralı olan şeyi öyle yaz.
 - Can herkeste eşit. Bir hamle her rakibe aynı hasarı verir, element eşleşmesi yalnızca görüntüyü değiştirir. Testler bunu denetler.
@@ -20,10 +22,10 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 - `js/ai.js`: bilgisayar rakip. Yalnızca tuş maskesi döndürür, duruma dokunmaz.
 - `js/data.js`: dövüşçü metinleri, bileşikler, hamle açıklamaları.
 - `js/mesh.js`: uzaklık alanından ağ üretir. `js/body.js`: insan gövdesi, eller ve yüz. `js/pose.js`: pozlar ve hareketler. `js/rig.js`: iskelet, ters kinematik, kumaş şeritler. `js/skin.js`: gölgelendirici ortak kodu.
-- `js/cast.js`: sekiz dövüşçünün oranları, kıyafeti, yüzey kodu ve renkleri.
+- `js/cast.js`: sekiz dövüşçünün oranları, kıyafeti, yüzey kodu ve renkleri. Zırh parçaları dosyanın başındaki yardımcılarla kurulur (`cuir`, `pauld`, `gaunt`, `cuisse`, `visage`); `skin.js` içindeki `plate`, `suit`, `mail`, `broc` dokuları boyar.
 - `js/arena.js`: üç mekan, ışık, seyirci ve yansıtan zemin.
 - `js/view.js`: sahne, kamera, dövüşçü canlandırması ve son görüntü işlemleri (parlama, alan derinliği, renk). Kaliteyi kare hızına göre kendisi ayarlar.
-- `js/vfx.js`: vuruş, element ve süper efektleri. `js/audio.js`: müzik ve ses. Kayıtlar `ses/` içinde, eksik kalanı kodla üretilir.
+- `js/vfx.js`: vuruş, element ve süper efektleri. `js/audio.js`: müzik ve ses. Kayıtlar `ses/` içinde, eksik kalanı kodla üretilir. Dövüşçü sesleri `ses/dovuscu-<simge>.mp3` (Gemini ses modeliyle üretildi), bölümlerin yeri `VOX` tablosunda. `GEAR` kıyafetin hışırtısını ve adım ağırlığını belirler.
 - `js/main.js`: ekranlar, girdi, kayıt, döngü, kamera çekimleri ve göstergeler. Göstergeler `#ui`, sahne `#gl` tuvaline çizilir.
 
 Birim: `EP.PX = 1/70` motor pikselini metreye çevirir, `EP.wx(px)` sahnedeki yatay konumu verir.
@@ -34,7 +36,7 @@ Birim: `EP.PX = 1/70` motor pikselini metreye çevirir, `EP.wx(px)` sahnedeki ya
 
 ## Yeni dövüşçü eklemek
 
-`moves.js` (M ve stats), `engine.js` (GROUP), `ai.js` (STYLE ve süper menzili), `data.js` (info, order, moveText, her rakiple bileşik ya da noReaction), `cast.js` (gövde, kıyafet, renk), gerekirse `pose.js` ve `vfx.js`.
+`moves.js` (M ve stats), `engine.js` (GROUP), `ai.js` (STYLE ve süper menzili), `data.js` (info, order, moveText, her rakiple bileşik ya da noReaction), `cast.js` (gövde, kıyafet, renk), `audio.js` (VOX, GEAR ve ses kaydı), gerekirse `pose.js` ve `vfx.js`.
 
 ## Bitirmeden önce
 

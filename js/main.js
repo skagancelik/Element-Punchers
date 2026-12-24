@@ -196,7 +196,7 @@
         const el = s.last && s.last.el && !e.time, P = EP.pair(s.f[0].id, s.f[1].id); if (e.final && el && e.w >= 0 && P.c) fin = { P, t: 0, w: e.w };
       }
     }
-    V.tick(s, frozen);
+    V.tick(s, frozen); EP.audio.moves(s, frozen);
     for (const i of [0, 1]) { if (combo[i] && --combo[i].t <= 0) combo[i] = null; if (ghost[i] > s.f[i].hp && !combo[1 - i]) ghost[i] = Math.max(s.f[i].hp, ghost[i] - 11); if (ghost[i] < s.f[i].hp) ghost[i] = s.f[i].hp; }
     if (big && ++big.t > big.life) big = null; tags = tags.filter((q) => ++q.t < q.b);
     if (s.phase === 'intro' && s.pt === (s.round === 1 ? 82 : 8)) { shout(s.round >= 3 ? 'SON RAUNT' : `${s.round}. RAUNT`, { life: s.round === 1 ? 24 : 84, size: 120 }); EP.audio.play('round'); }
