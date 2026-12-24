@@ -1,4 +1,4 @@
-// Dövüşçü malzemesi: ten, kumaş, metal, çatlak ve ışıyan boru desenleri doğrudan ekran kartında hesaplanır.
+// Dövüşçü malzemesi: çizim gibi iki tonlu gölge, bağlama duruşundan giydirilen boyalı doku ve kontur.
 (function (g) {
   const EP = (g.EP = g.EP || {}), T = g.THREE; if (!T) return;
   EP.glsl = `
@@ -10,53 +10,62 @@
   float line(float x,float w){ return 1.-smoothstep(w,w+fwidth(x)*1.2+.0008,abs(x)); }
   float st(float e,float x){ float w=fwidth(x)*.8+.0006; return smoothstep(e-w,e+w,x); }
   `;
+  const hex = (h) => new T.Color(h);
+  // Doku yaprağı (js/doku/*.js): bağlama duruşunda önden ve arkadan gövde, önden ve soldan baş.
+  // Kutular piksel [sol, üst, sağ, alt]; body ve head metre cinsinden kapsanan alan
+  EP.SHEET = { W: 3840, H: 2160, front: [0, 0, 1330, 2160], back: [1330, 0, 2660, 2160], hf: [2660, 0, 3740, 1080], hs: [2660, 1080, 3740, 2160], body: { x: 0.6158, y0: -0.05, y1: 1.95 }, head: { r: 0.23, y: 1.705, z: -0.01 }, face: { r: 0.15, y: 1.655, z: -0.005 } }; // face: ayrı yaprak, solda önden sağda yandan saçsız yüz
   const HEAD = `
-  varying vec3 vP; varying float vPart; varying float vAO; varying vec3 vNb;
-  uniform float uT,uFlash,uRim,uFade,uPow,uDark,uHue; uniform vec3 uRimC,uFlashC,uPowC;
-  float cRo=.6,cMe=0.,cH=0.,cFac=0.; vec3 cEm=vec3(0.);
+  varying vec3 vP; varying float vPart; varying float vAO; varying vec3 vNb; varying vec3 vCo; varying float vGl;
+  uniform float uT,uFlash,uFade,uPow,uDark,uHue,uHas,uIn; uniform vec3 uRimC,uFlashC,uPowC,cSkin,cHairA,cHairB,cCloth,cSec,cBoot,cGlow,cIn,cGlove; uniform sampler2D uTex,uFace; uniform float uHasF;
+  float cMe=0.,cTemple=0.; vec3 cEm=vec3(0.);
   `;
+  const S = EP.SHEET, f = (v) => v.toFixed(6), box = (b) => `vec4(${f(b[0] / S.W)},${f(1 - b[3] / S.H)},${f((b[2] - b[0]) / S.W)},${f((b[3] - b[1]) / S.H)})`;
   const FN = `
-  // kol boyunca uzaklık (omuzdan), kolda değilse -1
-  float armT(vec3 p){ vec2 q=vec2(abs(p.x)-.182,p.y-1.425); float t=dot(q,vec2(.581,-.814)),d=abs(dot(q,vec2(.814,.581))); return (t>-.02&&d<.085+.02*step(.3,t))?t:-1.; }
-  vec3 skin(vec3 p,vec3 c){ float n=fbm(p*38.),v=vn(p*9.); cRo=.46+n*.16; cH=vn(p*420.)*.00022+n*.0006; vec3 k=c*(.86+.24*n); k=mix(k,k*vec3(1.12,.8,.74),smoothstep(.45,.75,v)*.35); return k; }
-  vec3 cloth(vec3 p,vec3 c,float s){ float w=sin(p.x*s)*sin(p.y*s)*sin(p.z*s*.7+1.); cRo=.82; cMe=0.; float f=fbm(vec3(p.x*9.,p.y*3.,p.z*9.)); cH=w*.0004+f*.006; return c*(.72+.42*f+.06*w); }
-  vec3 leather(vec3 p,vec3 c){ float k=crack(p*130.); cRo=.46+.2*vn(p*30.); cH=min(k,.35)*.0012+fbm(p*14.)*.004; return c*(.75+.3*fbm(p*22.)); }
-  vec3 metal(vec3 p,vec3 c,float r){ float n=fbm(p*vec3(26.,70.,26.)); cMe=1.; cRo=r+.2*(n-.4); cH=fbm(p*60.)*.0008; return c*(.8+.3*n); }
-  vec3 fiber(vec3 p,vec3 c){ vec2 q=vec2(p.x+p.z,p.y)*110.; float a=step(.5,fract((floor(q.x)+floor(q.y))*.25)); vec2 f=fract(q); float b=a>.5?sin(f.x*3.14):sin(f.y*3.14); cRo=mix(.24,.5,a); cMe=.35; cH=b*.0011; return c*(.55+.6*b*(.6+.4*a)); }
-  vec3 eye(vec3 p,vec3 ir,float gl){ vec2 q=vec2(abs(p.x)-.0276,p.y-1.6658); float d=length(q)*1000.; cRo=.08; vec3 c=vec3(.82,.8,.78)*smoothstep(15.,7.,d); c=mix(c,ir*(.5+.6*smoothstep(1.5,5.5,d)),1.-smoothstep(5.6,6.3,d)); c=mix(c,vec3(.01),1.-smoothstep(2.1,2.7,d)); cEm+=ir*gl*(1.-smoothstep(4.,6.6,d))*smoothstep(1.8,2.6,d); return c; }
-  // Kenar: yüzeyin en kıvrık yerleri. Zırhta aşınma ve yaldız buraya düşer
-  float edg(){ return smoothstep(45.,150.,length(fwidth(vNb))/max(length(fwidth(vP)),1e-5))*smoothstep(.45,.8,vAO); }
-  // Kıvrım bezeme: karo başına bir sarmal ve çember
-  float fil(vec2 q){ vec2 i=floor(q),f=fract(q)-.5; float s=mod(i.x+i.y,2.)*2.-1.,r=length(f),a=atan(f.y,f.x*s),w=fwidth(q.y)+fwidth(q.x)*.5; float v=abs(fract(r*3.1-a/6.2832)-.5); float o=(1.-smoothstep(.11,.17+w*2.,v))*step(r,.44)*smoothstep(.04,.1,r); return max(o,1.-smoothstep(.022,.05+w,abs(r-.47)))*(1.-smoothstep(.12,.4,w)); }
-  // Pul dizisi: her pulun alt ucu yükselir
-  float scl(vec2 q){ q.x+=.5*mod(floor(q.y),2.); vec2 f=fract(q); float d=length(vec2((f.x-.5)*1.2,(1.-f.y)*.92)); return d>.8?.12:d/.8; }
-  vec3 plate(vec3 p,vec3 c,vec3 tr,float r){ vec3 m=metal(p,c,r); float e=edg(),d=smoothstep(.8,.35,vAO); float sc=line(vn(p*vec3(140.,12.,140.))-.5,.01)*.35; m=mix(m,tr,e*.9); cRo=clamp(mix(cRo,.2,e)+d*.3+sc*.2,.05,1.); return m*(1.-d*.6)*(1.-sc*.25); }
-  vec3 engr(vec3 p,vec3 c,vec3 tr,float r,float s){ vec3 m=plate(p,c,tr,r); float w=fil(vec2(p.x+p.z*.7,p.y)*s); w*=smoothstep(.46,.64,vn(p*6.5+5.))*step(p.y,1.5); cH-=w*.0011; return mix(m,m*.35+tr*.3,w*.6); }
-  vec3 broc(vec3 p,vec3 c,vec3 tr,float s){ float w=fil(vec2(p.x+p.z*.8,p.y)*s); vec3 m=cloth(p,c,620.); w*=.5; cMe=w; cRo=mix(.74,.34,w); cH+=w*.0007; return mix(m,tr,w*.8); }
-  vec3 mail(vec3 p,vec3 c){ vec2 q=vec2(p.x+p.z,p.y)*150.; float h=sin(q.x)*sin(q.y+1.57*step(0.,sin(q.x))); cMe=.85; cRo=.4; cH=h*.0007; return c*(.6+.4*h); }
-  // Dikişli dövüş tulumu: panel derzleri ve ince kabartma örgü
-  vec3 suit(vec3 p,vec3 c){ float x=hexE(vec2(p.x+p.z,p.y)*70.),t=armT(p); cRo=.5; cMe=.08; float sm=t>0.?line(p.z+.02,.0022):line(abs(p.x)-(.055+.25*abs(p.y-1.18)),.0022)+line(p.z-.0,.0022)*step(.1,abs(p.x)); cH=.0009*st(.07,x)-sm*.002+fbm(vec3(p.x*9.,p.y*3.,p.z*9.))*.004; return c*(.7+.4*fbm(p*12.))*(1.-.6*saturate(sm)); }
+  float hue3(vec3 a,vec3 b){ float x=a.r+a.g+a.b+.02,y=b.r+b.g+b.b+.02; return length(a/x-b/y)+.12*abs(sqrt(x)-sqrt(y)); }
+  vec4 pick(vec4 b,vec2 q){ q=clamp(q,.004,.996); return texture2D(uTex,b.xy+q*b.zw); }
+  vec4 face(vec3 p,vec3 n){ vec2 d=vec2(${f(2 * S.face.r)}); float y=(p.y-${f(S.face.y)})/d.y+.5; vec2 a=clamp(vec2(p.x/d.x+.5,y),.004,.996),b=clamp(vec2(.5-(p.z-(${f(S.face.z)}))/d.x,y),.004,.996); float t=smoothstep(.034,.052,abs(p.x)+max(0.,.03-p.z)*.8-max(0.,n.z-.45)*.02); return mix(texture2D(uFace,a*vec2(.5,1.)),texture2D(uFace,b*vec2(.5,1.)+vec2(.5,0.)),t); }
+  vec4 proj(vec3 p,vec3 n,float k){
+    vec3 w=abs(n); float hd=step(1.515,p.y)*step(abs(p.x),.2)*(1.-step(8.5,k)); if(k==1.||k==5.) hd=1.;
+    if(hd>.5){ w=pow(w,vec3(k==1.?3.:4.)); vec2 r=vec2(${f(S.head.r)}); float y=(p.y-${f(S.head.y)})/(2.*r.y)+.5; float fr=w.z,sd=w.x+w.y*.25; if(k==1.) fr*=2.2; float t=fr/(fr+sd+1e-4);
+      vec4 a=n.z>0.?pick(${box(S.hf)},vec2(p.x/(2.*r.x)+.5,y)):pick(${box(S.back)},vec2(.5-p.x/${f(2 * S.body.x)},(p.y-(${f(S.body.y0)}))/${f(S.body.y1 - S.body.y0)})); vec4 b=pick(${box(S.hs)},vec2(.5-(p.z-(${f(S.head.z)}))/(2.*r.x),y)); return mix(b,a,smoothstep(.3,.7,t)); }
+    p.xy-=n.xy*.007; float v=(p.y-(${f(S.body.y0)}))/${f(S.body.y1 - S.body.y0)},u=p.x/${f(2 * S.body.x)},t=smoothstep(-.3,.3,n.z);
+    return mix(pick(${box(S.back)},vec2(.5-u,v)),pick(${box(S.front)},vec2(u+.5,v)),t); }
   `;
-  // surf: vec3 surf(vec3 p, float k) gövdesi. k parça numarası (body.js PART)
-  EP.skinMat = function (surf) {
-    const U = { uT: { value: 0 }, uFlash: { value: 0 }, uRim: { value: 1 }, uFade: { value: 0 }, uPow: { value: 0 }, uDark: { value: 0 }, uHue: { value: 0 }, uRimC: { value: new T.Color(0.6, 0.8, 1) }, uFlashC: { value: new T.Color(1, 1, 1) }, uPowC: { value: new T.Color(1, 0.8, 0.3) } };
-    const m = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0, envMapIntensity: 1 }); m.U = U;
+  const COL = `
+    float pk=floor(vPart+.5); vec3 base=cSkin; vec3 nb=normalize(vNb);
+    if(pk==3.) base=cBoot; else if(pk==4.){ base=cSec; } else if(pk==5.) base=mix(cHairA,cHairB,smoothstep(1.76,1.56,vP.y+vP.z*.3)); else if(pk==7.) base=cSec; else if(pk==9.) base=cCloth;
+    #ifdef LOOSE
+      base=vCo; cEm=vCo*vGl; if(uIn*(gl_FrontFacing?1.:-1.)<-.5) base=cIn;
+    #else
+      if(uHas>.5&&pk!=8.){ vec4 q=pk==1.&&uHasF>.5?face(vP,nb):proj(vP,nb,pk); if(pk==5.){ float a=min(hue3(q.rgb,cHairA),hue3(q.rgb,cHairB)); base=mix(base,q.rgb,max(smoothstep(-.02,.03,hue3(q.rgb,cSkin)-a),cTemple=smoothstep(.45,.65,abs(nb.x))*smoothstep(1.8,1.77,vP.y)*step(vP.z,.075))); cTemple*=1.-smoothstep(-.02,.03,hue3(q.rgb,cSkin)-a); } else if(pk==2.&&cGlove.r>=0.) base=cGlove; else base=q.rgb; }
+      if(pk==6.){ vec3 fn=normalize(cross(dFdx(vP),dFdy(vP))); float k=fract(dot(floor(fn*3.+.5),vec3(.37,.61,.23))); base=mix(vec3(.34,.55,.72),vec3(.95),k); cEm=vec3(.8,.93,1.)*.55*smoothstep(.72,.95,k); }
+      if(pk==8.){ base=cGlow; cEm=cGlow*(1.6+uPow); }
+    #endif
+    if(uHue!=0.&&!(pk<=2.)){ vec3 ax=vec3(.57735); float cs=cos(uHue),sn=sin(uHue); cEm=max(vec3(0.),cEm*cs+cross(ax,cEm)*sn+ax*dot(ax,cEm)*(1.-cs)); base=max(vec3(0.),base*cs+cross(ax,base)*sn+ax*dot(ax,base)*(1.-cs)); }
+    base=mix(base,vec3(dot(base,vec3(.35,.5,.15)))*1.5+.12,uFade*.8); cEm*=1.-uFade*.7; diffuseColor.rgb=max(base,.002)*(1.-uDark);`;
+  // İki tonlu ışık: gelen ışığın miktarı basamaklanır, renk ortamdan hafifçe alınır
+  const TOON = `
+    { vec3 li=reflectedLight.directDiffuse/diffuseColor.rgb; float l=max(li.r,max(li.g,li.b)); float ao=smoothstep(.2,.75,vAO); float lit=smoothstep(.30,.42,l*mix(.55,1.,ao)); float hi=smoothstep(1.25,1.45,l);
+      vec3 tint=mix(vec3(1.),li/max(l,1e-3),.16); float fc=max(cTemple,step(.5,vPart)*step(vPart,1.5)); vec3 sh=mix(vec3(.50,.45,.62),reflectedLight.indirectDiffuse/diffuseColor.rgb/max(1e-3,max(max(reflectedLight.indirectDiffuse.r/diffuseColor.r,reflectedLight.indirectDiffuse.g/diffuseColor.g),reflectedLight.indirectDiffuse.b/diffuseColor.b))*.62,.4)*mix(.72,1.,ao);
+      sh*=pow(max(diffuseColor.rgb,.004)/max(.004,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))),vec3(.45)); if(vPart>4.5&&vPart<5.5) sh=mix(sh,vec3(.8),.3); sh=mix(sh,vec3(.86,.72,.72),fc*.8); lit=mix(lit,max(lit,.45),fc); vec3 V=normalize(vViewPosition); float nv=saturate(dot(normal,V)); float up=.4+.6*saturate(inverseTransformDirection(normal,viewMatrix).y*.5+.6);
+      outgoingLight=diffuseColor.rgb*mix(sh,tint*(1.+.08*hi),lit); outgoingLight+=reflectedLight.directSpecular*cMe*.5;
+      outgoingLight+=mix(diffuseColor.rgb,uRimC,.45)*smoothstep(.62,.8,1.-nv)*up*.55*(.3+.7*vAO)*uRim*RIMK; outgoingLight+=cEm+uPowC*uPow*(pow(1.-nv,1.6)*1.4+.04); outgoingLight=mix(outgoingLight,uFlashC*1.25,uFlash); }
+    #include <opaque_fragment>`;
+  const uni = (D) => ({ uT: { value: 0 }, uFlash: { value: 0 }, uRim: { value: 1 }, uFade: { value: 0 }, uPow: { value: 0 }, uDark: { value: 0 }, uHue: { value: 0 }, uHas: { value: 0 }, uIn: { value: 0 }, cIn: { value: hex('#000000') }, uTex: { value: null }, uFace: { value: null }, uHasF: { value: 0 }, uRimC: { value: hex(D.rim) }, uFlashC: { value: hex('#ffffff') }, uPowC: { value: hex(D.glow) }, cSkin: { value: hex(D.skin) }, cHairA: { value: hex(D.hair[0]) }, cHairB: { value: hex(D.hair[1]) }, cCloth: { value: hex(D.cloth) }, cSec: { value: hex(D.sec) }, cBoot: { value: hex(D.boot) }, cGlow: { value: hex(D.glow) }, cGlove: { value: D.glove ? hex(D.glove) : new T.Color(-1, -1, -1) } });
+  // loose: canlanan kumaş ve saç. Rengi noktalarından gelir, iki yüzü de çizilir
+  EP.skinMat = function (D, loose, share) {
+    const U = share ? Object.assign({}, share, { uIn: { value: 0 }, cIn: { value: hex('#000000') } }) : uni(D), m = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42, metalness: 0, envMapIntensity: 0.6, side: loose ? T.DoubleSide : T.FrontSide }); m.U = U; m.defines.RIMK = loose ? '.12' : '1.'; if (loose) m.defines.LOOSE = 1;
+    if (!share && EP.doku && EP.doku[D.id]) { U.uTex.value = EP.sheetTex(D.id); U.uHas.value = 1; if (EP.doku[D.id + '_yuz']) { U.uFace.value = EP.sheetTex(D.id + '_yuz'); U.uHasF.value = 1; } }
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part; attribute float ao; varying vec3 vP; varying float vPart; varying float vAO; varying vec3 vNb;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position; vPart=part; vAO=ao; vNb=normal;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + EP.glsl + FN + 'vec3 surf(vec3 p,float k){\n' + surf + '\n}')
-        .replace('#include <color_fragment>', 'float pk=floor(vPart+.5); vec3 base=surf(vP,pk); if(uHue!=0.){ vec3 ax=vec3(.57735); float cs=cos(uHue),sn=sin(uHue); cEm=max(vec3(0.),cEm*cs+cross(ax,cEm)*sn+ax*dot(ax,cEm)*(1.-cs)); if(pk>1.5) base=max(vec3(0.),base*cs+cross(ax,base)*sn+ax*dot(ax,base)*(1.-cs)); } base=mix(base,vec3(dot(base,vec3(.35,.5,.15)))*1.5+.12,uFade*.8); cEm*=1.-uFade*.7; diffuseColor.rgb=max(base,0.)*(1.-uDark);')
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(cRo,.05,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=clamp(cMe,0.,1.);')
-        .replace('#include <normal_fragment_maps>', `
-          if(cFac>.5){ vec3 fn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))); normal=normalize(mix(normal,fn,.85)); }
-          { vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition); vec3 r1=cross(dy,normal),r2=cross(normal,dx); float dt=dot(dx,r1)*faceDirection; float fd=smoothstep(.0032,.0006,length(dx)); vec3 gr=sign(dt)*(dFdx(cH)*r1+dFdy(cH)*r2)*fd; normal=normalize(abs(dt)*normal-gr); }`)
-        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=cEm;')
-        .replace('#include <aomap_fragment>', 'float aoV=smoothstep(.12,1.,vAO); reflectedLight.indirectDiffuse*=aoV; reflectedLight.indirectSpecular*=aoV; reflectedLight.directDiffuse*=mix(.45,1.,aoV); reflectedLight.directSpecular*=mix(.3,1.,aoV);')
-        .replace('#include <opaque_fragment>', `
-          { float fr=1.-saturate(dot(normal,normalize(vViewPosition))); float up=.35+.65*saturate(inverseTransformDirection(normal,viewMatrix).y*.5+.6);
-            outgoingLight+=uRimC*pow(fr,3.2)*uRim*up*(.35+.65*vAO); outgoingLight+=uPowC*uPow*(pow(fr,1.6)*1.6+.05); outgoingLight=mix(outgoingLight,uFlashC*2.2,uFlash); }
-          #include <opaque_fragment>`);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part; attribute float ao;\n#ifdef LOOSE\nattribute vec4 tone;\n#endif\nvarying vec3 vP; varying float vPart; varying float vAO; varying vec3 vNb; varying vec3 vCo; varying float vGl;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n#ifndef LOOSE\nif(part>.5&&part<1.5&&position.y>1.54) objectNormal=normalize(mix(objectNormal,normalize(position-vec3(0.,1.69,-.05)),.88)); else if(part>4.5&&part<5.5) objectNormal=normalize(mix(objectNormal,normalize(position-vec3(0.,1.7,-.03)),.55));\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position; vNb=normal; vCo=vec3(1.); vGl=0.;\n#ifdef LOOSE\nvPart=9.; vAO=1.; vCo=tone.rgb; vGl=tone.a;\n#else\nvPart=part; vAO=ao;\n#endif');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRim;\n' + HEAD + FN).replace('#include <color_fragment>', COL).replace('#include <opaque_fragment>', TOON);
     };
-    m.customProgramCacheKey = () => surf; return m;
+    m.customProgramCacheKey = () => 'cizim' + (loose ? 1 : 0); return m;
   };
+  const texs = {}; EP.sheetTex = (id) => { if (texs[id]) return texs[id]; const im = new Image(), t = (texs[id] = new T.Texture(im)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.ready = new Promise((ok) => { im.onload = () => { t.needsUpdate = true; ok(); }; im.onerror = ok; }); im.src = EP.doku[id]; return t; };
+  // Sahnede olmayan dövüşçülerin dokusu ekran kartından atılır, gerekince kendiliğinden yeniden yüklenir
+  EP.freeSheets = (keep) => { for (const k in texs) if (!keep.includes(k.split('_')[0])) texs[k].dispose(); };
+  // Kontur: ağın ters yüzü, ekranda sabit kalınlığa yakın büyütülür
+  EP.lineMat = () => { const m = new T.ShaderMaterial({ side: T.BackSide, uniforms: { w: { value: 0.0019 }, c: { value: hex('#0d0a12') } }, vertexShader: '#include <common>\n#include <skinning_pars_vertex>\nuniform float w; attribute float ao; void main(){ vec3 transformed=position; vec3 objectNormal=normal;\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <skinning_vertex>\nvec4 q=modelViewMatrix*vec4(transformed,1.); vec3 n=normalize(normalMatrix*objectNormal); q.xyz+=n*w*clamp(-q.z*.3,.35,2.2)*smoothstep(.1,.5,ao); gl_Position=projectionMatrix*q; }', fragmentShader: 'uniform vec3 c; void main(){ gl_FragColor=vec4(c,1.); }' }); return m; };
 })(globalThis);

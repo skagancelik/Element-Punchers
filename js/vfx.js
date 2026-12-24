@@ -79,6 +79,9 @@
       shells(f, t, a);
       if (f.ozone) { now({ k: 9, x, y: y + 0.95, z: 0.3, s: 1.18 + S(t * 0.1) * 0.03, c: mul('#8fb6ff', 0.9), a: Math.min(1, f.ozone / 30) }); if (t % 6 === 0) add({ k: 0, x: x + R(-0.7, 0.7), y: y + R(0.1, 1.7), z: R(-0.4, 0.5), vy: 0.014, s: 0.05, life: 26, c: mul('#8fb6ff', 1.8) }); }
       if (f.fluid) { if (t % 2 === 0) add({ k: 7, x: x + R(-0.4, 0.4), y: y + R(0.05, 1.5), z: R(-0.2, 0.4), vx: -f.vx * PX * 0.2, vy: -0.01, g: 0.001, s: R(0.03, 0.08), life: 26, c: mul('#ffd9b0', 1.2), a: 0.7 }); if (Math.abs(f.vx) > 2 && t % 4 === 0) a.ghost(18); add({ k: 6, x, y: 0.03, z: 0, s: 0.35, s1: 0.8, life: 12, c: mul('#ffcf9a', 0.4) }); }
+      // sodyumun yumruğundaki sarı alev, klorun ayağındaki ağır sis
+      if (a.D.fist && f.st !== 'ko' && t % 2 === 0) { const h = a.fist[0]; add({ k: 0, x: h.x + R(-0.05, 0.05), y: h.y + R(-0.03, 0.05), z: h.z + R(-0.04, 0.08), vx: R(-0.004, 0.004), vy: R(0.012, 0.028), s: R(0.1, 0.17), s1: 0.015, life: R(10, 18), c: mul(t % 6 ? GC : '#fff0a8', 0.75), dr: 0.95 }); }
+      if (a.D.mist && f.st !== 'ko' && t % 7 === 0) smoke(x + R(-0.3, 0.3), 0.07, R(-0.2, 0.3), 1, GC, 0.5, { a: 0.16, vy: 0.001 });
       if (f.armor && t % 2 === 0) { sparks(ch.x + R(-0.3, 0.3), ch.y + R(-0.8, 0.4), 0.25, 1, '#ff8a2e', 0.03, { g: -0.0006 }); }
       if (f.bleach && t % 5 === 0) smoke(x, y + 1, 0.2, 1, '#e8ecf4', 0.4, { a: 0.2 }); if (f.squeak && t % 7 === 0) add({ k: 3, x: a.head.x, y: a.head.y, z: 0.2, s: 0.1, s1: 0.4, life: 16, c: mul('#ffb27a', 0.8) });
       if (f.stored > 5 && t % 3 === 0) add({ k: 0, x: x + R(-0.4, 0.4), y: y + R(0.2, 1.7), z: R(-0.2, 0.3), vy: 0.02, s: 0.04 + f.stored / 1400, life: 18, c: mul('#ff5a24', 2.2) });

@@ -226,7 +226,7 @@
     cx.save(); if (i) { cx.translate(VW, 0); cx.scale(-1, 1); }
     cx.fillStyle = 'rgba(5,6,12,.78)'; sk(x0 - 6, 19, W + 10, 30, -0.35); cx.fill();
     // portre
-    cx.save(); sk(26, 14, 54, 62, -0.2); cx.fillStyle = '#0a0b12'; cx.fill(); cx.clip(); if (port[f.id]) { cx.drawImage(port[f.id], 0, 20, 240, 250, 8, 12, 78, 82); } cx.restore(); cx.lineWidth = 2.5; cx.strokeStyle = G; sk(26, 14, 54, 62, -0.2); cx.stroke();
+    cx.save(); sk(26, 14, 54, 62, -0.2); cx.fillStyle = '#0a0b12'; cx.fill(); cx.clip(); if (port[f.id]) { cx.drawImage(port[f.id], 58, 6, 160, 168, 8, 12, 78, 82); } cx.restore(); cx.lineWidth = 2.5; cx.strokeStyle = G; sk(26, 14, 54, 62, -0.2); cx.stroke();
     // can: ortadan dışarı doğru azalmaz, dıştan ortaya doğru azalır
     const bar = (v, st, h0, h1) => { const w = W * v; if (w < 1) return; cx.fillStyle = st; sk(x0 + W - w, h0, w, h1, -0.35); cx.fill(); };
     bar(1, 'rgba(255,255,255,.08)', 23, 22); bar(ghost[i] / EP.HP, combo[1 - i] ? '#ff2d2d' : '#ffffff', 23, 22); const gr = cx.createLinearGradient(0, 23, 0, 45), c = low ? (t % 24 < 12 ? '#ff3b2f' : '#ff7a2a') : '#ffb31a'; gr.addColorStop(0, mix(c, 0.55)); gr.addColorStop(0.45, c); gr.addColorStop(1, mix(c, -0.35)); bar(f.hp / EP.HP, gr, 23, 22);
@@ -275,12 +275,16 @@
   EP.debug = { start(a, b, kind, st) { state.sel = [a, b]; state.kind = kind || 'two'; state.stage = st || 0; EP.debug.hold = true; startFight(); return s; }, step(n) { for (let i = 0; i < n && state.mode === 'fight'; i++) { state.t++; tick(); } drawFight(); }, menu(n) { EP.debug.hold = true; for (let i = 0; i < n; i++) menuTick(); drawFight(); }, open: { title: openTitle, select: openSelect }, tick, draw: drawFight, go, get port() { return port; } };
 
   // --- yükleme: dövüşçüler sırayla kurulur, ekran donmaz ---
+  async function portrait(cv, id) {
+    const q = cv.getContext('2d'), im = new Image(), w = cv.width, h = cv.height, r = q.createRadialGradient(w * 0.6, h * 0.35, 10, w * 0.6, h * 0.35, h * 0.85); im.src = EP.portre[id]; try { await im.decode(); } catch (e) { return; }
+    q.fillStyle = '#07080d'; q.fillRect(0, 0, w, h); q.globalAlpha = 0.6; r.addColorStop(0, EP.cast[id].glow); r.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = r; q.fillRect(0, 0, w, h); q.globalAlpha = 1; q.drawImage(im, 0, 0, w, h);
+  }
   async function boot() {
     toggles(); const bar = $('loadBar'), sym = $('loadSym');
     try { V.init($('gl')); } catch (e) { $('loadMsg').textContent = 'Bu tarayıcıda 3B çizim (WebGL) açılamadı. Güncel Chrome, Safari, Edge ya da Firefox ile dener misin?'; return; }
     V.setQuality(Math.min(1, (save.q || 1) * 1.12)); try { await Promise.race([Promise.all([document.fonts.load('italic 900 40px "Barlow Condensed"'), document.fonts.load('italic 700 40px "Barlow Condensed"')]), wait(2500)]); } catch (e) { /* yazı tipi gelmezse yedeği kullanılır */ }
     await paint(); V.setArena(1);
-    for (const [n, id] of EP.order.entries()) { sym.textContent = id; bar.style.transform = `scaleX(${(n + 0.5) / 8})`; await paint(); EP.buildCast(id); const c = $('grid').querySelector(`[data-el="${id}"] canvas`); V.portrait(c, id); port[id] = c; }
+    for (const [n, id] of EP.order.entries()) { sym.textContent = id; bar.style.transform = `scaleX(${(n + 0.5) / 8})`; await paint(); EP.buildCast(id); await Promise.all([EP.sheetTex(id).ready, EP.sheetTex(id + '_yuz').ready]); const c = $('grid').querySelector(`[data-el="${id}"] canvas`); await portrait(c, id); port[id] = c; }
     bar.style.transform = 'scaleX(1)'; await paint(); EP.audio.song('menu'); openTitle(); EP.ready = true; requestAnimationFrame(frame);
   }
   boot();
