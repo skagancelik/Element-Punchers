@@ -1,11 +1,12 @@
 # Element Punchers
 
-Elementlerin dövüştüğü 2B tarayıcı oyunu. Düz JavaScript ve canvas. Derleme adımı ve bağımlılık yok, `index.html` doğrudan açılır. Oyun metinleri, yorumlar ve commit mesajları Türkçedir.
+Elementlerin dövüştüğü tarayıcı oyunu. Dövüş yandan görülür ve iki boyutlu kurallarla işler, görüntü üç boyutludur. Düz JavaScript ve depoya konmuş three.js (`js/vendor/`, 0.160.0). Derleme adımı ve kurulacak paket yok, `index.html` dosyadan doğrudan açılır. Oyun metinleri, yorumlar ve commit mesajları Türkçedir.
 
 ## Değişmez kurallar
 
-- Asıl amaç eğlenceli, renkli ve tatlı bir oyun. Kimya tadımlıktır, dövüş sırasında açıklama yazısı çıkmaz.
-- Bilgi diye gösterilen her cümle (`js/data.js` içindeki `fact`, `t`, `noReaction` ve `moveText` ikinci sütunu) bilimsel olarak doğru olmalı. Emin değilsen kaynaktan doğrula. Oyun kuralı olan şeyi öyle yaz.
+- Görsel yön: ciddi, sinematik bir dövüş oyunu. Çocuk oyunu ya da çizgi film gibi görünmez, dövüşçüler gülmez. Derinlikli mekan, belirgin dövüşçüler, bol efekt ve yakın çekim.
+- Asıl amaç eğlence. Kimya tadımlıktır: dövüşte açıklama yazısı, maç sonunda bilgi ekranı ve laboratuvar defteri yok. Yalnızca element vuruşuyla biten maçta bileşiğin formülü ve adı görünür.
+- Bilgi diye gösterilen her cümle (`js/data.js` içindeki `compounds`, `noReaction` ve `moveText` ikinci sütunu) bilimsel olarak doğru olmalı. Emin değilsen kaynaktan doğrula. Oyun kuralı olan şeyi öyle yaz.
 - Can herkeste eşit. Bir hamle her rakibe aynı hasarı verir, element eşleşmesi yalnızca görüntüyü değiştirir. Testler bunu denetler.
 - Boş yuvalar bilerek boştur: Klor, Sodyum ve Helyum'da hava savar, Demir'de uzaktan atış yok.
 - Sıcaklık mekaniği ilk sürümde yok.
@@ -17,9 +18,15 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 - `js/moves.js`: bütün hamle, atış ve gövde sayıları. Denge ayarı burada yapılır.
 - `js/engine.js`: kurallar. DOM, `Math.random` ve saat kullanmaz. Aynı girdiler aynı maçı verir. Görüntü ve ses için `s.ev` olaylarını üretir.
 - `js/ai.js`: bilgisayar rakip. Yalnızca tuş maskesi döndürür, duruma dokunmaz.
-- `js/data.js`: dövüşçü metinleri, bileşikler, bilgi kartları.
-- `js/art.js`: dövüşçü ve maskot çizimleri. `js/fx.js`: efektler. `js/stage.js`: arenalar. `js/audio.js`: kodla üretilen ses ve müzik.
-- `js/main.js`: ekranlar, girdi, kayıt, döngü ve dövüş çizimi.
+- `js/data.js`: dövüşçü metinleri, bileşikler, hamle açıklamaları.
+- `js/mesh.js`: uzaklık alanından ağ üretir. `js/body.js`: insan gövdesi, eller ve yüz. `js/pose.js`: pozlar ve hareketler. `js/rig.js`: iskelet, ters kinematik, kumaş şeritler. `js/skin.js`: gölgelendirici ortak kodu.
+- `js/cast.js`: sekiz dövüşçünün oranları, kıyafeti, yüzey kodu ve renkleri.
+- `js/arena.js`: üç mekan, ışık, seyirci ve yansıtan zemin.
+- `js/view.js`: sahne, kamera, dövüşçü canlandırması ve son görüntü işlemleri (parlama, alan derinliği, renk). Kaliteyi kare hızına göre kendisi ayarlar.
+- `js/vfx.js`: vuruş, element ve süper efektleri. `js/audio.js`: müzik ve ses. Kayıtlar `ses/` içinde, eksik kalanı kodla üretilir.
+- `js/main.js`: ekranlar, girdi, kayıt, döngü, kamera çekimleri ve göstergeler. Göstergeler `#ui`, sahne `#gl` tuvaline çizilir.
+
+Birim: `EP.PX = 1/70` motor pikselini metreye çevirir, `EP.wx(px)` sahnedeki yatay konumu verir.
 
 ## Hamle alanları
 
@@ -27,10 +34,10 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 
 ## Yeni dövüşçü eklemek
 
-`moves.js` (M ve stats), `engine.js` (GROUP), `ai.js` (STYLE ve süper menzili), `data.js` (info, order, moveText, her rakiple bileşik ya da noReaction), `art.js` (body, gerekirse COL), `main.js` (tint).
+`moves.js` (M ve stats), `engine.js` (GROUP), `ai.js` (STYLE ve süper menzili), `data.js` (info, order, moveText, her rakiple bileşik ya da noReaction), `cast.js` (gövde, kıyafet, renk), gerekirse `pose.js` ve `vfx.js`.
 
 ## Bitirmeden önce
 
 1. `npm run check` ve `npm test`.
-2. Görüntü ya da ekran değiştiyse `npm run smoke` ve ekran görüntüsüne bakmak. `node tools/smoke.js shots` görüntü kaydeder. `EP.debug.start('O', 'He')` ile maç açılır, `EP.debug.step(n)` ile kare kare ilerletilir.
+2. Görüntü ya da ekran değiştiyse `npm run smoke` ve ekran görüntüsüne bakmak. `node tools/smoke.js shots` görüntü kaydeder. `EP.ready` olunca `EP.debug.start('O', 'He')` maç açar, `EP.debug.step(n)` ilerletip çizer, `EP.debug.tick()` çizmeden ilerletir. Ekran kartı olmayan makinede çizim yavaştır, yalnızca bakılacak kareler çizilir. Ekran boyu değişince ilk çizimden önceki kamera eski orana göredir, bir kare çizip sonra ilerlet.
 3. Sayılar ya da yapay zeka değiştiyse `npm run balance`. Dövüşçü ortalamaları 45 ile 55 arasında kalmalı. `node tools/tune.js` hasar çarpanı önerir.

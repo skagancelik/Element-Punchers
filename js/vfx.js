@@ -67,11 +67,16 @@
       } if (s.proj.length) { const p = s.proj[0], l = lights[2]; l.position.set(wx(p.x), p.y * PX + 0.1, 0.7); l.color.setRGB(...rgb(PC[p.k])); l.intensity = 7; } else lights[2].intensity *= 0.8;
     }
 
+    // dış kabuk elektronları
+    function shells(f, t, a) {
+      a = a || V.actors[f.i]; const x = wx(f.x), y = f.y * PX, GC = '#' + a.glow.getHexString();
+      const n = EP.info[f.id].val, pw = f.bar / 100, hot = f.bar >= 100; if (f.st !== 'ko' && !f.hideE) for (let i = 0; i < n; i++) { const q = t * (0.035 + pw * 0.035) + (i * TAU) / n + f.i, ti = i % 2 ? 0.42 : -0.34, ex = x + C(q) * 0.72, ez = S(q) * 0.62, ey = y + 0.98 + C(q) * ti + S(q) * 0.1; now({ x: ex, y: ey, z: ez, s: 0.055 + pw * 0.06 + (hot ? S(t * 0.3 + i) * 0.02 : 0), c: mul(GC, 0.7 + pw * 2.4) }); if (hot && t % 3 === 0) add({ k: 0, x: ex, y: ey, z: ez, s: 0.045, s1: 0.005, life: 14, c: mul(GC, 1.2) }); }
+    }
     // --- hamleye bağlı sürekli efektler ---
     function fighterFx(s, f, a, t) {
       const o = s.f[1 - f.i], x = wx(f.x), y = f.y * PX, d = f.face, col = a.D.glow, ch = a.chest, GC = '#' + a.glow.getHexString();
       // dış kabuk elektronları: süper doldukça parlar
-      const n = EP.info[f.id].val, pw = f.bar / 100, hot = f.bar >= 100; if (f.st !== 'ko' && !f.hideE) for (let i = 0; i < n; i++) { const q = t * (0.035 + pw * 0.035) + (i * TAU) / n + f.i, ti = i % 2 ? 0.42 : -0.34, ex = x + C(q) * 0.72, ez = S(q) * 0.62, ey = y + 0.98 + C(q) * ti + S(q) * 0.1; now({ x: ex, y: ey, z: ez, s: 0.055 + pw * 0.06 + (hot ? S(t * 0.3 + i) * 0.02 : 0), c: mul(GC, 0.7 + pw * 2.4) }); if (hot && t % 3 === 0) add({ k: 0, x: ex, y: ey, z: ez, s: 0.045, s1: 0.005, life: 14, c: mul(GC, 1.2) }); }
+      shells(f, t, a);
       if (f.ozone) { now({ k: 9, x, y: y + 0.95, z: 0.3, s: 1.18 + S(t * 0.1) * 0.03, c: mul('#8fb6ff', 0.9), a: Math.min(1, f.ozone / 30) }); if (t % 6 === 0) add({ k: 0, x: x + R(-0.7, 0.7), y: y + R(0.1, 1.7), z: R(-0.4, 0.5), vy: 0.014, s: 0.05, life: 26, c: mul('#8fb6ff', 1.8) }); }
       if (f.fluid) { if (t % 2 === 0) add({ k: 7, x: x + R(-0.4, 0.4), y: y + R(0.05, 1.5), z: R(-0.2, 0.4), vx: -f.vx * PX * 0.2, vy: -0.01, g: 0.001, s: R(0.03, 0.08), life: 26, c: mul('#ffd9b0', 1.2), a: 0.7 }); if (Math.abs(f.vx) > 2 && t % 4 === 0) a.ghost(18); add({ k: 6, x, y: 0.03, z: 0, s: 0.35, s1: 0.8, life: 12, c: mul('#ffcf9a', 0.4) }); }
       if (f.armor && t % 2 === 0) { sparks(ch.x + R(-0.3, 0.3), ch.y + R(-0.8, 0.4), 0.25, 1, '#ff8a2e', 0.03, { g: -0.0006 }); }
@@ -123,7 +128,7 @@
 
     let T0 = 0; const calm = () => V.calm;
     const fx = {
-      add, now, sparks, smoke, shards, ring, gring, light, fire, bolt,
+      shells, add, now, sparks, smoke, shards, ring, gring, light, fire, bolt,
       clear() { P = []; one = []; for (const [, m] of pm) scene.remove(m); pm = new Map(); for (const m of beams) m.visible = false; sun.visible = water.visible = false; for (const q of trails) { q.p.length = 0; q.k = 0; q.m.visible = false; } for (const l of lights) l.intensity = 0; },
       tick(s) {
         T0++; one = []; for (const b of bolts) b.visible = false; bi = 0; for (const l of lights.slice(0, 2)) l.intensity *= 0.78; sun.visible = false; if (water.userData.on) { water.userData.on *= 0.9; if (water.userData.on < 0.02) { water.visible = false; water.userData.on = 0; } }
@@ -145,7 +150,7 @@
             add({ k: 4, x: ex, y: ey, z: 0.35, s: 0.5 * big + 0.18, s1: 1.15 * big + 0.2, life: 8, c: mul(e.m.el || e.m.special ? GC : '#ffd9a0', 1.3) }); add({ k: 0, x: ex, y: ey, z: 0.35, s: 0.7 * big + 0.2, s1: 1.6 * big, life: 10, c: mul(GC, 0.9) }); ring(ex, ey, 0.3, e.m.special ? GC : '#ffffff', 0.12, 1.5 * big + 0.2, 13); sparks(ex, ey, 0.2, Math.round(10 + 34 * big), [GC, '#ffffff', '#ffd27a'], 0.09 + 0.13 * big);
             const D = f.face, dc = d.D.glow; for (let i = 0; i < 6 * big + 2; i++) add({ k: 7, x: ex, y: ey, z: 0.2, vx: D * R(0.02, 0.12), vy: R(0.01, 0.09), g: 0.005, s: R(0.015, 0.04), life: 30, c: mul(d.id === 'Fe' || d.id === 'Na' ? '#c9ced8' : '#e8f4ff', 0.9), a: 0.6, floor: 1 }); if (d.id === 'Fe' || d.id === 'Ne') shards(ex, ey, 0.2, 3 + 8 * big, d.id === 'Fe' ? '#8a5a3a' : '#2a2338', 0.09); if (d.id === 'C') shards(ex, ey, 0.2, 3 + 7 * big, '#1c2028', 0.09); void dc;
             if (a.id === 'O' && d.id === 'Fe' && e.m.el) smoke(ex, ey, 0.2, 4, '#9a4a1e', 0.5); light(ex, ey, 1, GC, 12 + 34 * big); V.kick(sup ? 9 : hv ? 6 : e.m.tier > 1 ? 2.6 : 1.1, sup ? 1 : hv ? 0.8 : e.m.tier > 1 ? 0.25 : 0, sup ? 1 : hv ? 0.6 : 0); if (hv) { V.focus(ex, ey, GC); V.shot.rb = calm() ? 0 : sup ? 0.09 : 0.05; if (V.arena) V.arena.hype = 1; gring(ex, GC, 1.8, 18, 1.2); } break; }
-          case 'block': add({ k: 9, x: ex, y: ey, z: 0.35, s: 0.55, s1: 0.8, life: 12, c: mul('#8fd6ff', 1.3) }); sparks(ex, ey, 0.3, 9, '#bfe8ff', 0.08); V.kick(0.8); break;
+          case 'block': add({ k: 9, x: ex, y: ey, z: 0.35, s: 0.38, s1: 0.6, life: 11, c: mul('#8fd6ff', 1.3) }); sparks(ex, ey, 0.3, 9, '#bfe8ff', 0.08); V.kick(0.8); break;
           case 'armor': ring(ex, ey, 0.3, '#ff8a2e', 0.2, 1.2, 14); sparks(ex, ey, 0.3, 26, ['#ff8a2e', '#ffd27a'], 0.14); V.kick(2.5); break;
           case 'absorb': case 'ozoneblock': { const c = e.type === 'absorb' ? '#ff5a24' : '#8fb6ff'; ring(ex, ey, 0.4, c, 1.8, 0.1, 18); add({ k: 0, x: ex, y: ey, z: 0.4, s: 1.4, s1: 0.2, life: 18, c: mul(c, 1.4) }); light(ex, ey, 1, c, 40); V.kick(2); break; }
           case 'break': shards(ex, ey, 0.3, 26, '#9fe0ff', 0.16, { c: mul('#9fe0ff', 1.5) }); add({ k: 9, x: ex, y: ey, z: 0.4, s: 0.9, s1: 1.9, life: 16, c: mul('#8fd6ff', 1.8) }); light(ex, ey, 1, '#8fd6ff', 60); V.kick(7, 0.8, 1); V.focus(ex, ey, '#9fe0ff'); break;

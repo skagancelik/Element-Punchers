@@ -70,7 +70,7 @@ test('rastgele tuşlar motoru kilitlemez', () => {
   for (const a of ids) { const s = fight(a, ids[(ids.indexOf(a) + 3) % 8]); let x = 0, y = 0; for (let i = 0; i < 4000; i++) { if (i % 5 === 0) { x = rnd() % 256; y = rnd() % 256; } EP.step(s, x, y); if (s.phase === 'ko' && s.pt > 5 && !s.over) EP.nextRound(s); } if (!s.over) { s.stop = 0; run(s, 400); for (const f of s.f) assert.ok(!['held', 'grab', 'lock', 'launched'].includes(f.st), a + ' ' + f.st); } }
 });
 
-test('her eşleşmenin kimya kartı ve her hamlenin metni var', () => {
+test('her eşleşmenin tepkime kaydı ve her hamlenin metni var', () => {
   for (const a of ids) { for (const b of ids) assert.ok(EP.pair(a, b), a + b); for (const k in EP.moves[a]) assert.equal(EP.moveText[a][k].length, 2, a + k); }
-  for (const k in EP.compounds) { const c = EP.compounds[k]; assert.ok(c.f && c.n && c.t && (c.atoms || c.cube || c.diamond)); }
+  for (const k in EP.compounds) { const c = EP.compounds[k]; assert.ok(c.f && c.n); assert.ok(!EP.noReaction.includes(k)); }
 });

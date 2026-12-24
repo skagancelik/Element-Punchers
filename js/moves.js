@@ -17,7 +17,7 @@
   // yuvalar: sig = Y+T, anti = Aşağı+Y+T, bond = E+Y, move = E+T, super = Y+T+E
   const M = {
     C: {
-      sig:  { n: 'Futbol Topu', s: 14, a: 1, r: 27, proj: 'ball', pose: 'cast' },
+      sig:  { n: 'Fulleren Topu', s: 14, a: 1, r: 27, proj: 'ball', pose: 'cast' },
       anti: { n: 'Elmas Aparkat', s: 5, a: 9, r: 32, dmg: 70, gd: 14, hs: 26, bs: 14, kb: 5, up: 11, inv: [0, 7], box: [0, 66, 30, 160], hop: 9, pose: 'upper', fx: 'diamond' },
       bond: { n: 'Dörtlü Bağ', s: 6, a: 3, r: 26, grab: { dur: 44, hits: 4 }, dmg: 124, kb: 9, up: 7, box: [0, 72, 0, 100], pose: 'grab' },
       move: { n: 'Grafit Kayışı', s: 7, a: 14, r: 15, dmg: 68, gd: 12, hs: 22, bs: 15, kb: 6, up: 5, slide: 10.5, box: [0, 60, 0, 45], pose: 'slide', fx: 'graphite' },
@@ -25,7 +25,7 @@
     },
     H: {
       sig:  { n: 'Proton Atışı', s: 8, a: 1, r: 19, proj: 'proton', pose: 'cast' },
-      anti: { n: 'Pat', s: 5, a: 6, r: 26, dmg: 64, gd: 12, hs: 24, bs: 14, kb: 6, up: 9, inv: [0, 5], box: [-45, 60, 60, 175], pose: 'upper', fx: 'pop', fire: 1 },
+      anti: { n: 'Alev Patlaması', s: 5, a: 6, r: 26, dmg: 64, gd: 12, hs: 24, bs: 14, kb: 6, up: 9, inv: [0, 5], box: [-45, 60, 60, 175], pose: 'upper', fx: 'pop', fire: 1 },
       bond: { n: 'Tek Bağ', s: 4, a: 3, r: 22, grab: { dur: 20, hits: 1 }, dmg: 100, kb: 10, up: 6, box: [0, 64, 0, 100], pose: 'grab' },
       move: { n: 'Roket', s: 7, a: 15, r: 17, dmg: 64, gd: 12, hs: 22, bs: 15, kb: 7, up: 5, slide: 14.5, box: [0, 52, 20, 85], pose: 'dash', fx: 'rocket', fire: 1 },
       super:{ n: 'Füzyon', s: 30, a: 6, r: 34, inv: [0, 30], dmg: 250, gd: 45, hs: 40, bs: 24, kb: 13, up: 12, box: [-150, 190, 0, 230], around: 1, pose: 'charge', fx: 'fusion' },
@@ -57,9 +57,9 @@
       super:{ n: 'Göktaşı', s: 52, a: 6, r: 30, inv: [0, 58], meteor: 1, dmg: 265, gd: 45, hs: 40, bs: 24, kb: 10, up: 12, box: [-95, 95, 0, 130], around: 1, pose: 'meteor', fx: 'meteor' },
     },
     He: {
-      sig:  { n: 'Cırtlak Balon', s: 14, a: 1, r: 23, proj: 'balloon', airOk: 1, pose: 'cast' },
+      sig:  { n: 'Basınç Küresi', s: 14, a: 1, r: 23, proj: 'balloon', airOk: 1, pose: 'cast' },
       bond: { n: 'Asil Tahliye', s: 6, a: 3, r: 25, grab: { dur: 46, hits: 1, lift: 1 }, dmg: 112, kb: 5, up: 3, box: [0, 68, 0, 100], pose: 'grab' },
-      move: { n: 'Balon Yükselişi', s: 3, a: 1, r: 8, float: 1, airOk: 1, pose: 'float', fx: 'puff' },
+      move: { n: 'Yükseliş', s: 3, a: 1, r: 8, float: 1, airOk: 1, pose: 'float', fx: 'puff' },
       super:{ n: 'Süperakışkan', s: 10, a: 1, r: 8, inv: [0, 18], buff: ['fluid', 330], pose: 'charge', fx: 'fluid' },
     },
     Ne: {

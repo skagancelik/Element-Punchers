@@ -1,10 +1,10 @@
 # Element Punchers
 
-Periyodik tablodaki elementlerin dövüştüğü, Street Fighter tarzı 2B oyun. Sekiz dövüşçü, üç arena, bilgisayara karşı, turnuva ve iki kişilik mod var.
+Periyodik tablodaki elementlerin dövüştüğü, Street Fighter tarzı dövüş oyunu. Sahne üç boyutlu, dövüş yandan görünür. Sekiz dövüşçü, üç arena, bilgisayara karşı, turnuva ve iki kişilik mod var.
 
 ## Oynamak
 
-`index.html` dosyasını tarayıcıda aç. Kurulum ya da derleme gerekmez.
+`index.html` dosyasını tarayıcıda aç. Kurulum ya da derleme gerekmez. WebGL 2 destekleyen güncel bir tarayıcı ister.
 
 | | 1. oyuncu | 2. oyuncu |
 |---|---|---|
@@ -35,3 +35,5 @@ npm run smoke     # gerçek tarayıcıda deneme (Playwright ister)
 ```
 
 Kod düzeni ve kurallar [CLAUDE.md](CLAUDE.md) dosyasında, denge notları [docs/denge.md](docs/denge.md) dosyasında.
+
+Üç boyutlu çizim için [three.js](https://threejs.org) kullanılır (MIT lisansı, `js/vendor/three.LICENSE`). Müzik ve ses kayıtları `ses/` klasöründedir.

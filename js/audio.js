@@ -16,7 +16,7 @@
     for (const n in SRC) load(n);
   };
   // Sayfa dosyadan açılınca fetch çalışmaz, o zaman <audio> etiketi kullanılır
-  async function load(n) { try { const r = await fetch(SRC[n]); if (!r.ok) throw 0; buf[n] = await ac.decodeAudioData(await r.arrayBuffer()); } catch (e) { const t = (tags[n] = new Audio(SRC[n])); t.preload = 'auto'; } }
+  async function load(n) { try { if (g.location.protocol === 'file:') throw 0; const r = await fetch(SRC[n]); if (!r.ok) throw 0; buf[n] = await ac.decodeAudioData(await r.arrayBuffer()); } catch (e) { const t = (tags[n] = new Audio(SRC[n])); t.preload = 'auto'; } }
   A.setOn = (v) => { A.on = v; if (out) out.gain.value = v ? 0.9 : 0; };
 
   // --- kayıt çalma ve üretilen katmanlar ---

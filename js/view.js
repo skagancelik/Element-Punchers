@@ -72,8 +72,9 @@
     V.fx = EP.makeFx(V); return V;
   };
   V.setQuality = (q) => { if (q !== quality) { quality = q; W = 0; } }; V.quality = () => quality;
+  let force = null, flat = false; // portre çekimi için sabit boy ve boş arka plan
   function resize() {
-    const c = R.domElement, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight, pr = Math.min(g.devicePixelRatio || 1, 2) * quality, cap = Math.min(1, 2560 / (w * pr)), nw = Math.max(320, Math.round(w * pr * cap)), nh = Math.max(180, Math.round(h * pr * cap)); if (nw === W && nh === H) return; W = nw; H = nh; R.setSize(W, H, false); cam.aspect = W / H;
+    const c = R.domElement, w = force ? force[0] : c.clientWidth || innerWidth, h = force ? force[1] : c.clientHeight || innerHeight, pr = force ? 1 : Math.min(g.devicePixelRatio || 1, 2) * quality, cap = Math.min(1, 2560 / (w * pr)), nw = Math.max(64, Math.round(w * pr * cap)), nh = Math.max(64, Math.round(h * pr * cap)); if (nw === W && nh === H) return; W = nw; H = nh; R.setSize(W, H, false); cam.aspect = W / H;
     if (rt) { rt.depthTexture.dispose(); rt.dispose(); post.d.dispose(); for (const x of post.b) x.dispose(); for (const x of post.c) x.dispose(); } rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: quality < 0.7 ? 0 : 4 }); rt.depthTexture = new T.DepthTexture(W, H, T.UnsignedIntType); const mk = (k) => new T.WebGLRenderTarget(Math.max(2, W >> k), Math.max(2, H >> k), { type: T.HalfFloatType, depthBuffer: false }); post.d = mk(1); post.b = [1, 2, 3, 4, 5, 6].map(mk); post.c = [1, 2, 3, 4, 5].map(mk); refl.setSize(W >> 1, H >> 1);
   }
   const blit = (m, to) => { fsq.material = m; R.setRenderTarget(to); R.render(FS, ocam); };
@@ -90,7 +91,7 @@
   V.kick = (shake, punch, ab) => { if (calm) { shake *= 0.15; punch = 0; ab = 0; } K.shake = Math.max(K.shake, shake); K.punch = Math.max(K.punch, punch || 0); K.ab = Math.max(K.ab, ab || 0); };
   function follow(s) { // yandan görünüş: iki dövüşçüyü kadrajda tutar
     const a = s.f[0], b = s.f[1], x0 = wx(a.x), x1 = wx(b.x), ya = a.y > 400 ? 0 : a.y * PX, yb = b.y > 400 ? 0 : b.y * PX, up = Math.max(ya, yb), d = Math.abs(x0 - x1), asp = cam.aspect, vw = Math.max(d + 2.4, 4.8), vh = Math.max(vw / asp, 2.75 + up * 0.75), z = vh / 2 / Math.tan((28 * Math.PI) / 360), half = (vh * asp) / 2, lim = Math.max(0, 9.6 - half), m = clamp((x0 + x1) / 2, -lim, lim);
-    G.x = m * 0.94; G.tx = m; G.y = vh * 0.5 + 0.12 + up * 0.12; G.ty = vh * 0.5 - 0.42 + up * 0.08; G.z = z; G.tz = 0; G.fov = 28; G.roll = 0; return G;
+    G.x = m * 0.94; G.tx = m; G.y = vh * 0.5 + 0.12 + up * 0.12; G.ty = vh * 0.5 - 0.42 + up * 0.08; G.z = z; G.fov = 28; G.tz = 0; if (asp < 1.15) { G.fov = 44; G.z = Math.max(d + 1.5, 3.7) / asp / 2 / Math.tan((22 * Math.PI) / 180); G.y = 1.6; G.ty = 0.5 + up * 0.3; } G.roll = 0; return G;
   }
   V.follow = follow;
   V.tick = function (s, frozen) { // her oyun karesinde bir kez
@@ -99,6 +100,7 @@
   };
   function decay() { K.shake *= 0.86; K.punch *= 0.84; K.ab *= 0.86; K.rb *= 0.85; K.fl *= 0.8; K.dim += ((V.superBy != null ? 1 : 0) - K.dim) * 0.22; K.sp *= 0.93; }
   V.idleTick = function (q, k) { tickN++; V.fx.tick(null); for (const n of ['x', 'y', 'z', 'tx', 'ty', 'tz', 'fov', 'roll']) K[n] += (q[n] - K[n]) * (k ?? 0.08); decay(); };
+  V.menu = function (fs, q, k) { for (const a of actors) a.tick(fs[a.i], tickN, false); V.idleTick(q, k); for (const f of fs) if (!f.hideE) V.fx.shells(f, tickN); };
   V.snap = (q) => { for (const n in q) if (n in K) K[n] = q[n]; K.cut = null; K.ret = 0; };
 
   function mirror() { // zemin yansıması
@@ -110,10 +112,17 @@
   V.draw = function (time) {
     resize(); const tt = tickN; const sh = K.shake * 0.01, z = K.z * (1 - K.punch * 0.12); cam.fov = K.fov; cam.position.set(K.x + (S(tt * 2.1) + S(tt * 3.7) * 0.6) * sh, Math.max(0.12, K.y + (S(tt * 2.9 + 1) + S(tt * 4.3) * 0.5) * sh * 0.8), K.tz + (z - K.tz)); cam.up.set(S(K.roll + S(tt * 1.7) * sh * 0.12), 1, 0); cam.lookAt(K.tx + S(tt * 2.3) * sh * 0.6, K.ty + S(tt * 3.1) * sh * 0.5, K.tz); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const cx = K.tx; key.position.set(cx - 2.6, 7, 6.2); key.target.position.set(cx, 0.8, 0); rimA.position.set(cx - 7, 3.6, -5); rimA.target.position.set(cx, 1, 0); rimB.position.set(cx + 7, 3.2, -5); rimB.target.position.set(cx, 1, 0); for (const l of [key, rimA, rimB]) l.target.updateMatrixWorld();
-    arena.tick(time, 0); V.fx.draw(time, cam); mirror(); R.setRenderTarget(rt); R.clear(); R.render(scene, cam);
+    if (!flat) arena.tick(time, 0); V.fx.draw(time, cam); if (!flat) mirror(); R.setRenderTarget(rt); R.clear(); R.render(scene, cam);
     const fz = cam.position.distanceTo(v3(clamp(cam.position.x, K.tx - 1, K.tx + 1), K.ty, K.cut ? K.tz : 0)); let m = post.pre; m.uniforms.t.value = rt.texture; m.uniforms.px.value.set(1 / W, 1 / H); blit(m, post.b[0]); m = post.dn; for (let i = 1; i < 6; i++) { m.uniforms.t.value = post.b[i - 1].texture; m.uniforms.px.value.set(1 / post.b[i - 1].width, 1 / post.b[i - 1].height); blit(m, post.b[i]); } m = post.up; let last = post.b[5]; for (let i = 4; i >= 0; i--) { m.uniforms.t.value = last.texture; m.uniforms.b.value = post.b[i].texture; m.uniforms.px.value.set(1 / last.width, 1 / last.height); blit(m, post.c[i]); last = post.c[i]; }
     m = post.dof; m.uniforms.t.value = rt.texture; m.uniforms.d.value = rt.depthTexture; m.uniforms.fz.value = fz; m.uniforms.px.value.set(1 / W, 1 / H).multiplyScalar(H / 540); m.uniforms.rad.value = K.cut ? 6.5 : 3.6; blit(m, post.d);
     m = post.out; const U = m.uniforms; U.t.value = rt.texture; U.d.value = rt.depthTexture; U.b.value = post.c[0].texture; U.q.value = post.d.texture; U.res.value.set(W, H); U.fz.value = fz; U.uT.value = time; U.ab.value = K.ab * 0.012; U.rb.value = calm ? 0 : K.rb; U.fl.value = calm ? K.fl * 0.2 : K.fl; U.dim.value = K.dim; U.sp.value = calm ? 0 : K.sp; U.wh.value = K.wh; const c = v3(K.fx ?? K.tx, K.fy ?? K.ty, 0).project(cam); U.cen.value.set(c.x * 0.5 + 0.5, c.y * 0.5 + 0.5); blit(m, null);
+  };
+  // Dövüşçünün göğüsten yukarı portresini verilen 2B tuvale çizer
+  V.portrait = function (cv, id) {
+    const keep = Object.assign({}, K), old = actors, bg = scene.background, fog = scene.fog; for (const a of old) a.visible(false); V.fx.clear(); arena.group.visible = false; const a = new Actor(id, 0, false, scene), f = { id, i: 0, x: 620, y: 0, vx: 0, vy: 0, face: 1, st: 'idle', t: 20, bar: 0, stored: 0, charge: 0 };
+    a.r.t = 20; f.ry = -0.55; for (let i = 0; i < 3; i++) a.tick(f, i, false); const h = a.head; scene.background = a.glow.clone().multiplyScalar(0.09); scene.fog = null; flat = true; force = [cv.width, cv.height]; W = 0;
+    const big = id === 'Fe' || id === 'He' ? 1.1 : 1; Object.assign(K, { x: h.x + 0.5, y: h.y - 0.02, z: 2.75 * big, tx: h.x + 0.05, ty: h.y - 0.14, tz: 0, fov: 15, roll: 0.05, shake: 0, punch: 0, ab: 0, rb: 0, fl: 0, dim: 0, sp: 0, cut: null }); V.draw(2); cv.getContext('2d').drawImage(R.domElement, 0, 0, cv.width, cv.height);
+    a.dispose(); flat = false; force = null; W = 0; scene.background = bg; scene.fog = fog; arena.group.visible = true; for (const q of old) q.visible(true); Object.assign(K, keep);
   };
   V.focus = (x, y, col) => { K.fx = x; K.fy = y; if (col) post.out.uniforms.spc.value.set(col); };
   V.flash = (k, col) => { K.fl = Math.max(K.fl, k); post.out.uniforms.flc.value.set(col || '#ffffff'); };
