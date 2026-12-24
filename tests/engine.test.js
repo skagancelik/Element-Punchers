@@ -1,0 +1,76 @@
+const test = require('node:test'), assert = require('node:assert/strict');
+require('../js/moves.js'); require('../js/engine.js'); require('../js/ai.js'); require('../js/data.js');
+const EP = globalThis.EP, B = EP.B, ids = Object.keys(EP.moves);
+
+function fight(a, b, dist) {
+  const s = EP.create(a, b); while (s.phase === 'intro') EP.step(s, 0, 0);
+  if (dist) { s.f[0].x = 600; s.f[1].x = 600 + dist; } return s;
+}
+const run = (s, n, a, b, log) => { for (let i = 0; i < n; i++) { EP.step(s, typeof a === 'function' ? a(i) : a || 0, typeof b === 'function' ? b(i) : b || 0); if (log) log.push(...s.ev.map((e) => ({ ...e }))); } return s; };
+const tapAt = (m, at = 0, len = 3) => (i) => (i >= at && i < at + len ? m : 0);
+
+test('can herkeste eşit', () => { for (const id of ids) { const s = EP.create(id, 'C'); assert.equal(s.f[0].hp, 1000); assert.equal(s.f[0].bar, 0); } });
+
+test('yumruk vurur, uzaktan vurmaz', () => {
+  let s = run(fight('C', 'O', 60), 20, tapAt(B.P)); assert.ok(s.f[1].hp < 1000);
+  s = run(fight('C', 'O', 300), 20, tapAt(B.P)); assert.equal(s.f[1].hp, 1000);
+});
+
+test('geri basmak vuruşu durdurur', () => { const s = run(fight('C', 'O', 60), 20, tapAt(B.P), B.R); assert.equal(s.f[1].hp, 1000); assert.ok(s.f[1].guard < 100); });
+
+test('tutma gardı deler', () => { const s = run(fight('C', 'O', 55), 70, tapAt(B.E | B.P), B.R); assert.ok(s.f[1].hp < 1000); });
+
+test('tutulan dövüşçü doğru anda basarsa kurtulur', () => {
+  const L = []; run(fight('C', 'O', 55), 60, tapAt(B.E | B.P), (i) => (i > 16 && i < 19 ? B.E | B.P : 0), L);
+  assert.ok(L.some((e) => e.type === 'grab')); assert.ok(L.some((e) => e.type === 'escape'));
+});
+
+test('iki tuş birkaç kare arayla basılsa da özel hamle çıkar', () => {
+  for (const gap of [0, 1, 2, 3, 4]) { const L = []; run(fight('C', 'O', 400), 30, (i) => (i < 8 ? B.P : 0) | (i >= gap && i < 8 ? B.K : 0), 0, L); assert.ok(L.some((e) => e.type === 'move' && e.m.slot === 'sig'), 'ara ' + gap); }
+});
+
+test('süper yalnızca bar doluyken çıkar ve barı boşaltır', () => {
+  let L = []; let s = fight('H', 'O', 100); run(s, 10, tapAt(B.S), 0, L); assert.ok(!L.some((e) => e.type === 'super'));
+  L = []; s = fight('H', 'O', 100); s.f[0].bar = 100; run(s, 10, tapAt(B.P | B.K | B.E), 0, L); assert.ok(L.some((e) => e.type === 'super')); assert.equal(s.f[0].bar, 0);
+});
+
+test('her hamle her rakibe aynı hasarı verir', () => {
+  const press = { sig: B.P | B.K, anti: B.D | B.P | B.K, bond: B.E | B.P, move: B.E | B.K };
+  for (const a of ids) for (const slot in press) {
+    if (!EP.moves[a][slot]) continue;
+    const got = ids.map((d) => { const L = []; const s = fight(a, d, 58); run(s, 110, tapAt(press[slot]), 0, L); const h = L.find((e) => e.type === 'hit'); return h ? h.dmg : 0; });
+    assert.equal(new Set(got).size, 1, `${a} ${slot}: ${got}`);
+  }
+});
+
+test('boş yuvalar tasarımdaki gibi', () => { assert.deepEqual(ids.filter((k) => !EP.moves[k].anti).sort(), ['Cl', 'He', 'Na']); });
+
+test('Sodyum tuttukça güçlenir', () => {
+  const d = (n) => { const L = []; run(fight('Na', 'O', 90), 100, tapAt(B.P | B.K, 0, n), 0, L); return L.find((e) => e.type === 'hit').dmg; }; assert.ok(d(45) > d(5));
+});
+
+test('Neon vuruşu emer ve enerji depolar, enerji zamanla söner', () => {
+  const s = fight('Ne', 'O', 60); run(s, 14, tapAt(B.E | B.P), tapAt(B.P, 3)); assert.equal(s.f[0].hp, 1000); const v = s.f[0].stored; assert.ok(v > 0); run(s, 120); assert.ok(s.f[0].stored < v);
+});
+
+test('aynı girdiler aynı maçı verir', () => {
+  const go = () => { const s = EP.create('Na', 'Cl'), a = EP.makeAI(0, 2, 3), b = EP.makeAI(1, 2, 9); run(s, 1500, () => a(s), () => b(s)); return JSON.stringify(s.f.map((f) => [f.hp, f.x, f.bar])); }; assert.equal(go(), go());
+});
+
+test('bütün eşleşmeler hatasız biter, sayılar bozulmaz', () => {
+  for (const a of ids) for (const b of ids) for (const lv of [0, 2]) {
+    const s = EP.create(a, b), A = EP.makeAI(0, lv, 11), Z = EP.makeAI(1, lv, 23); let n = 0;
+    while (!s.over) { EP.step(s, A(s), Z(s)); if (s.phase === 'ko' && s.pt > 5 && !s.over) EP.nextRound(s); for (const f of s.f) assert.ok(Number.isFinite(f.x + f.y + f.hp + f.bar) && f.x >= 40 && f.x <= EP.STAGE - 40 && f.hp >= 0 && f.bar <= 100, a + b); assert.ok(++n < 40000, a + b); }
+    assert.ok(s.winner === 0 || s.winner === 1);
+  }
+});
+
+test('rastgele tuşlar motoru kilitlemez', () => {
+  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647);
+  for (const a of ids) { const s = fight(a, ids[(ids.indexOf(a) + 3) % 8]); let x = 0, y = 0; for (let i = 0; i < 4000; i++) { if (i % 5 === 0) { x = rnd() % 256; y = rnd() % 256; } EP.step(s, x, y); if (s.phase === 'ko' && s.pt > 5 && !s.over) EP.nextRound(s); } if (!s.over) { s.stop = 0; run(s, 400); for (const f of s.f) assert.ok(!['held', 'grab', 'lock', 'launched'].includes(f.st), a + ' ' + f.st); } }
+});
+
+test('her eşleşmenin kimya kartı ve her hamlenin metni var', () => {
+  for (const a of ids) { for (const b of ids) assert.ok(EP.pair(a, b), a + b); for (const k in EP.moves[a]) assert.equal(EP.moveText[a][k].length, 2, a + k); }
+  for (const k in EP.compounds) { const c = EP.compounds[k]; assert.ok(c.f && c.n && c.t && (c.atoms || c.cube || c.diamond)); }
+});

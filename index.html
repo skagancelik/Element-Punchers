@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Element Punchers</title>
+<meta name="claude:search" content="Element Punchers, periyodik tablodaki elementlerin dövüştüğü renkli bir 2B dövüş oyunu. Sekiz dövüşçü, bilgisayara karşı, turnuva ve iki kişilik modlar, tepkime bitirişleri ve bileşik maskotları var. Street Fighter tarzı, Türkçe, tarayıcıda oynanır.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="cv" width="960" height="540" aria-label="Dövüş alanı"></canvas>
+
+  <section id="title" class="screen">
+    <h1><span>Element</span> <span>Punchers</span></h1>
+    <p class="sub">Periyodik tablonun en gürültülü dövüşü</p>
+    <nav>
+      <button data-go="cpu" class="big">Bilgisayara karşı</button>
+      <button data-go="cup">Turnuva</button>
+      <button data-go="two">İki kişi</button>
+      <button data-go="book" class="soft">Laboratuvar Defteri</button>
+      <button data-go="help" class="soft">Nasıl oynanır</button>
+    </nav>
+  </section>
+
+  <section id="select" class="screen panel" hidden>
+    <header><button class="soft" data-go="title">Geri</button><h2 id="selTitle">Dövüşçünü seç</h2><div id="opts"></div></header>
+    <div class="picks">
+      <article id="card0" class="card"></article>
+      <div id="grid"></div>
+      <article id="card1" class="card right"></article>
+    </div>
+    <footer><div id="stages"></div><button id="startBtn" class="big">Dövüş!</button></footer>
+  </section>
+
+  <section id="help" class="screen panel" hidden>
+    <header><button class="soft" data-go="back">Geri</button><h2>Nasıl oynanır</h2></header>
+    <div class="scrolly" id="helpBody"></div>
+  </section>
+
+  <section id="book" class="screen panel" hidden>
+    <header><button class="soft" data-go="back">Geri</button><h2>Laboratuvar Defteri</h2><p id="bookCount"></p></header>
+    <div class="scrolly"><p class="note" id="bookNote"></p><div id="mascots"></div><div id="detail" aria-live="polite"></div></div>
+  </section>
+
+  <section id="pause" class="screen dim" hidden>
+    <div class="box"><h2>Mola</h2>
+      <button data-go="resume" class="big">Devam et</button>
+      <button data-go="moves">Hamle listesi</button>
+      <button data-go="restart">Baştan başla</button>
+      <button data-go="title" class="soft">Ana menü</button></div>
+  </section>
+
+  <section id="moves" class="screen panel" hidden>
+    <header><button class="soft" data-go="back">Geri</button><h2 id="movesTitle">Hamle listesi</h2><div id="movesPick"></div></header>
+    <div class="scrolly" id="movesBody"></div>
+  </section>
+
+  <section id="result" class="screen dim" hidden>
+    <div class="box wide"><h2 id="resTitle"></h2><p id="resLine"></p>
+      <div class="fact"><canvas id="resCv" width="240" height="240"></canvas><div><h3 id="resHead"></h3><p id="resFact"></p></div></div>
+      <div class="row"><button id="resMain" class="big"></button><button data-go="select">Dövüşçü değiştir</button><button data-go="title" class="soft">Ana menü</button></div></div>
+  </section>
+
+  <div id="tools"><button id="sndBtn" aria-pressed="true">Ses</button><button id="musBtn" aria-pressed="true">Müzik</button><button id="pauseBtn" hidden>Durdur</button></div>
+  <div id="pad" hidden aria-hidden="true">
+    <div class="stick"><i data-b="4" style="--x:1;--y:0">▲</i><i data-b="1" style="--x:0;--y:1">◀</i><i data-b="2" style="--x:2;--y:1">▶</i><i data-b="8" style="--x:1;--y:2">▼</i></div>
+    <div class="acts"><i data-b="16" class="y" style="--x:0;--y:1.1">Yumruk</i><i data-b="32" class="t" style="--x:1;--y:1.75">Tekme</i><i data-b="64" class="e" style="--x:1;--y:.45">Element</i><i data-b="128" class="s" style="--x:2.05;--y:1.1">Süper</i></div>
+  </div>
+</main>
+<script src="js/moves.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
