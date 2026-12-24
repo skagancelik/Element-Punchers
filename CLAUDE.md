@@ -21,15 +21,15 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 - `js/engine.js`: kurallar. DOM, `Math.random` ve saat kullanmaz. Aynı girdiler aynı maçı verir. Görüntü ve ses için `s.ev` olaylarını üretir.
 - `js/ai.js`: bilgisayar rakip. Yalnızca tuş maskesi döndürür, duruma dokunmaz.
 - `js/data.js`: dövüşçü metinleri, bileşikler, hamle açıklamaları.
-- `js/mesh.js`: uzaklık alanından ağ üretir. `js/body.js`: insan gövdesi, eller ve yüz. `js/pose.js`: pozlar ve hareketler. `js/rig.js`: iskelet, ters kinematik, kumaş şeritler.
-- `js/cast.js`: sekiz dövüşçünün oranları, saçı, kıyafeti ve renkleri. Kıyafet dosyanın başındaki terzi yardımcılarıyla (`top`, `sleeve`, `pants`, `belt`, `collar`), saç `scalp` ve `tuft` ile kurulur. `wrist`, `twin`, `fist`, `mist` üstünde taşıdığı elementi açar.
-- `js/skin.js`: iki tonlu çizim gölgesi, kontur ve boyalı dokuyu gövdeye giydiren kod. Ağın bağlama duruşu ya da `EP.SHEET` değişirse dokular kayar, kalıpların yeniden boyanması gerekir.
+- `js/mesh.js`: uzaklık alanından ağ üretir. `js/body.js`: insan gövdesi ve eller. `js/head.js`: baş. Profil, yüz genişliği, burun ve dudak eğrileri nokta nokta oradadır. `js/pose.js`: pozlar ve hareketler. `js/rig.js`: iskelet, ters kinematik, kumaş şeritler.
+- `js/cast.js`: sekiz dövüşçünün oranları, saçı, kıyafeti ve renkleri. Kıyafet dosyanın başındaki terzi yardımcılarıyla (`top`, `sleeve`, `pants`, `belt`, `collar`), saç `scalp` üstüne `lock` perçemleriyle (`sweep`, `band`, `nape`, `brow`, `tuft`) kurulur. `wrist`, `twin`, `fist`, `mist` üstünde taşıdığı elementi açar.
+- `js/skin.js`: iki tonlu çizim gölgesi, kontur ve boyalı dokuyu gövdeye giydiren kod. Yüz tek görünüşten (55 derece) aynalanarak giydirilir, saçın rengi ve telleri perçem koordinatından (`hv`) hesaplanır. Ağın bağlama duruşu ya da `EP.SHEET` değişirse dokular kayar, kalıpların yeniden boyanması gerekir.
 - `js/cloth.js`: canlanan etek ve palto (`EP.Skirt`), saç tutamı ve kuşak (`EP.Strand`).
-- `js/doku/`: üretilmiş dosyalar, elle değiştirilmez. `<simge>.js` gövde, `<simge>_yuz.js` yüz, `portre.js` seçim ekranı portreleri. `tools/kalip.js`, `tools/doku.py` ve `tools/portre.py` üretir.
+- `js/doku/`: üretilmiş dosyalar, elle değiştirilmez. `<simge>.js` gövde, `<simge>_yuz.js` yüz, `portre.js` seçim ekranı portreleri. `tools/kalip.js`, `tools/hizala.py`, `tools/doku.py` ve `tools/portre.py` üretir.
 - `js/arena.js`: üç mekan, ışık, seyirci ve yansıtan zemin.
 - `js/view.js`: sahne, kamera, dövüşçü canlandırması ve son görüntü işlemleri (parlama, alan derinliği, renk). Kaliteyi kare hızına göre kendisi ayarlar.
 - `js/vfx.js`: vuruş, element ve süper efektleri. `js/audio.js`: müzik ve ses. Kayıtlar `ses/` içinde, eksik kalanı kodla üretilir. Dövüşçü sesleri `ses/dovuscu-<simge>.mp3` (Gemini ses modeliyle üretildi), bölümlerin yeri `VOX` tablosunda. `GEAR` kıyafetin hışırtısını ve adım ağırlığını belirler.
-- `js/main.js`: ekranlar, girdi, kayıt, döngü, kamera çekimleri ve göstergeler. Göstergeler `#ui`, sahne `#gl` tuvaline çizilir.
+- `js/main.js`: ekranlar, girdi, kayıt, döngü, kamera çekimleri, Demo modu (`nextDemo`) ve göstergeler. Göstergeler `#ui`, sahne `#gl` tuvaline çizilir.
 
 Birim: `EP.PX = 1/70` motor pikselini metreye çevirir, `EP.wx(px)` sahnedeki yatay konumu verir.
 

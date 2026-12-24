@@ -34,6 +34,7 @@
   const P = (M.P = {
     cap: (b, a, c, r0, r1, k, o) => Object.assign({ t: 0, b, a, c, r0, r1: r1 ?? r0, k: k ?? 0.02 }, o),
     ell: (b, a, r, k, o) => Object.assign({ t: 1, b, a, r, k: k ?? 0.02 }, o),
+    fn: (b, f, lo, hi, k, o) => Object.assign({ t: 3, b, f, lo, hi, k: k ?? 0.01 }, o), // hazır uzaklık işlevi, dönmeyen kemikte
     box: (b, a, r, q, k, o) => Object.assign({ t: 2, b, a, r, q, k: k ?? 0.01 }, o),
   });
   void P;
@@ -49,6 +50,7 @@
         const b = M.bone[base + (both ? (s > 0 ? 'L' : 'R') : '')]; if (!b) throw new Error('kemik yok: ' + p.b);
         const f = (v) => toBind(b, [v[0] * s, v[1], v[2]]), q = { t: p.t, bone: b.i, k: p.k, sub: !!p.sub, a: null, c: null, r0: 0, r1: 0, r: null, q: 0, m: null, lo: null, hi: null, n: null };
         if (p.t === 0) { q.a = f(p.a); q.c = f(p.c); q.r0 = p.r0; q.r1 = p.r1; const R = max(p.r0, p.r1), [x, y, z] = q.c.map((v, i) => v - q.a[i]); q.lo = [0, 1, 2].map((i) => min(q.a[i], q.c[i]) - R); q.hi = [0, 1, 2].map((i) => max(q.a[i], q.c[i]) + R); q.n = new Float64Array([...q.a, x, y, z, 1 / (x * x + y * y + z * z + 1e-9), q.r0, q.r1 - q.r0]); }
+        else if (p.t === 3) { const o = b.p; q.a = o; q.lo = p.lo.map((v, i) => v + o[i]); q.hi = p.hi.map((v, i) => v + o[i]); q.n = o; q.f = p.f; q.tag = p.tag || null; }
         else {
           q.a = f(p.a); q.r = p.r; q.q = p.q || 0; const r = p.rot || [0, 0, 0], m = rot({ rot: [r[0], r[1] * s, r[2] * s] }), c = Math.cos(b.r), i = Math.sin(b.r);
           q.m = [c * m[0] - i * m[3], c * m[1] - i * m[4], c * m[2] - i * m[5], i * m[0] + c * m[3], i * m[1] + c * m[4], i * m[2] + c * m[5], m[6], m[7], m[8]];
@@ -61,6 +63,7 @@
   }
   function dist(p, x, y, z) {
     const n = p.n, dx = x - n[0], dy = y - n[1], dz = z - n[2]; // n: konum ve biçim sayıları, düz dizide
+    if (p.t === 3) { const q = p.lo, w = p.hi, a = max(q[0] - x, x - w[0], 0), b = max(q[1] - y, y - w[1], 0), c = max(q[2] - z, z - w[2], 0), o = a * a + b * b + c * c; return o > 4e-4 ? sqrt(o) : p.f(dx, dy, dz); }
     if (p.t === 0) { const h = max(0, min(1, (dx * n[3] + dy * n[4] + dz * n[5]) * n[6])), a = dx - n[3] * h, b = dy - n[4] * h, c = dz - n[5] * h; return sqrt(a * a + b * b + c * c) - (n[7] + n[8] * h); }
     const u = n[3] * dx + n[6] * dy + n[9] * dz, v = n[4] * dx + n[7] * dy + n[10] * dz, w = n[5] * dx + n[8] * dy + n[11] * dz, rx = n[12], ry = n[13], rz = n[14];
     if (p.t === 1) { const a = u / rx, b = v / ry, c = w / rz, k0 = sqrt(a * a + b * b + c * c), d = a / rx, e = b / ry, f = c / rz, k1 = sqrt(d * d + e * e + f * f); return k1 < 1e-6 ? -min(rx, ry, rz) : (k0 * (k0 - 1)) / k1; }
@@ -105,12 +108,17 @@
       if (s !== F[i + sz] < 0) quad(id[i - 1 - sy], id[i - sy], id[i], id[i - 1], s);
     }
     const V = pos.length / 3, nor = new Float32Array(V * 3), ao = new Float32Array(V), si = new Uint16Array(V * 4), sw = new Float32Array(V * 4), soft = o.soft || 0.014, e = h * 0.9, AO = h < 0.008 ? [0.006, 0.014] : [0.018, 0.045];
+    const hv = new Float32Array(V * 3), tags = pr.filter((p) => p.tag);
     const byBone = new Map(); for (const p of pr) if (!p.sub) { if (!byBone.has(p.bone)) byBone.set(p.bone, []); byBone.get(p.bone).push(p); }
     const BN = [...byBone.keys()], BP = [...byBone.values()], near = new Float64Array(BN.length);
     for (let v = 0; v < V; v++) {
       const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2]; let a = at(x + e, y, z) - at(x - e, y, z), b = at(x, y + e, z) - at(x, y - e, z), c = at(x, y, z + e) - at(x, y, z - e); const l = hypot(a, b, c) || 1; a /= l; b /= l; c /= l;
       nor[v * 3] = a; nor[v * 3 + 1] = b; nor[v * 3 + 2] = c; let q = 0; for (const d of AO) q += 0.5 * max(0, min(1, at(x + a * d, y + b * d, z + c * d) / d)); ao[v] = 0.25 + 0.75 * q;
+      if (tags.length) { // saç: en yakın perçemin boyu, eni ve numarası
+        let d = 0.004, w = null; for (const p of tags) { const l = p.lo, u = p.hi; if (x < l[0] - d || y < l[1] - d || z < l[2] - d || x > u[0] + d || y > u[1] + d || z > u[2] + d) continue; const e = dist(p, x, y, z); if (e < d) { d = e; w = p; } } const q = w ? w.tag(x - w.a[0], y - w.a[1], z - w.a[2]) : [0.12, 0, 0.35]; hv[v * 3] = q[0]; hv[v * 3 + 1] = q[1]; hv[v * 3 + 2] = q[2];
+      }
       if (o.rigid) { si[v * 4] = M.bone[o.rigid].i; sw[v * 4] = 1; continue; }
+      if (BN.length === 1) { si[v * 4] = BN[0]; sw[v * 4] = 1; continue; }
       let best = 9; const far = soft * 9;
       for (let j = 0; j < BN.length; j++) {
         near[j] = 9; const sd = M.bones[BN[j]].side; if (sd && sd * x < -0.0005) continue; let d = 9;
@@ -119,15 +127,15 @@
       }
       let sum = 0; for (let k = 0; k < 4; k++) { let j = 0; for (let q = 1; q < BN.length; q++) if (near[q] < near[j]) j = q; if (near[j] > 8) break; const w = exp(-(near[j] - best) / soft); near[j] = 9; si[v * 4 + k] = BN[j]; sw[v * 4 + k] = w; sum += w; } for (let k = 0; k < 4; k++) sw[v * 4 + k] /= sum;
     }
-    return { pos: new Float32Array(pos), nor, ao, si, sw, idx, part: o.part || 0 };
+    return { pos: new Float32Array(pos), nor, ao, hv, si, sw, idx, part: o.part || 0 };
   };
 
   // Parçaları tek geometride toplar. xf: dövüşçüye özel oran değişimi (kemiklerle birlikte uygulanır)
   M.merge = function (T, L) {
     let V = 0, I = 0; for (const q of L) { V += q.ao.length; I += q.idx.length; }
-    const pos = new Float32Array(V * 3), nor = new Float32Array(V * 3), ao = new Float32Array(V), part = new Float32Array(V), si = new Uint16Array(V * 4), sw = new Float32Array(V * 4), idx = new Uint32Array(I); let v = 0, i = 0;
-    for (const q of L) { pos.set(q.pos, v * 3); nor.set(q.nor, v * 3); ao.set(q.ao, v); part.fill(q.part, v, v + q.ao.length); si.set(q.si, v * 4); sw.set(q.sw, v * 4); for (let k = 0; k < q.idx.length; k++) idx[i + k] = q.idx[k] + v; v += q.ao.length; i += q.idx.length; }
-    const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(pos, 3)); G.setAttribute('normal', new T.BufferAttribute(nor, 3)); G.setAttribute('ao', new T.BufferAttribute(ao, 1)); G.setAttribute('part', new T.BufferAttribute(part, 1)); G.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); G.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); G.setIndex(new T.BufferAttribute(idx, 1)); return G;
+    const pos = new Float32Array(V * 3), nor = new Float32Array(V * 3), ao = new Float32Array(V), part = new Float32Array(V), hv = new Float32Array(V * 3), si = new Uint16Array(V * 4), sw = new Float32Array(V * 4), idx = new Uint32Array(I); let v = 0, i = 0;
+    for (const q of L) { pos.set(q.pos, v * 3); nor.set(q.nor, v * 3); ao.set(q.ao, v); hv.set(q.hv, v * 3); part.fill(q.part, v, v + q.ao.length); si.set(q.si, v * 4); sw.set(q.sw, v * 4); for (let k = 0; k < q.idx.length; k++) idx[i + k] = q.idx[k] + v; v += q.ao.length; i += q.idx.length; }
+    const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(pos, 3)); G.setAttribute('normal', new T.BufferAttribute(nor, 3)); G.setAttribute('ao', new T.BufferAttribute(ao, 1)); G.setAttribute('hv', new T.BufferAttribute(hv, 3)); G.setAttribute('part', new T.BufferAttribute(part, 1)); G.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); G.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); G.setIndex(new T.BufferAttribute(idx, 1)); return G;
   };
   M.ARM = ARM;
 })(globalThis);

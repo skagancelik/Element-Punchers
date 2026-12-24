@@ -10,7 +10,7 @@ from scipy import ndimage as nd
 
 src, name = sys.argv[1:3]
 face = name.endswith('_yuz')
-im = Image.open(src).convert('RGB').resize((2048, 1024) if face else (3072, 1728), Image.LANCZOS)
+im = Image.open(src).convert('RGB').resize((1536, 1536) if face else (3072, 1728), Image.LANCZOS)
 a = np.asarray(im).astype(np.int16)
 bg = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)]), axis=0)
 flat = np.abs(a - bg).max(2) < 13
@@ -29,7 +29,7 @@ out = a[idx[0], idx[1]].astype(np.uint8)
 if face and len(sys.argv) > 3:
     ref = np.asarray(Image.open(sys.argv[3]).convert('RGB').resize((3840, 2160)))
     want = np.median(ref[680:712, 3105:3140].reshape(-1, 3), axis=0)  # önden yüz görünüşünde yanak
-    have = np.median(out[480:560, 380:440].reshape(-1, 3), axis=0)
+    have = np.median(out[850:920, 670:730].reshape(-1, 3), axis=0)
     print('ten', have, '->', want)
     out = np.clip(out * (want / have), 0, 255).astype(np.uint8)
 buf = io.BytesIO(); Image.fromarray(out).save(buf, 'WEBP', quality=86, method=6)

@@ -39,7 +39,7 @@
   EP.Strand = class {
     constructor(o, scene, D, share, k) {
       this.o = o; const N = (this.n = o.n), K = (this.K = 6), I = []; for (let i = 0; i < N - 1; i++) for (let j = 0; j < K; j++) { const p = i * K + j, q = i * K + ((j + 1) % K); I.push(p, q, p + K, q, q + K, p + K); } this.m = mesh(scene, EP.skinMat(D, true, share), N * K, I);
-      this.p = Array.from({ length: N }, () => v3()); this.q = Array.from({ length: N }, () => v3()); const A = rgb(o.col), B = rgb(o.tip || o.col), tone = this.m.geometry.attributes.tone.array; for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const h = (i / (N - 1)) ** 1.6, l = 0.9 + 0.1 * C(j * 1.047 + 0.6); tone.set([0, 1, 2].map((c) => (A[c] + (B[c] - A[c]) * h) * l).concat(0), (i * K + j) * 4); } this.s = k * 1.7; this.fresh = true;
+      this.p = Array.from({ length: N }, () => v3()); this.q = Array.from({ length: N }, () => v3()); const A = rgb(o.col), B = rgb(o.tip || o.col), tone = this.m.geometry.attributes.tone.array; for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const h = (i / (N - 1)) ** 1.6, l = 0.9 + 0.1 * C(j * 1.047 + 0.6); tone.set([0, 1, 2].map((c) => (A[c] + (B[c] - A[c]) * h) * l).concat(o.flat ? 0 : -1 - (0.5 + 0.5 * C(j * 1.0472))), (i * K + j) * 4); } this.s = k * 1.7; this.fresh = true;
     }
     tick(rig, face, size, t, wind) {
       const o = this.o, N = this.n, B = rig.B[o.b], L = o.len * size, p = this.p, q = this.q, lift = o.lift || 0, wv = o.wave || 0.4; a.set(...o.at).applyMatrix4(B.matrixWorld); const kick = o.kick || (lift > 0.8 ? [0, 0.35, -1] : [0, -1, -0.3]); s.set(...kick).normalize().transformDirection(B.matrixWorld);

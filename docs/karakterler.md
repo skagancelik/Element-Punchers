@@ -15,9 +15,12 @@ Kaynak, proje sahibinin 24 Aralık 2026'da seçtiği çizimlerdir: Hidrojen uzun
 
 ## Boyama adımları
 
-1. `node tools/kalip.js klasör H` gövdenin önünü, arkasını ve başını düz ışıkla çizer. `YUZ=1` ile saçsız yüz kalıbı çıkar.
+1. `node tools/kalip.js klasör H` gövdenin önünü, arkasını ve başını düz ışıkla çizer. `YUZ=1` ile yüz kalıbı çıkar: baş, soldan 55 derece açıyla ve gözün, kaşın, ağzın yeri çizilmiş olarak.
 2. Kalıp, onaylı çizimle birlikte bir görüntü modeline verilir ve yerleşim bozulmadan boyatılır. Kullanılan istemler ve boyanmış yapraklar proje dosyalarında `gorseller/boyali-kaliplar/` içindedir. Model `gpt-image-2.6-sunburst`.
-3. `python3 tools/doku.py boyanmis.png H kalip.png` ve `python3 tools/doku.py yuz.png H_yuz boyanmis.png` dokuları yazar.
-4. `python3 tools/portre.py klasör` onaylı çizimlerden portreleri keser.
+3. Boyanan yüz `python3 tools/hizala.py kalip.png boyanmis.png cikti.png` ile kalıba oturtulur. Model başı birkaç piksel kaydırabilir, bu adım atlanırsa göz ve burun ağın üstünde kayar.
+4. `python3 tools/doku.py boyanmis.png H kalip.png` ve `python3 tools/doku.py yuz.png H_yuz boyanmis.png` dokuları yazar.
+5. `python3 tools/portre.py klasör` onaylı çizimlerden portreleri keser.
+
+Yüz tek parça boyanır ve aynalanır, bu yüzden göz ya da ağzın üstünde iki görünüşün birleştiği bir yer yoktur. Kısa saç dibi yüz dokusunda boyalıdır, `cast.js` içindeki perçemler onun üstüne gelir ve rengini `hair` alanından alır.
 
 Python araçları `numpy`, `scipy` ve `Pillow` ister. Oyunun kendisi bunlara ihtiyaç duymaz.
