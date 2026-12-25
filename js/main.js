@@ -134,7 +134,7 @@
   ];
   function openTitle() { leaveFight(); state.mode = 'title'; V.setArena(2); nextPair(0); show('title'); if (!coarse) $('title').querySelector('.main').focus({ preventScroll: true }); }
   function nextPair(n) { pairN = n % PAIRS.length; const [a, b] = PAIRS[pairN]; cast(a, b, 0.82); titleT = 0; accent(a); }
-  const accent = (id) => game.style.setProperty('--c', EP.cast[id].glow);
+  let hot = '#ff3b2f'; const accent = (id) => { hot = EP.cast[id].glow; game.style.setProperty('--c', hot); };
   function titleShot() {
     const L = 330, n = Math.floor(titleT / L), k = (titleT % L) / L; if (n > 2) { nextPair(pairN + 1); V.flash(0.5, '#ffffff'); return titleShot(); }
     const q = SHOTS[n](k); if (!wide()) { q.tx += n === 0 ? 0.62 : n === 1 ? 0.55 : 0.85; q.x += 0.5; q.z *= n ? 2.2 : 2.3; q.ty -= 0.35; } return q;
@@ -257,7 +257,7 @@
   let VW = 960, VH = 540, sc = 1; const hudScale = () => fit.k || 1;
   function fit() { const w = ui.clientWidth, h = ui.clientHeight, pr = Math.min(2, g.devicePixelRatio || 1); sc = Math.min(h / 540, w / (w < h ? 620 : 900)); VW = w / sc; VH = h / sc; if (fit.k !== sc) { fit.k = sc; game.style.setProperty('--hs', sc); } sc *= pr; const W = Math.round(w * pr), H = Math.round(h * pr); if (ui.width !== W || ui.height !== H) { ui.width = W; ui.height = H; } }
   const mix2 = (c) => { const n = parseInt(c.slice(1), 16), f = (v) => Math.round(v * 0.62).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); };
-  const H = EP.makeHud(cx), T = H.text, mix = H.mix, STEEL = ['#4a5266', '#1b1f2b', '#0d1019'], cut = {}, was = [EP.HP, EP.HP], kick = [0, 0], deny = [0, 0];
+  const H = EP.makeHud(cx), Y = (H.yazi = EP.makeYazi($('yazi'))), T = H.text, mix = H.mix; if (Y) game.classList.add('yazi3'); const STEEL = ['#4a5266', '#1b1f2b', '#0d1019'], cut = {}, was = [EP.HP, EP.HP], kick = [0, 0], deny = [0, 0];
   // Bir oyuncunun göstergeleri. Sol taraf için ölçülür, sağ taraf izdüşümde aynalanır
   function side(i) {
     const f = s.f[i], L = label(i), G = EP.cast[f.id].glow, W = Math.min(400, VW / 2 - 118), x0 = 84, m = i ? -1 : 1, X = (x) => (i ? VW - x : x), al = i ? 'right' : 'left', low = f.hp < 250, t = state.t;
@@ -282,26 +282,33 @@
     if (deny[i] > 0) { deny[i]--; T('BAR DAHA DOLMADI', X(34 + S(deny[i] * 1.6) * Math.min(4, deny[i] * 0.2)), ty, 21, '#ff5a4a', al, 800); }
     else if (coarse && i === 0) { /* dokunmatik ekranda Süper düğmesi kendisi yanar */ }
     else if (!full) T('SÜPER', X(34), ty, 18, '#aeb6c8', al, 800);
-    else { const z = 1 + (calm ? 0 : S(t * 0.2) * 0.04), a = me ? 34 : 0; if (me) { const kp = H.plane({ px: 48, py: ty - 8, yaw: 0.2, pitch: -0.5, vy: ty + 30, mir: i }), dn = t % 40 < 8 ? 2 : 8; H.slab(kp, q4(34, ty - 21, 27, 25, 0), dn, dn + 4, ['#ffffff', '#e4e8f2', '#c6ccda'], '#8b93a8', { glow: G }); const p = kp(47.5, ty - 1.5, dn); cx.font = 'normal 800 21px "Barlow Condensed","Arial Narrow",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#05060b'; cx.fillText(hands()[i].acts[7], p[0], p[1]); } cx.save(); cx.translate(X(34 + a), ty); cx.scale(z, z); T(me ? up(EP.moves[f.id].super.n) : 'SÜPER HAZIR', 0, 0, 25, t % 30 < 15 ? '#ffffff' : G, al, 900, [m * 2, 4]); cx.restore(); }
+    else { const z = 1 + (calm ? 0 : S(t * 0.2) * 0.04), a = me ? 34 : 0; if (me) { const kp = H.plane({ px: 48, py: ty - 8, yaw: 0.2, pitch: -0.5, vy: ty + 30, mir: i }), dn = t % 40 < 8 ? 2 : 8; H.slab(kp, q4(34, ty - 21, 27, 25, 0), dn, dn + 4, ['#ffffff', '#e4e8f2', '#c6ccda'], '#8b93a8', { glow: G }); const p = kp(47.5, ty - 1.5, dn); cx.font = 'normal 800 21px "Barlow Condensed","Arial Narrow",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#05060b'; cx.fillText(hands()[i].acts[7], p[0], p[1]); } cx.save(); cx.translate(X(34 + a), ty); cx.scale(z, z); T(me ? up(EP.moves[f.id].super.n) : 'SÜPER HAZIR', 0, 0, 25, t % 30 < 15 ? '#ffffff' : G, al, 900); cx.restore(); }
     // kombo sayacı
-    const q = combo[i]; if (q && q.n > 1) { const z = 1 + Math.max(0, q.t - 70) * 0.05, a = cl(q.t / 10); cx.save(); cx.globalAlpha = a; cx.translate(X(40), keys.hidden ? 184 : 312); cx.transform(1, -0.05 * m, 0, 1, 0, 0); cx.scale(z, z); const nw = T(String(q.n), 0, 0, 96, '#ffffff', al, 900, [m * 9, 9]) + 14; T('VURUŞ', m * nw, -28, 34, G, al, 900, [m * 4, 5]); T(q.d + ' hasar', m * nw, 0, 22, '#ffffff', al, 700, [m * 3, 3]); cx.restore(); }
+    const q = combo[i]; if (q && q.n > 1) { const z = 1 + Math.max(0, q.t - 70) * 0.05, a = cl(q.t / 10); cx.save(); cx.globalAlpha = a; cx.translate(X(40), keys.hidden ? 184 : 312); cx.transform(1, -0.05 * m, 0, 1, 0, 0); cx.scale(z, z); const nw = T(String(q.n), 0, 0, 96, '#ffffff', al, 900, { rx: 0.22, ry: -0.42 * m, d: 1.2 }) + 14; T('VURUŞ', m * nw, -28, 34, G, al, 900, { rx: 0.22, ry: -0.42 * m }); T(q.d + ' hasar', m * nw, 0, 22, '#ffffff', al, 800, { rx: 0.22, ry: -0.42 * m }); cx.restore(); }
   }
   function nameTag(q) { // açılıştaki isim şeridi
-    const k = q.t - q.a; if (k < 0) return; const f = s.f[q.i], I = EP.info[f.id], L = label(q.i), G = EP.cast[f.id].glow, e = out3(k / 12), o = cl((q.b - q.t) / 6), i = q.i, x = i ? VW - 60 + (1 - e) * 500 : 60 - (1 - e) * 500, al = i ? 'right' : 'left'; cx.save(); cx.globalAlpha = o; const y = VH * 0.74, z = Math.min(150, VW * 0.15); T(L.sym, i ? VW - 40 : 40, y - z * 0.62, 36, G, al, 800); T(up(L.name), x, y + z * 0.22, z, '#ffffff', al, 900, [i ? -z * 0.07 : z * 0.07, z * 0.09]); H.slab(H.plane({ px: 60, py: y + z * 0.36, yaw: 0.3, pitch: 0.5, mir: i }), H.quad(60, y + z * 0.36, 430 * e, 8, -0.35), 0, 12, [mix(G, 0.6), G, mix(G, -0.2)], mix2(G)); T(q.win ? 'Kazandı' : I.title, x, y + z * 0.36 + 36, 30, '#ffffff', al, 700); cx.restore();
+    const k = q.t - q.a; if (k < 0) return; const f = s.f[q.i], I = EP.info[f.id], L = label(q.i), G = EP.cast[f.id].glow, e = out3(k / 12), o = cl((q.b - q.t) / 6), i = q.i, x = i ? VW - 60 + (1 - e) * 500 : 60 - (1 - e) * 500, al = i ? 'right' : 'left'; cx.save(); cx.globalAlpha = o; const y = VH * 0.74, z = Math.min(150, VW * 0.15); T(L.sym, i ? VW - 40 : 40, y - z * 0.62, 36, G, al, 800); T(up(L.name), x, y + z * 0.22, z, '#ffffff', al, 900, { rx: 0.26, ry: (i ? 1 : -1) * (0.34 + (1 - e) * 1.1 - k * 0.0012), d: 1.25 }); T(q.win ? 'Kazandı' : I.title, x, y + z * 0.36 + 36, 30, '#ffffff', al, 700); cx.restore();
   }
   function banner() {
     const q = big, a = out3(q.t / 7), o = cl((q.life - q.t) / 9), y = VH * q.y, z = Math.min(q.size, (VW * 0.9) / Math.max(4, q.s.length) * 2.1); cx.save(); cx.globalAlpha = o;
-    if (q.bar || q.sup) { const h = z * (q.sup ? 0.92 : 0.9) * a; cx.save(); cx.shadowColor = 'rgba(0,0,0,.7)'; cx.shadowBlur = 24 * sc; cx.fillStyle = mix2(q.col); cx.beginPath(); cx.moveTo(0, y + h * 0.4); cx.lineTo(VW, y + h * 0.22); cx.lineTo(VW, y + h * 0.3 + 13); cx.lineTo(0, y + h * 0.48 + 13); cx.fill(); cx.restore(); { const g2 = cx.createLinearGradient(0, y - h * 0.8, 0, y + h * 0.48); g2.addColorStop(0, 'rgba(38,42,58,.94)'); g2.addColorStop(0.5, 'rgba(8,10,18,.94)'); g2.addColorStop(1, 'rgba(3,4,9,.94)'); cx.fillStyle = g2; } cx.beginPath(); cx.moveTo(0, y - h * 0.62); cx.lineTo(VW, y - h * 0.8); cx.lineTo(VW, y + h * 0.3); cx.lineTo(0, y + h * 0.48); cx.fill(); cx.strokeStyle = q.col; cx.lineWidth = 3; for (const [p, r] of [[-0.62, -0.8], [0.48, 0.3]]) { cx.beginPath(); cx.moveTo(0, y + h * p); cx.lineTo(VW * a, y + h * (p + (r - p) * a)); cx.stroke(); } }
-    cx.translate(VW / 2 + (1 - a) * (q.sup ? -400 : 0) + (q.t - 10) * 0.25, y + z * 0.22); cx.rotate(-0.028); const k = q.sup ? 1 : 2.4 - 1.4 * a; cx.scale(k, k); cx.transform(1, 0, -0.04, 1, 0, 0); T(q.s, 0, 0, z, q.sup ? '#ffffff' : q.col, 'center', 900, [z * 0.05, z * 0.13]); cx.restore();
+    cx.translate(VW / 2 + (1 - a) * (q.sup ? -400 : 0) + (q.t - 10) * 0.25, y + z * 0.22); cx.rotate(-0.028); const k = q.sup ? 1 : 2.4 - 1.4 * a; cx.scale(k, k); T(q.s, 0, 0, z, q.col, 'center', 900, { rx: 0.3 - (1 - a) * 0.9, ry: calm ? 0.18 : 0.42 - q.t * 0.0085 + (1 - a) * (q.sup ? 1.2 : 0), d: 1.35 }); cx.restore();
   }
   function hud() {
-    fit(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, ui.width, ui.height); if (!s || (state.mode !== 'fight' && state.mode !== 'result')) return; cx.setTransform(sc, 0, 0, sc, 0, 0); H.sc = sc; H.W = VW; H.H = VH; if (state.mode === 'result') return;
+    fit(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, ui.width, ui.height); cx.setTransform(sc, 0, 0, sc, 0, 0); H.sc = sc; H.W = VW; H.H = VH; if (Y) Y.begin(ui.width, ui.height, sc, state.t);
+    if (state.mode === 'fight') { if (s) gauges(); } else if (Y) heads(); if (Y) Y.end();
+  }
+  // Oyun adı ve maç sonu adı: sayfadaki yazının yerine aynı yerde üç boyutlusu çizilir
+  function heads() {
+    const L = state.mode === 'title' ? [...document.querySelectorAll('h1 span')] : state.mode === 'result' ? [$('resTitle')] : [], b = ui.getBoundingClientRect(), k = VW / b.width; if (heads.m !== state.mode) { heads.m = state.mode; heads.t = state.t; }
+    L.forEach((q, i) => { const r = q.getBoundingClientRect(); if (!r.width) return; const c = getComputedStyle(q), z = parseFloat(c.fontSize), e = calm ? 1 : out3((state.t - heads.t - i * 7) / 26), a = cl((state.t - heads.t - i * 7) / 8), t = state.t * 0.012 + i * 0.5; cx.save(); cx.globalAlpha = a; T(up(q.textContent), (r.left - b.left) * k - (1 - e) * 160, (r.top - b.top + r.height * 0.5 + z * 0.35) * k, z * k, i ? hot : '#ffffff', 'left', 900, { rx: 0.2 + (calm ? 0 : S(t * 0.8) * 0.06), ry: 0.3 + (1 - e) * 1.3 + (calm ? 0 : S(t) * 0.09), d: 1.3 }); cx.restore(); });
+  }
+  function gauges() {
     const cine = tags.length > 0 || (s.over && s.phase === 'ko' && s.pt > 60); keys.classList.toggle('off', cine);
-    if (!cine) { side(0); side(1); const sec = Math.ceil(s.time / 60); { const tp = H.plane({ px: VW / 2, py: 44, yaw: calm ? 0 : S(state.t * 0.015) * 0.12, pitch: 0.42, vy: 100 }), a = VW / 2; H.slab(tp, [[a - 30, 10], [a + 30, 10], [a + 43, 42], [a + 26, 76], [a - 26, 76], [a - 43, 42]], 0, 20, STEEL, '#2b3040', { drop: 14, rim: sec <= 10 ? '#ff3b2f' : 'rgba(255,255,255,.7)', rw: 2 }); } T(String(sec), VW / 2 - 2, 63, 55, sec <= 10 ? '#ff3b2f' : '#ffffff', 'center', 900, [0, 6]); } else { const h = 40; cx.fillStyle = '#030408'; cx.fillRect(0, 0, VW, h); cx.fillRect(0, VH - h, VW, h); }
+    if (!cine) { side(0); side(1); const sec = Math.ceil(s.time / 60); { const tp = H.plane({ px: VW / 2, py: 44, yaw: calm ? 0 : S(state.t * 0.015) * 0.12, pitch: 0.42, vy: 100 }), a = VW / 2; H.slab(tp, [[a - 30, 10], [a + 30, 10], [a + 43, 42], [a + 26, 76], [a - 26, 76], [a - 43, 42]], 0, 20, STEEL, '#2b3040', { drop: 14, rim: sec <= 10 ? '#ff3b2f' : 'rgba(255,255,255,.7)', rw: 2 }); } T(String(sec), VW / 2 - 2, 63, 55, sec <= 10 ? '#ff3b2f' : '#ffffff', 'center', 900, { rx: -0.26, ry: calm ? 0 : S(state.t * 0.015) * 0.2 }); } else { const h = 40; cx.fillStyle = '#030408'; cx.fillRect(0, 0, VW, h); cx.fillRect(0, VH - h, VW, h); }
     if (!keys.hidden) { keys.classList.toggle('thin', V.actors.some((a, i) => { const p = a.head.clone().project(V.cam), x = ((p.x + 1) / 2) * innerWidth, y = ((1 - p.y) / 2) * innerHeight - 24 * hudScale(); return y < 205 * hudScale() && (x < 410 * hudScale() || (state.kind === 'two' && x > innerWidth - 410 * hudScale())); })); } // panel dövüşçünün başını örtmesin
     if (state.kind === 'demo' && !cine) { T('DEMO', VW / 2 - 2, 112, 22, state.t % 90 < 60 ? '#ffb31a' : '#ffffff', 'center', 800); }
     for (const q of tags) nameTag(q); if (big) banner();
-    if (fin && fin.t > 6 && fin.t < 116) { const k = out3((fin.t - 6) / 12), o = cl((116 - fin.t) / 12), z = Math.min(210, VW * 0.24); cx.save(); cx.globalAlpha = o; cx.translate(VW * (wide() ? 0.33 : 0.5), VH * (wide() ? 0.52 : 0.3)); cx.scale(2 - k, 2 - k); T(fin.P.c.f, 0, 0, z, EP.cast[s.f[fin.w].id].glow, 'center', 900, [z * 0.05, z * 0.12]); T(up(fin.P.c.n), 0, 58, 38, '#ffffff', 'center', 700, [2, 6]); cx.restore(); }
+    if (fin && fin.t > 6 && fin.t < 116) { const k = out3((fin.t - 6) / 12), o = cl((116 - fin.t) / 12), z = Math.min(210, VW * 0.24); cx.save(); cx.globalAlpha = o; cx.translate(VW * (wide() ? 0.33 : 0.5), VH * (wide() ? 0.52 : 0.3)); cx.scale(2 - k, 2 - k); T(fin.P.c.f, 0, 0, z, EP.cast[s.f[fin.w].id].glow, 'center', 900, { rx: 0.26, ry: calm ? 0.2 : 0.5 - fin.t * 0.008, d: 1.3 }); T(up(fin.P.c.n), 0, 58, 38, '#ffffff', 'center', 800, { rx: 0.26, ry: calm ? 0.2 : 0.5 - fin.t * 0.008 }); cx.restore(); }
   }
 
   // --- döngü ---
@@ -311,7 +318,7 @@
     if (state.mode === 'title') { const q = titleShot(); titleT++; V.menu(dolls, q, 1); } else V.menu(dolls, selShot(), 0.08);
   }
   let slowN = 0, slowT = 0;
-  function pace(dt) { if (dt > 200) return; slowT += dt; if (++slowN < 50) return; const m = slowT / slowN; slowN = slowT = 0; const q = V.quality(); if (m > 24 && q > 0.6) { V.setQuality(Math.max(0.6, q * 0.85)); save.kal = V.quality(); store(); } }
+  function pace(dt) { if (dt > 200) return; slowT += dt; if (++slowN < 50) return; const m = slowT / slowN; slowN = slowT = 0; const q = V.quality(); if (m > 21 && q > 0.5) { pace.up = 0; pace.max = Math.min(pace.max || 1, q); V.setQuality(Math.max(0.5, q * (m > 34 ? 0.72 : 0.86))); save.kal = V.quality(); store(); } }
   function frame(now) {
     requestAnimationFrame(frame); const raw = now - last, dt = Math.min(80, raw); last = now; if (state.mode === 'load' || EP.debug.hold) return;
     if (!busy && !document.hidden) pace(raw);
@@ -331,9 +338,9 @@
     toggles(); const bar = $('loadBar'), sym = $('loadSym');
     try { V.init($('gl')); } catch (e) { $('loadMsg').textContent = 'Bu tarayıcıda 3B çizim (WebGL) açılamadı. Güncel Chrome, Safari, Edge ya da Firefox ile dener misin?'; return; }
     V.setQuality(Math.min(1, (save.kal || (coarse ? 0.72 : 1)) * 1.12)); try { await Promise.race([Promise.all([document.fonts.load('italic 900 40px "Barlow Condensed"'), document.fonts.load('italic 700 40px "Barlow Condensed"')]), wait(2500)]); } catch (e) { /* yazı tipi gelmezse yedeği kullanılır */ }
-    await paint(); V.setArena(2);
+    await paint(); try { await Promise.race([EP.mekanYukle(2), wait(20000)]); } catch (e) { /* resim gelmezse mekan düz renk kalır */ } V.setArena(2);
     for (const [n, id] of EP.order.entries()) { sym.textContent = id; bar.style.transform = `scaleX(${(n + 0.5) / 8})`; await paint(); EP.buildCast(id); await Promise.all([EP.sheetTex(id).ready, EP.sheetTex(id + '_yuz').ready]); const c = $('grid').querySelector(`[data-el="${id}"] canvas`); await portrait(c, id); port[id] = c; }
-    bar.style.transform = 'scaleX(1)'; await paint(); EP.audio.song('menu'); openTitle(); EP.ready = true; requestAnimationFrame(frame);
+    bar.style.transform = 'scaleX(1)'; await paint(); EP.audio.song('menu'); openTitle(); EP.ready = true; EP.mekanlar = (async () => { for (const i of [0, 3, 1]) { await wait(300); await EP.mekanYukle(i).catch(() => {}); } })(); requestAnimationFrame(frame);
   }
   boot();
 })(globalThis);

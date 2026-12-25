@@ -137,5 +137,20 @@
     for (const q of L) { pos.set(q.pos, v * 3); nor.set(q.nor, v * 3); ao.set(q.ao, v); hv.set(q.hv, v * 3); part.fill(q.part, v, v + q.ao.length); si.set(q.si, v * 4); sw.set(q.sw, v * 4); for (let k = 0; k < q.idx.length; k++) idx[i + k] = q.idx[k] + v; v += q.ao.length; i += q.idx.length; }
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(pos, 3)); G.setAttribute('normal', new T.BufferAttribute(nor, 3)); G.setAttribute('ao', new T.BufferAttribute(ao, 1)); G.setAttribute('hv', new T.BufferAttribute(hv, 3)); G.setAttribute('part', new T.BufferAttribute(part, 1)); G.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); G.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); G.setIndex(new T.BufferAttribute(idx, 1)); return G;
   };
+  // Seyreltilmiş kopya: aynı noktaları kullanır, yalnızca üçgen listesi değişir. c hücresindeki ve aynı yöne bakan noktalar tek noktada toplanır
+  M.thin = function (T, G, scale) {
+    const P = G.attributes.position.array, N = G.attributes.normal.array, A = G.attributes.part.array, I = G.index.array, n = A.length, rep = new Int32Array(n).fill(-1), cell = new Map();
+    for (let i = 0; i < I.length; i += 3) { const a = I[i], b = I[i + 1]; if (!cell.has(A[a])) cell.set(A[a], []); const L = cell.get(A[a]); if (L.length < 200) L.push(hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2])); } // parçanın kendi örgü sıklığı
+    const step = {}; for (const [k, L] of cell) { L.sort((a, b) => a - b); step[k] = L[L.length >> 1] * scale; }
+    const H = new Map(), sum = []; const key = (v) => { const c = step[A[v]] || 0.02, x = N[v * 3], y = N[v * 3 + 1], z = N[v * 3 + 2], ax = abs(x), ay = abs(y), az = abs(z), d = ax > ay && ax > az ? (x > 0 ? 0 : 1) : ay > az ? (y > 0 ? 2 : 3) : z > 0 ? 4 : 5; return ((Math.floor((P[v * 3] + 1.5) / c) * 1024 + Math.floor((P[v * 3 + 1] + 0.5) / c)) * 1024 + Math.floor((P[v * 3 + 2] + 1.5) / c)) * 128 + d * 16 + (A[v] & 15); };
+    const own = new Int32Array(n); for (let v = 0; v < n; v++) { const k = key(v); let q = H.get(k); if (q === undefined) { q = sum.length; H.set(k, q); sum.push([0, 0, 0, 0, -1, 9]); } own[v] = q; const s = sum[q]; s[0] += P[v * 3]; s[1] += P[v * 3 + 1]; s[2] += P[v * 3 + 2]; s[3]++; }
+    for (let v = 0; v < n; v++) { const s = sum[own[v]], d = hypot(P[v * 3] - s[0] / s[3], P[v * 3 + 1] - s[1] / s[3], P[v * 3 + 2] - s[2] / s[3]); if (d < s[5]) { s[5] = d; s[4] = v; } } for (let v = 0; v < n; v++) rep[v] = sum[own[v]][4];
+    const out = []; for (let i = 0; i < I.length; i += 3) { const a = rep[I[i]], b = rep[I[i + 1]], c = rep[I[i + 2]]; if (a === b || b === c || a === c) continue;
+      const ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], wx = P[c * 3] - P[a * 3], wy = P[c * 3 + 1] - P[a * 3 + 1], wz = P[c * 3 + 2] - P[a * 3 + 2];
+      const d = (uy * wz - uz * wy) * (N[a * 3] + N[b * 3] + N[c * 3]) + (uz * wx - ux * wz) * (N[a * 3 + 1] + N[b * 3 + 1] + N[c * 3 + 1]) + (ux * wy - uy * wx) * (N[a * 3 + 2] + N[b * 3 + 2] + N[c * 3 + 2]);
+      if (d >= 0) out.push(a, b, c); else out.push(a, c, b); // ters dönen üçgen konturu öne çıkarıp siyah nokta yapar
+    }
+    const g = new T.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); g.setIndex(new T.BufferAttribute(new Uint32Array(out), 1)); return g;
+  };
   M.ARM = ARM;
 })(globalThis);

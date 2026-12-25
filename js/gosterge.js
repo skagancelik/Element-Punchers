@@ -1,11 +1,11 @@
-// Göstergelerin üç boyutlu çizim takımı. Levhalar gerçek köşeleriyle döndürülüp perspektifle izdüşürülür, yazılar kalınlaştırılıp saklanır.
+// Göstergelerin üç boyutlu çizim takımı. Levhalar gerçek köşeleriyle döndürülüp perspektifle izdüşürülür.
 (function (g) {
   const EP = (g.EP = g.EP || {}), S = Math.sin, C = Math.cos, F0 = 900;
   const mix = (c, k) => { const n = parseInt(c.slice(1), 16), f = (v) => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
   const area = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a; };
 
   EP.makeHud = function (cx) {
-    const H = { sc: 1, W: 960, H: 540, mix }, font = (z, w) => `italic ${w || 800} ${z}px "Barlow Condensed","Arial Narrow",Impact,sans-serif`, store = new Map();
+    const H = { sc: 1, W: 960, H: 540, mix }, font = (z, w) => `italic ${w || 800} ${z}px "Barlow Condensed","Arial Narrow",Impact,sans-serif`;
     // Levha düzlemi: (px, py) çevresinde döner. yaw iç ucu uzaklaştırır, pitch kalınlığın altını ya da üstünü gösterir
     H.plane = (o) => {
       const { px, py, yaw = 0, pitch = 0, vx = H.W / 2, vy = py, oz = 0, dx = 0, dy = 0, mir } = o, cy = C(yaw), sy = S(yaw), cp = C(pitch), sp = S(pitch);
@@ -29,18 +29,10 @@
     // Dört yüzlü taş: kazanılınca parlar ve döner
     H.gem = (x, y, r, on, t) => { const w = r * (on ? 0.35 + 0.65 * Math.abs(C(t * 0.03)) : 1), c = on ? '#ffb31a' : '#2a2f3d', P = [[x, y - r], [x + w, y], [x, y + r], [x - w, y]], m = [x - w * 0.18, y - r * 0.16]; cx.save(); cx.shadowColor = on ? '#ff9a1a' : 'rgba(0,0,0,.8)'; cx.shadowBlur = (on ? 12 : 5) * H.sc; cx.shadowOffsetY = on ? 0 : 2 * H.sc; cx.fillStyle = '#05060b'; path(P); cx.fill(); cx.restore(); [0.15, -0.45, -0.2, 0.62].forEach((k, i) => { cx.fillStyle = mix(c, k); path([P[i], P[(i + 1) % 4], m]); cx.fill(); }); cx.lineWidth = 1.2; cx.strokeStyle = on ? '#fff2c4' : 'rgba(255,255,255,.45)'; path(P); cx.stroke(); };
 
-    // Kabartma yazı. off: arka yüzün ne kadar kaydığı; verilmezse ekranın ortasına doğru perspektif
-    H.text = (t, x, y, z, col, al, w, off) => {
-      const d = z * 0.2 + 2, o = off || [Math.max(-0.34, Math.min(0.34, (H.W / 2 - x) / F0)) * d * 1.5, (y < H.H / 2 ? 1 : 0.55) * d * 0.62], k = [t, z, col, w, o[0].toFixed(1), o[1].toFixed(1), H.sc.toFixed(3)].join('|'); let q = store.get(k);
-      if (!q) {
-        const c = document.createElement('canvas'), p = c.getContext('2d'); p.font = font(z, w); const m = p.measureText(t).width, pad = z * 0.24 + 8 + Math.max(Math.abs(o[0]), Math.abs(o[1])), s = H.sc; c.width = Math.ceil((m + pad * 2) * s); c.height = Math.ceil((z * 1.12 + pad * 2) * s); q = { c, pad, m, by: pad + z * 0.86 };
-        p.setTransform(s, 0, 0, s, pad * s, q.by * s); p.font = font(z, w); p.lineJoin = 'round'; const n = Math.min(26, Math.max(3, Math.ceil(Math.max(Math.abs(o[0]), Math.abs(o[1])) * s * 0.8))), lw = Math.max(2, z * 0.055);
-        p.lineWidth = lw + 1.5; for (let i = n; i > 0; i--) { const e = i / n; if (i === n) { p.shadowColor = 'rgba(0,0,0,.75)'; p.shadowBlur = z * 0.12 * s; p.shadowOffsetY = z * 0.05 * s; } p.strokeStyle = p.fillStyle = mix(col, -0.62 - 0.26 * e); p.strokeText(t, o[0] * e, o[1] * e); p.fillText(t, o[0] * e, o[1] * e); p.shadowColor = 'transparent'; p.shadowBlur = p.shadowOffsetY = 0; }
-        p.lineWidth = lw; p.strokeStyle = 'rgba(5,6,12,.92)'; p.strokeText(t, 0, 0); const b = Math.max(0.6, z * 0.016); p.fillStyle = '#ffffff'; p.fillText(t, -b * 0.7, -b); p.fillStyle = mix(col, -0.6); p.fillText(t, b * 0.7, b);
-        const G = p.createLinearGradient(0, -z * 0.7, 0, z * 0.02); G.addColorStop(0, mix(col, 0.7)); G.addColorStop(0.46, mix(col, 0.16)); G.addColorStop(0.52, mix(col, -0.16)); G.addColorStop(1, mix(col, -0.02)); p.fillStyle = G; p.fillText(t, 0, 0);
-        store.set(k, q); if (store.size > 90) store.delete(store.keys().next().value);
-      }
-      const X = al === 'right' ? x - q.m : al === 'center' ? x - q.m / 2 : x; cx.drawImage(q.c, X - q.pad, y - q.by, q.c.width / H.sc, q.c.height / H.sc); return q.m;
+    // Yazı: üç boyutlu tuvale gönderilir (yazi.js). Orası açılamadıysa düz yazılır. o: {rx, ry, d} eğim ve kalınlık
+    H.text = (t, x, y, z, col, al, w, o) => {
+      o = o || { rx: y + cx.getTransform().f / H.sc < H.H / 2 ? -0.24 : 0.24, ry: al === 'left' ? -0.1 : al === 'right' ? 0.1 : 0 }; if (H.yazi) return H.yazi.add(t, x, y, z, col, al, w || 800, cx.getTransform(), cx.globalAlpha, o);
+      cx.font = font(z, w); cx.textAlign = 'left'; const m = cx.measureText(t).width, X = al === 'right' ? x - m : al === 'center' ? x - m / 2 : x; cx.lineJoin = 'round'; cx.lineWidth = z * 0.1; cx.strokeStyle = '#05060b'; cx.strokeText(t, X, y); cx.fillStyle = col; cx.fillText(t, X, y); return m;
     };
     return H;
   };
