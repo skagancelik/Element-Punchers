@@ -132,7 +132,7 @@
     (k) => ({ x: -1.35 + k * 0.4, y: 1.5, z: 2.1, tx: -1.35, ty: 1.42, tz: 0, fov: 30, roll: 0.04 }),
     (k) => ({ x: 0.3 + k * 0.45, y: 1.36, z: 2.15, tx: -0.02, ty: 1.4, tz: 0, fov: 30, roll: -0.04 }),
   ];
-  function openTitle() { leaveFight(); state.mode = 'title'; V.setArena(1); nextPair(0); show('title'); if (!coarse) $('title').querySelector('.main').focus({ preventScroll: true }); }
+  function openTitle() { leaveFight(); state.mode = 'title'; V.setArena(2); nextPair(0); show('title'); if (!coarse) $('title').querySelector('.main').focus({ preventScroll: true }); }
   function nextPair(n) { pairN = n % PAIRS.length; const [a, b] = PAIRS[pairN]; cast(a, b, 0.82); titleT = 0; accent(a); }
   const accent = (id) => game.style.setProperty('--c', EP.cast[id].glow);
   function titleShot() {
@@ -184,7 +184,7 @@
       <div><h3>Tek başına</h3><dl>${row('Yürü, zıpla, eğil', ['←', '→', '↑', '↓'])}${row('Yumruk, Tekme, Element', ['Q', 'W', 'E'])}${row('Atış ya da ana saldırı', ['A'])}${row('Bağ hamlesi', ['S'])}${row('Özel hareket', ['D'])}${row('Hava savar', ['Z'])}${row('Süper', ['X', 'Boşluk'])}</dl><p class="note">Dövüşte T tuşu ekrandaki tuşları açıp kapatır, onlara fareyle de basabilirsin. Oyun kolu da takabilirsin.</p></div>
       <div><h3>İki kişi</h3><dl>${row('1. yürü, zıpla, eğil', ['A', 'D', 'W', 'S'])}${row('1. normal vuruşlar', ['R', 'T', 'Y'])}${row('1. özel hareketler', ['F', 'G', 'H', 'V'])}${row('1. süper', ['B', 'Boşluk'])}${row('2. yürü, zıpla, eğil', ['←', '→', '↑', '↓'])}${row('2. normal vuruşlar', ['I', 'O', 'P'])}${row('2. özel hareketler', ['J', 'K', 'L', 'N'])}${row('2. süper', ['M'])}</dl></div>`;
     $('helpBody').innerHTML = `<div class="cols">${cols}
-      <div><h3>Ayakta kalmak için</h3><ul><li>Gard almak için rakipten uzağa doğru bas.</li><li>Tutma gardı deler. Tutulduğun an Bağ hamlesine basarsan kurtulursun.</li><li>Element Vuruşu yavaştır ama gardı çabuk kırar.</li><li>Süper barın dolunca çevrendeki elektronlar parlar.</li></ul></div></div>`;
+      <div><h3>Ayakta kalmak için</h3><ul><li>Gard almak için rakipten uzağa doğru bas.</li><li>Tutma gardı deler. Tutulduğun an Bağ hamlesine basarsan kurtulursun.</li><li>Element Vuruşu yavaştır ama gardı çabuk kırar.</li><li>Vurdukça ve darbe yedikçe alttaki süper barı dolar. Dolunca bir kez kullanabileceğin en güçlü hamlen hazırdır: ${coarse ? 'Süper düğmesine' : 'X tuşuna'} bas.</li></ul></div></div>`;
   }
 
   // --- dövüş ---
@@ -196,11 +196,11 @@
   }
   function startFight() {
     let lv = save.lv; if (state.kind === 'demo') lv = 1 + (demo.n % 2);
-    if (state.kind === 'cup') { state.sel[1] = state.cup.r[state.cup.n]; lv = [0, 0, 1, 1, 1, 2, 2][state.cup.n]; state.stage = state.cup.n % 3; }
+    if (state.kind === 'cup') { state.sel[1] = state.cup.r[state.cup.n]; lv = [0, 0, 1, 1, 1, 2, 2][state.cup.n]; state.stage = state.cup.n % EP.stages.length; }
     s = state.s = EP.create(state.sel[0], state.sel[1]); ai = state.kind === 'two' ? null : EP.makeAI(1, lv, (Math.random() * 1e9) | 0); ai0 = state.kind === 'demo' ? EP.makeAI(0, lv, (Math.random() * 1e9) | 0) : null;
     V.setArena(state.stage); V.fx.clear(); V.setActors([{ id: state.sel[0] }, { id: state.sel[1], alt: state.sel[0] === state.sel[1] }]); combo = [null, null]; fin = null; ghost = [EP.HP, EP.HP]; tap = [0, 0]; down.clear(); tags = [];
     state.mode = 'fight'; state.paused = false; trail = []; show(''); game.classList.add('fight'); $('pauseBtn').hidden = false; showPad(); buildKeys(); if (document.activeElement) document.activeElement.blur();
-    big = null; EP.audio.song(state.stage); roundIntro(true); acc = 0; last = performance.now();
+    big = null; EP.audio.song(EP.stages[state.stage].song); roundIntro(true); acc = 0; last = performance.now();
   }
   const label = (i) => { const id = s.f[i].id, I = EP.info[id]; return i && id === s.f[0].id ? I.alt : { name: I.name, sym: id }; };
   // Raunt açılışı: önce iki dövüşçünün yakın planı, sonra dövüş kadrajı
@@ -222,7 +222,7 @@
 
   const shout = (t, o) => (big = Object.assign({ s: t, t: 0, life: 60, size: 118, col: '#ffffff', y: 0.42 }, o));
   function tick() {
-    const [a, b] = inputs(state.kind === 'two'), frozen = s.stop > 0; if (!keys.hidden) lightKeys([a, b]); if (!pad.hidden) pad.querySelector('.s').classList.toggle('full', s.f[0].bar >= 100); EP.step(s, EP.debug.auto ? EP.debug.auto(s) : ai0 ? ai0(s) : a, ai ? ai(s) : b); if (!frozen) V.superBy = null;
+    const [a, b] = inputs(state.kind === 'two'), frozen = s.stop > 0; [a, b].forEach((v, i) => { if (v & B.S && !(s.f[i].prev & B.S) && s.f[i].bar < 100 && s.phase === 'fight') deny[i] = 45; }); if (!keys.hidden) lightKeys([a, b]); if (!pad.hidden) pad.querySelector('.s').classList.toggle('full', s.f[0].bar >= 100); EP.step(s, EP.debug.auto ? EP.debug.auto(s) : ai0 ? ai0(s) : a, ai ? ai(s) : b); if (!frozen) V.superBy = null;
     if (s.phase === 'intro') for (const q of V.actors) q.r.intro = cl(1 - (s.pt - 62) / 30);
     for (const e of s.ev) {
       V.fx.on(s, e); EP.audio.onEvent(s, e);
@@ -254,46 +254,54 @@
   }
 
   // --- göstergeler: 2B üst katman, 540 birim yükseklikte çizilir ---
-  let VW = 960, VH = 540, sc = 1;
+  let VW = 960, VH = 540, sc = 1; const hudScale = () => fit.k || 1;
   function fit() { const w = ui.clientWidth, h = ui.clientHeight, pr = Math.min(2, g.devicePixelRatio || 1); sc = Math.min(h / 540, w / (w < h ? 620 : 900)); VW = w / sc; VH = h / sc; if (fit.k !== sc) { fit.k = sc; game.style.setProperty('--hs', sc); } sc *= pr; const W = Math.round(w * pr), H = Math.round(h * pr); if (ui.width !== W || ui.height !== H) { ui.width = W; ui.height = H; } }
-  const F = (z, w) => `italic ${w || 800} ${z}px "Barlow Condensed","Arial Narrow",Impact,sans-serif`;
-  const T = (t, x, y, z, col, al, w, st) => { cx.font = F(z, w); cx.textAlign = al || 'left'; cx.textBaseline = 'alphabetic'; if (st !== 0) { cx.lineJoin = 'round'; cx.lineWidth = st || Math.max(3, z * 0.09); cx.strokeStyle = 'rgba(4,5,10,.82)'; cx.strokeText(t, x, y); } cx.fillStyle = col; cx.fillText(t, x, y); };
-  const sk = (x, y, w, h, k) => { cx.beginPath(); cx.moveTo(x + k * h, y); cx.lineTo(x + w + k * h, y); cx.lineTo(x + w, y + h); cx.lineTo(x, y + h); cx.closePath(); };
-  const mix = (c, k) => { const n = parseInt(c.slice(1), 16), f = (v) => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
-  function side(i) { // sol taraf için çizilir, sağ taraf aynalanır; yazılar ayna dışında yazılır
-    const f = s.f[i], L = label(i), G = EP.cast[f.id].glow, W = Math.min(400, VW / 2 - 118), x0 = 84, m = i ? -1 : 1, X = (x) => (i ? VW - x : x), low = f.hp < 250, t = state.t;
-    cx.save(); if (i) { cx.translate(VW, 0); cx.scale(-1, 1); }
-    cx.fillStyle = 'rgba(5,6,12,.78)'; sk(x0 - 6, 19, W + 10, 30, -0.35); cx.fill();
-    // portre
-    cx.save(); sk(26, 14, 54, 62, -0.2); cx.fillStyle = '#0a0b12'; cx.fill(); cx.clip(); if (port[f.id]) { cx.drawImage(port[f.id], 58, 6, 160, 168, 8, 12, 78, 82); } cx.restore(); cx.lineWidth = 2.5; cx.strokeStyle = G; sk(26, 14, 54, 62, -0.2); cx.stroke();
-    // can: ortadan dışarı doğru azalmaz, dıştan ortaya doğru azalır
-    const bar = (v, st, h0, h1) => { const w = W * v; if (w < 1) return; cx.fillStyle = st; sk(x0 + W - w, h0, w, h1, -0.35); cx.fill(); };
-    bar(1, 'rgba(255,255,255,.08)', 23, 22); bar(ghost[i] / EP.HP, combo[1 - i] ? '#ff2d2d' : '#ffffff', 23, 22); const gr = cx.createLinearGradient(0, 23, 0, 45), c = low ? (t % 24 < 12 ? '#ff3b2f' : '#ff7a2a') : '#ffb31a'; gr.addColorStop(0, mix(c, 0.55)); gr.addColorStop(0.45, c); gr.addColorStop(1, mix(c, -0.35)); bar(f.hp / EP.HP, gr, 23, 22);
-    cx.fillStyle = 'rgba(5,6,12,.7)'; sk(x0 + W * 0.52 - 12, 52, W * 0.48, 6, -0.35); cx.fill(); const gw = (W * 0.48 * f.guard) / 100; cx.fillStyle = f.st === 'broken' ? '#ff3b2f' : f.guard < 35 ? '#ff9a3a' : '#7fd8ff'; sk(x0 + W - 12 - gw, 52, gw, 6, -0.35); cx.fill();
-    for (let k = 0; k < 2; k++) { const px = x0 + W - 22 - k * 24; cx.save(); cx.translate(px, 72); cx.rotate(Math.PI / 4); cx.fillStyle = s.wins[i] > k ? '#ffb31a' : 'rgba(5,6,12,.7)'; cx.strokeStyle = s.wins[i] > k ? '#fff2c4' : 'rgba(255,255,255,.5)'; cx.lineWidth = 1.6; cx.fillRect(-6, -6, 12, 12); cx.strokeRect(-6, -6, 12, 12); cx.restore(); }
-    // süper barı: herkeste dört eşit kademe
-    const by = VH - 38, bw = Math.min(290, VW / 2 - 90), full = f.bar >= 100; cx.fillStyle = 'rgba(5,6,12,.78)'; sk(24, by - 4, bw + 8, 22, 0.35); cx.fill();
-    for (let k = 0; k < 4; k++) { const q = (bw - 9) / 4, xx = 27 + k * (q + 3), v = cl((f.bar - k * 25) / 25); cx.fillStyle = 'rgba(255,255,255,.1)'; sk(xx, by, q, 14, 0.35); cx.fill(); if (v > 0) { const g2 = cx.createLinearGradient(xx, 0, xx + q, 0), cc = f.bleach ? '#8b8f9a' : G; g2.addColorStop(0, mix(cc, -0.35)); g2.addColorStop(1, full ? '#ffffff' : mix(cc, 0.3)); cx.fillStyle = g2; if (full) { cx.shadowColor = G; cx.shadowBlur = 14 + S(t * 0.2) * 6; } sk(xx, by, q * v, 14, 0.35); cx.fill(); cx.shadowBlur = 0; } }
-    if (f.id === 'Ne') { cx.fillStyle = 'rgba(5,6,12,.7)'; sk(27, by - 14, bw * 0.6, 6, 0.35); cx.fill(); if (f.stored > 1) { cx.fillStyle = '#ff5a2a'; sk(27, by - 14, (bw * 0.6 * f.stored) / 100, 6, 0.35); cx.fill(); } }
-    cx.restore();
-    T(up(L.name), X(92), 73, 25, '#ffffff', i ? 'right' : 'left', 800); if (full) T('SÜPER HAZIR', X(34), by - (f.id === 'Ne' ? 22 : 12), 21, t % 30 < 15 ? '#ffffff' : G, i ? 'right' : 'left', 800);
-    const q = combo[i]; if (q && q.n > 1) { const z = 1 + Math.max(0, q.t - 70) * 0.05, a = cl(q.t / 10); cx.save(); cx.globalAlpha = a; cx.translate(X(40), keys.hidden ? 176 : 300); cx.scale(z, z); T(String(q.n), 0, 0, 92, '#ffffff', i ? 'right' : 'left', 900); cx.font = F(92, 900); const nw = cx.measureText(String(q.n)).width + 10; T('VURUŞ', m * nw, -26, 32, G, i ? 'right' : 'left', 800); T(q.d + ' hasar', m * nw, 0, 21, '#ffffff', i ? 'right' : 'left', 700); cx.restore(); }
+  const mix2 = (c) => { const n = parseInt(c.slice(1), 16), f = (v) => Math.round(v * 0.62).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); };
+  const H = EP.makeHud(cx), T = H.text, mix = H.mix, STEEL = ['#4a5266', '#1b1f2b', '#0d1019'], cut = {}, was = [EP.HP, EP.HP], kick = [0, 0], deny = [0, 0];
+  // Bir oyuncunun göstergeleri. Sol taraf için ölçülür, sağ taraf izdüşümde aynalanır
+  function side(i) {
+    const f = s.f[i], L = label(i), G = EP.cast[f.id].glow, W = Math.min(400, VW / 2 - 118), x0 = 84, m = i ? -1 : 1, X = (x) => (i ? VW - x : x), al = i ? 'right' : 'left', low = f.hp < 250, t = state.t;
+    if (f.hp < was[i]) kick[i] = Math.min(1, 0.35 + (was[i] - f.hp) / 160); was[i] = f.hp; const j = calm ? 0 : (kick[i] *= 0.88), sway = calm ? 0 : S(t * 0.018 + i * 2) * 0.02, top = H.plane({ px: 24, py: 34, yaw: 0.4 + sway + j * 0.1, pitch: 0.42 + j * 0.25, vy: 96, dx: S(t * 1.9) * j * 5, dy: S(t * 2.7) * j * 4, mir: i }), q4 = H.quad;
+    // can barı: çelik yuva, içinde kabarık cam çubuk. Dıştan ortaya doğru azalır
+    H.slab(top, q4(x0 - 8, 16, W + 16, 34, -0.35), 0, 20, STEEL, '#2b3040', { drop: 12 }); H.hole(top, q4(x0 - 1, 21, W + 3, 24, -0.35), 0.5);
+    const bar = (v, z, d, c, sd, o) => { const w = W * v; if (w >= 2) return H.slab(top, q4(x0 + W - w, 22.5, w, 21, -0.35), z, d, c, sd, o); };
+    const gc = combo[1 - i] ? '#ff2d2d' : '#e8ecf6'; if (ghost[i] > f.hp) bar(ghost[i] / EP.HP, 3, 3, [mix(gc, 0.3), gc, mix(gc, -0.2)], gc); const c = low ? (t % 24 < 12 ? '#ff3b2f' : '#ff7a2a') : '#ffae17';
+    if (bar(f.hp / EP.HP, 9, 9, [mix(c, 0.75), mix(c, 0.12), mix(c, -0.14)], mix2(c), low ? { glow: '#ff3b2f' } : 0)) { const w = (W * f.hp) / EP.HP, a = x0 + W - w; cx.fillStyle = 'rgba(255,255,255,.34)'; H.path(q4(a + 3, 24.5, Math.max(0, w - 6), 4.5, -0.35).map((p) => top(p[0], p[1], 9))); cx.fill(); const u = ((t * 3.2) % (W * 2.4)) + x0; if (!calm && u > a + 8 && u < x0 + W - 46) { cx.fillStyle = 'rgba(255,255,255,.3)'; H.path(q4(u, 22.5, 34, 21, -0.35).map((p) => top(p[0], p[1], 9))); cx.fill(); } }
+    // gard
+    const gx = x0 + W * 0.5, gw = W * 0.5 - 4; H.slab(top, q4(gx - 4, 56, gw + 8, 12, -0.35), 0, 9, STEEL, '#232838', { rim: 'rgba(255,255,255,.3)' }); const gn = (gw * f.guard) / 100, gd = f.st === 'broken' ? '#ff3b2f' : f.guard < 35 ? '#ff9a3a' : '#62cdff'; if (gn > 2) H.slab(top, q4(gx + gw - gn, 58.5, gn, 7, -0.35), 5, 5, [mix(gd, 0.7), gd, mix(gd, -0.2)], gd);
+    for (let k = 0; k < 2; k++) { const p = top(x0 + W - 18 - k * 27, 84, 4); H.gem(p[0], p[1], 9.5 * p[2], s.wins[i] > k, t); }
+    // portre: kalın çerçeve, dövüşçünün başı çerçevenin önüne taşar
+    const fr = H.plane({ px: 50, py: 48, yaw: -0.34 - sway * 2 - j * 0.25, pitch: 0.3 + j * 0.2, vy: 110, vx: 160, dx: 4 + S(t * 2.3) * j * 6, dy: j * 5, mir: i }), box = q4(24, 18, 62, 68, -0.2), P = H.slab(fr, box, 0, 18, [mix(G, 0.1), mix(G, -0.45), mix(G, -0.75)], mix2(G), { drop: 14, rim: '#ffffff', rw: 1.6, glow: kick[i] > 0.3 ? '#ff3b2f' : 0 });
+    if (cut[f.id]) { const at = (x, y, z) => fr(x, y, z), draw = (z) => H.image(cut[f.id], 96, 0, 350, 400, at(6, 4, z), at(92, 4, z), at(6, 102, z)); cx.save(); H.path(P); cx.clip(); cx.globalAlpha = 0.35; cx.fillStyle = '#05060b'; cx.fill(); cx.globalAlpha = 1; draw(4); cx.restore(); cx.save(); H.path([at(-20, -40, 14), at(120, -40, 14), at(120, 46, 14), at(-20, 46, 14)]); cx.clip(); cx.shadowColor = 'rgba(0,0,0,.55)'; cx.shadowBlur = 6 * sc; draw(4); cx.restore(); }
+    cx.lineWidth = 2.4; cx.strokeStyle = G; cx.beginPath(); cx.moveTo(P[3][0], P[3][1]); cx.lineTo(P[2][0], P[2][1]); cx.stroke(); T(up(L.name), X(94), 82, 26, '#ffffff', al, 800);
+    // süper barı: dört eşit kristal, dolunca basılacak tuş yazar
+    const by = VH - 40, bw = Math.min(290, VW / 2 - 90), full = f.bar >= 100, bot = H.plane({ px: 24, py: by + 6, yaw: 0.4 + sway, pitch: -0.46, vy: by - 40, mir: i }); H.slab(bot, q4(22, by - 5, bw + 12, 25, 0.35), 0, 18, STEEL, '#2b3040', { drop: 10 });
+    for (let k = 0; k < 4; k++) { const q = (bw - 9) / 4, xx = 27 + k * (q + 3), v = cl((f.bar - k * 25) / 25), cc = f.bleach ? '#8b8f9a' : G; H.hole(bot, q4(xx, by, q, 15, 0.35), 0.5); if (v > 0.02) { const h = full ? 11 + S(t * 0.16 - k * 0.7) * 3 : 7; H.slab(bot, q4(xx, by, q * v, 15, 0.35), h, h, full ? ['#ffffff', mix(cc, 0.45), mix(cc, 0.1)] : [mix(cc, 0.6), cc, mix(cc, -0.25)], mix2(cc), full ? { glow: G } : v === 1 ? 0 : { rim: 'rgba(255,255,255,.35)' }); } }
+    if (f.id === 'Ne') { H.hole(bot, q4(27, by - 15, bw * 0.6, 7, 0.35), 0.5); if (f.stored > 1) H.slab(bot, q4(27, by - 15, (bw * 0.6 * f.stored) / 100, 7, 0.35), 5, 5, ['#ffb08a', '#ff5a2a', '#d83a10'], '#ff5a2a'); }
+    const ty = by - (f.id === 'Ne' ? 26 : 13), me = !coarse && state.kind !== 'demo' && (i === 0 || state.kind === 'two');
+    if (deny[i] > 0) { deny[i]--; T('BAR DAHA DOLMADI', X(34 + S(deny[i] * 1.6) * Math.min(4, deny[i] * 0.2)), ty, 21, '#ff5a4a', al, 800); }
+    else if (coarse && i === 0) { /* dokunmatik ekranda Süper düğmesi kendisi yanar */ }
+    else if (!full) T('SÜPER', X(34), ty, 18, '#aeb6c8', al, 800);
+    else { const z = 1 + (calm ? 0 : S(t * 0.2) * 0.04), a = me ? 34 : 0; if (me) { const kp = H.plane({ px: 48, py: ty - 8, yaw: 0.2, pitch: -0.5, vy: ty + 30, mir: i }), dn = t % 40 < 8 ? 2 : 8; H.slab(kp, q4(34, ty - 21, 27, 25, 0), dn, dn + 4, ['#ffffff', '#e4e8f2', '#c6ccda'], '#8b93a8', { glow: G }); const p = kp(47.5, ty - 1.5, dn); cx.font = 'normal 800 21px "Barlow Condensed","Arial Narrow",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#05060b'; cx.fillText(hands()[i].acts[7], p[0], p[1]); } cx.save(); cx.translate(X(34 + a), ty); cx.scale(z, z); T(me ? up(EP.moves[f.id].super.n) : 'SÜPER HAZIR', 0, 0, 25, t % 30 < 15 ? '#ffffff' : G, al, 900, [m * 2, 4]); cx.restore(); }
+    // kombo sayacı
+    const q = combo[i]; if (q && q.n > 1) { const z = 1 + Math.max(0, q.t - 70) * 0.05, a = cl(q.t / 10); cx.save(); cx.globalAlpha = a; cx.translate(X(40), keys.hidden ? 184 : 312); cx.transform(1, -0.05 * m, 0, 1, 0, 0); cx.scale(z, z); const nw = T(String(q.n), 0, 0, 96, '#ffffff', al, 900, [m * 9, 9]) + 14; T('VURUŞ', m * nw, -28, 34, G, al, 900, [m * 4, 5]); T(q.d + ' hasar', m * nw, 0, 22, '#ffffff', al, 700, [m * 3, 3]); cx.restore(); }
   }
   function nameTag(q) { // açılıştaki isim şeridi
-    const k = q.t - q.a; if (k < 0) return; const f = s.f[q.i], I = EP.info[f.id], L = label(q.i), G = EP.cast[f.id].glow, e = out3(k / 12), o = cl((q.b - q.t) / 6), i = q.i, x = i ? VW - 60 + (1 - e) * 500 : 60 - (1 - e) * 500, al = i ? 'right' : 'left'; cx.save(); cx.globalAlpha = o; const y = VH * 0.74, z = Math.min(150, VW * 0.15); T(L.sym, i ? VW - 40 : 40, y - z * 0.62, 34, G, al, 800); T(up(L.name), x, y + z * 0.22, z, '#ffffff', al, 900); cx.fillStyle = G; cx.fillRect(i ? VW - 60 - 420 * e : 60, y + z * 0.36, 420 * e, 5); T(q.win ? 'Kazandı' : I.title, x, y + z * 0.36 + 36, 30, '#ffffff', al, 700); cx.restore();
+    const k = q.t - q.a; if (k < 0) return; const f = s.f[q.i], I = EP.info[f.id], L = label(q.i), G = EP.cast[f.id].glow, e = out3(k / 12), o = cl((q.b - q.t) / 6), i = q.i, x = i ? VW - 60 + (1 - e) * 500 : 60 - (1 - e) * 500, al = i ? 'right' : 'left'; cx.save(); cx.globalAlpha = o; const y = VH * 0.74, z = Math.min(150, VW * 0.15); T(L.sym, i ? VW - 40 : 40, y - z * 0.62, 36, G, al, 800); T(up(L.name), x, y + z * 0.22, z, '#ffffff', al, 900, [i ? -z * 0.07 : z * 0.07, z * 0.09]); H.slab(H.plane({ px: 60, py: y + z * 0.36, yaw: 0.3, pitch: 0.5, mir: i }), H.quad(60, y + z * 0.36, 430 * e, 8, -0.35), 0, 12, [mix(G, 0.6), G, mix(G, -0.2)], mix2(G)); T(q.win ? 'Kazandı' : I.title, x, y + z * 0.36 + 36, 30, '#ffffff', al, 700); cx.restore();
   }
   function banner() {
     const q = big, a = out3(q.t / 7), o = cl((q.life - q.t) / 9), y = VH * q.y, z = Math.min(q.size, (VW * 0.9) / Math.max(4, q.s.length) * 2.1); cx.save(); cx.globalAlpha = o;
-    if (q.bar || q.sup) { const h = z * (q.sup ? 0.92 : 0.9) * a; cx.fillStyle = 'rgba(4,5,10,.74)'; cx.beginPath(); cx.moveTo(0, y - h * 0.62); cx.lineTo(VW, y - h * 0.8); cx.lineTo(VW, y + h * 0.3); cx.lineTo(0, y + h * 0.48); cx.fill(); cx.strokeStyle = q.col; cx.lineWidth = 3; for (const [p, r] of [[-0.62, -0.8], [0.48, 0.3]]) { cx.beginPath(); cx.moveTo(0, y + h * p); cx.lineTo(VW * a, y + h * (p + (r - p) * a)); cx.stroke(); } }
-    cx.translate(VW / 2 + (1 - a) * (q.sup ? -400 : 0) + (q.t - 10) * 0.25, y + z * 0.22); cx.rotate(-0.028); const k = q.sup ? 1 : 2.4 - 1.4 * a; cx.scale(k, k); cx.shadowColor = q.col; cx.shadowBlur = 26; T(q.s, 0, 0, z, q.sup ? '#ffffff' : q.col, 'center', 900); cx.restore();
+    if (q.bar || q.sup) { const h = z * (q.sup ? 0.92 : 0.9) * a; cx.save(); cx.shadowColor = 'rgba(0,0,0,.7)'; cx.shadowBlur = 24 * sc; cx.fillStyle = mix2(q.col); cx.beginPath(); cx.moveTo(0, y + h * 0.4); cx.lineTo(VW, y + h * 0.22); cx.lineTo(VW, y + h * 0.3 + 13); cx.lineTo(0, y + h * 0.48 + 13); cx.fill(); cx.restore(); { const g2 = cx.createLinearGradient(0, y - h * 0.8, 0, y + h * 0.48); g2.addColorStop(0, 'rgba(38,42,58,.94)'); g2.addColorStop(0.5, 'rgba(8,10,18,.94)'); g2.addColorStop(1, 'rgba(3,4,9,.94)'); cx.fillStyle = g2; } cx.beginPath(); cx.moveTo(0, y - h * 0.62); cx.lineTo(VW, y - h * 0.8); cx.lineTo(VW, y + h * 0.3); cx.lineTo(0, y + h * 0.48); cx.fill(); cx.strokeStyle = q.col; cx.lineWidth = 3; for (const [p, r] of [[-0.62, -0.8], [0.48, 0.3]]) { cx.beginPath(); cx.moveTo(0, y + h * p); cx.lineTo(VW * a, y + h * (p + (r - p) * a)); cx.stroke(); } }
+    cx.translate(VW / 2 + (1 - a) * (q.sup ? -400 : 0) + (q.t - 10) * 0.25, y + z * 0.22); cx.rotate(-0.028); const k = q.sup ? 1 : 2.4 - 1.4 * a; cx.scale(k, k); cx.transform(1, 0, -0.04, 1, 0, 0); T(q.s, 0, 0, z, q.sup ? '#ffffff' : q.col, 'center', 900, [z * 0.05, z * 0.13]); cx.restore();
   }
   function hud() {
-    fit(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, ui.width, ui.height); if (!s || (state.mode !== 'fight' && state.mode !== 'result')) return; cx.setTransform(sc, 0, 0, sc, 0, 0); if (state.mode === 'result') return;
+    fit(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, ui.width, ui.height); if (!s || (state.mode !== 'fight' && state.mode !== 'result')) return; cx.setTransform(sc, 0, 0, sc, 0, 0); H.sc = sc; H.W = VW; H.H = VH; if (state.mode === 'result') return;
     const cine = tags.length > 0 || (s.over && s.phase === 'ko' && s.pt > 60); keys.classList.toggle('off', cine);
-    if (!cine) { side(0); side(1); const sec = Math.ceil(s.time / 60); T(String(sec), VW / 2 - 2, 62, 56, sec <= 10 ? '#ff3b2f' : '#ffffff', 'center', 900); } else { const h = 40; cx.fillStyle = '#030408'; cx.fillRect(0, 0, VW, h); cx.fillRect(0, VH - h, VW, h); }
-    if (state.kind === 'demo' && !cine) { T('DEMO', VW / 2 - 2, 92, 22, state.t % 90 < 60 ? '#ffb31a' : '#ffffff', 'center', 800); }
+    if (!cine) { side(0); side(1); const sec = Math.ceil(s.time / 60); { const tp = H.plane({ px: VW / 2, py: 44, yaw: calm ? 0 : S(state.t * 0.015) * 0.12, pitch: 0.42, vy: 100 }), a = VW / 2; H.slab(tp, [[a - 30, 10], [a + 30, 10], [a + 43, 42], [a + 26, 76], [a - 26, 76], [a - 43, 42]], 0, 20, STEEL, '#2b3040', { drop: 14, rim: sec <= 10 ? '#ff3b2f' : 'rgba(255,255,255,.7)', rw: 2 }); } T(String(sec), VW / 2 - 2, 63, 55, sec <= 10 ? '#ff3b2f' : '#ffffff', 'center', 900, [0, 6]); } else { const h = 40; cx.fillStyle = '#030408'; cx.fillRect(0, 0, VW, h); cx.fillRect(0, VH - h, VW, h); }
+    if (!keys.hidden) { keys.classList.toggle('thin', V.actors.some((a, i) => { const p = a.head.clone().project(V.cam), x = ((p.x + 1) / 2) * innerWidth, y = ((1 - p.y) / 2) * innerHeight - 24 * hudScale(); return y < 205 * hudScale() && (x < 410 * hudScale() || (state.kind === 'two' && x > innerWidth - 410 * hudScale())); })); } // panel dövüşçünün başını örtmesin
+    if (state.kind === 'demo' && !cine) { T('DEMO', VW / 2 - 2, 112, 22, state.t % 90 < 60 ? '#ffb31a' : '#ffffff', 'center', 800); }
     for (const q of tags) nameTag(q); if (big) banner();
-    if (fin && fin.t > 6 && fin.t < 116) { const k = out3((fin.t - 6) / 12), o = cl((116 - fin.t) / 12), z = Math.min(210, VW * 0.24); cx.save(); cx.globalAlpha = o; cx.translate(VW * (wide() ? 0.33 : 0.5), VH * (wide() ? 0.52 : 0.3)); cx.scale(2 - k, 2 - k); cx.shadowColor = EP.cast[s.f[fin.w].id].glow; cx.shadowBlur = 40; T(fin.P.c.f, 0, 0, z, '#ffffff', 'center', 900); cx.shadowBlur = 0; T(up(fin.P.c.n), 0, 48, 38, '#ffffff', 'center', 700); cx.restore(); }
+    if (fin && fin.t > 6 && fin.t < 116) { const k = out3((fin.t - 6) / 12), o = cl((116 - fin.t) / 12), z = Math.min(210, VW * 0.24); cx.save(); cx.globalAlpha = o; cx.translate(VW * (wide() ? 0.33 : 0.5), VH * (wide() ? 0.52 : 0.3)); cx.scale(2 - k, 2 - k); T(fin.P.c.f, 0, 0, z, EP.cast[s.f[fin.w].id].glow, 'center', 900, [z * 0.05, z * 0.12]); T(up(fin.P.c.n), 0, 58, 38, '#ffffff', 'center', 700, [2, 6]); cx.restore(); }
   }
 
   // --- döngü ---
@@ -316,14 +324,14 @@
 
   // --- yükleme: dövüşçüler sırayla kurulur, ekran donmaz ---
   async function portrait(cv, id) {
-    const q = cv.getContext('2d'), im = new Image(), w = cv.width, h = cv.height, r = q.createRadialGradient(w * 0.6, h * 0.35, 10, w * 0.6, h * 0.35, h * 0.85); im.src = EP.portre[id]; try { await im.decode(); } catch (e) { return; }
+    const q = cv.getContext('2d'), im = new Image(), w = cv.width, h = cv.height, r = q.createRadialGradient(w * 0.6, h * 0.35, 10, w * 0.6, h * 0.35, h * 0.85); im.src = EP.portre[id]; try { await im.decode(); } catch (e) { return; } cut[id] = im;
     q.fillStyle = '#07080d'; q.fillRect(0, 0, w, h); q.globalAlpha = 0.6; r.addColorStop(0, EP.cast[id].glow); r.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = r; q.fillRect(0, 0, w, h); q.globalAlpha = 1; q.drawImage(im, 0, 0, w, h);
   }
   async function boot() {
     toggles(); const bar = $('loadBar'), sym = $('loadSym');
     try { V.init($('gl')); } catch (e) { $('loadMsg').textContent = 'Bu tarayıcıda 3B çizim (WebGL) açılamadı. Güncel Chrome, Safari, Edge ya da Firefox ile dener misin?'; return; }
     V.setQuality(Math.min(1, (save.kal || (coarse ? 0.72 : 1)) * 1.12)); try { await Promise.race([Promise.all([document.fonts.load('italic 900 40px "Barlow Condensed"'), document.fonts.load('italic 700 40px "Barlow Condensed"')]), wait(2500)]); } catch (e) { /* yazı tipi gelmezse yedeği kullanılır */ }
-    await paint(); V.setArena(1);
+    await paint(); V.setArena(2);
     for (const [n, id] of EP.order.entries()) { sym.textContent = id; bar.style.transform = `scaleX(${(n + 0.5) / 8})`; await paint(); EP.buildCast(id); await Promise.all([EP.sheetTex(id).ready, EP.sheetTex(id + '_yuz').ready]); const c = $('grid').querySelector(`[data-el="${id}"] canvas`); await portrait(c, id); port[id] = c; }
     bar.style.transform = 'scaleX(1)'; await paint(); EP.audio.song('menu'); openTitle(); EP.ready = true; requestAnimationFrame(frame);
   }

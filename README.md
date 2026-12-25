@@ -1,6 +1,6 @@
 # Element Punchers
 
-Periyodik tablodaki elementlerin dövüştüğü, Street Fighter tarzı dövüş oyunu. Sahne üç boyutlu, dövüş yandan görünür. Sekiz dövüşçü, üç arena, bilgisayara karşı, turnuva, iki kişilik mod ve bilgisayarın iki tarafı da oynattığı Demo modu var.
+Periyodik tablodaki elementlerin dövüştüğü, Street Fighter tarzı dövüş oyunu. Sahne üç boyutlu, dövüş yandan görünür. Sekiz dövüşçü, dört mekan (Kapadokya, Pamukkale, İstanbul Boğazı, Efes), bilgisayara karşı, turnuva, iki kişilik mod ve bilgisayarın iki tarafı da oynattığı Demo modu var.
 
 ## Oynamak
 

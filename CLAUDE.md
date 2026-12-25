@@ -26,7 +26,8 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 - `js/skin.js`: iki tonlu çizim gölgesi, kontur ve boyalı dokuyu gövdeye giydiren kod. Yüz tek görünüşten (55 derece) aynalanarak giydirilir, saçın rengi ve telleri perçem koordinatından (`hv`) hesaplanır. Ağın bağlama duruşu ya da `EP.SHEET` değişirse dokular kayar, kalıpların yeniden boyanması gerekir.
 - `js/cloth.js`: canlanan etek ve palto (`EP.Skirt`), saç tutamı ve kuşak (`EP.Strand`).
 - `js/doku/`: üretilmiş dosyalar, elle değiştirilmez. `<simge>.js` gövde, `<simge>_yuz.js` yüz, `portre.js` seçim ekranı portreleri. `tools/kalip.js`, `tools/hizala.py`, `tools/doku.py` ve `tools/portre.py` üretir.
-- `js/arena.js`: üç mekan, ışık, seyirci ve yansıtan zemin.
+- `js/arena.js`: mekan kurma araçları (yansıtan zemin, gökyüzü, seyirci, sis). `js/mekanlar.js`: dört mekan, Kapadokya, Pamukkale, İstanbul Boğazı ve Efes. Her birinin `haze` alanı arka planı orta tona çeker, açık ve koyu dövüşçü böyle öne çıkar.
+- `js/gosterge.js`: üç boyutlu gösterge takımı. `plane` levha düzlemi, `slab` kalın levha, `text` kabartma yazı (saklanır). Yerleşim `main.js` içindeki `side` işlevinde.
 - `js/view.js`: sahne, kamera, dövüşçü canlandırması ve son görüntü işlemleri (parlama, alan derinliği, renk). Kaliteyi kare hızına göre kendisi ayarlar.
 - `js/vfx.js`: vuruş, element ve süper efektleri. `js/audio.js`: müzik ve ses. Kayıtlar `ses/` içinde, eksik kalanı kodla üretilir. Dövüşçü sesleri `ses/dovuscu-<simge>.mp3` (Gemini ses modeliyle üretildi), bölümlerin yeri `VOX` tablosunda. `GEAR` kıyafetin hışırtısını ve adım ağırlığını belirler.
 - `js/main.js`: ekranlar, girdi, kayıt, döngü, kamera çekimleri, Demo modu (`nextDemo`), ekrandaki tıklanabilir tuşlar (`buildKeys`), dokunmatik tuşlar (`padUpdate`, telefonda hep görünür) ve göstergeler. Göstergeler `#ui`, sahne `#gl` tuvaline çizilir.
