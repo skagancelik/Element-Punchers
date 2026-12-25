@@ -56,9 +56,11 @@
     <nav><button id="resMain" class="main"></button><button data-go="select">Dövüşçü değiştir</button><button data-go="title">Ana menü</button></nav>
   </section>
 
-  <div id="tools"><button id="sndBtn" aria-pressed="true">Ses</button><button id="musBtn" aria-pressed="true">Müzik</button><button id="pauseBtn" hidden>Durdur</button></div>
+  <div id="tools"><button id="fullBtn" hidden>Tam ekran</button><button id="sndBtn" aria-pressed="true">Ses</button><button id="musBtn" aria-pressed="true">Müzik</button><button id="keysBtn" aria-pressed="true" hidden>Tuşlar (T)</button><button id="pauseBtn" hidden>Durdur</button></div>
+  <div id="keys" hidden aria-hidden="true"></div>
   <div id="pad" hidden aria-hidden="true">
     <div class="stick"><i data-b="4" style="--x:1;--y:0">▲</i><i data-b="1" style="--x:0;--y:1">◀</i><i data-b="2" style="--x:2;--y:1">▶</i><i data-b="8" style="--x:1;--y:2">▼</i></div>
+    <div class="duo" id="duo"></div>
     <div class="acts"><i data-b="16" class="y" style="--x:0;--y:1.1">Yumruk</i><i data-b="32" class="t" style="--x:1;--y:1.75">Tekme</i><i data-b="64" class="e" style="--x:1;--y:.45">Element</i><i data-b="128" class="s" style="--x:2.05;--y:1.1">Süper</i></div>
   </div>
   <div id="load"><b id="loadSym">EP</b><div><i id="loadBar"></i></div><p id="loadMsg">Dövüşçüler hazırlanıyor</p></div>

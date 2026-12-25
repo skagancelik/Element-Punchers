@@ -29,7 +29,7 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 - `js/arena.js`: üç mekan, ışık, seyirci ve yansıtan zemin.
 - `js/view.js`: sahne, kamera, dövüşçü canlandırması ve son görüntü işlemleri (parlama, alan derinliği, renk). Kaliteyi kare hızına göre kendisi ayarlar.
 - `js/vfx.js`: vuruş, element ve süper efektleri. `js/audio.js`: müzik ve ses. Kayıtlar `ses/` içinde, eksik kalanı kodla üretilir. Dövüşçü sesleri `ses/dovuscu-<simge>.mp3` (Gemini ses modeliyle üretildi), bölümlerin yeri `VOX` tablosunda. `GEAR` kıyafetin hışırtısını ve adım ağırlığını belirler.
-- `js/main.js`: ekranlar, girdi, kayıt, döngü, kamera çekimleri, Demo modu (`nextDemo`) ve göstergeler. Göstergeler `#ui`, sahne `#gl` tuvaline çizilir.
+- `js/main.js`: ekranlar, girdi, kayıt, döngü, kamera çekimleri, Demo modu (`nextDemo`), ekrandaki tıklanabilir tuşlar (`buildKeys`), dokunmatik tuşlar (`padUpdate`, telefonda hep görünür) ve göstergeler. Göstergeler `#ui`, sahne `#gl` tuvaline çizilir.
 
 Birim: `EP.PX = 1/70` motor pikselini metreye çevirir, `EP.wx(px)` sahnedeki yatay konumu verir.
 

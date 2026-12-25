@@ -13,7 +13,7 @@ Periyodik tablodaki elementlerin dövüştüğü, Street Fighter tarzı dövüş
 | Süper | R ya da Boşluk | U |
 | Durdur | Esc | Esc |
 
-Tek başına oynarken iki tuş takımı da çalışır. Oyun kolu ve telefonda dokunmatik tuşlar da desteklenir.
+Masaüstünde tuşlar dövüş sırasında köşede görünür ve fareyle de basılır, T açıp kapatır. Tek başına oynarken iki tuş takımı da çalışır. Oyun kolu da desteklenir. Telefon ve tablette dokunmatik tuşlar hep görünür, ekran dik ya da yan tutulabilir, iki kişilik mod gösterilmez.
 
 | Kombinasyon | Hamle |
 |---|---|
