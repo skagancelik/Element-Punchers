@@ -99,12 +99,13 @@ kbd.y{border-color:var(--hot)}kbd.t{border-color:#5ab8ff}kbd.e{border-color:#46e
 #pad i.on{background:rgba(255,255,255,.75);color:#05060b}#pad .y{border-color:var(--hot)}#pad .t{border-color:#5ab8ff}#pad .e{border-color:#46e6a0}#pad .s{border-color:var(--red)}
 
 /* ekrandaki tuşlar: 1em göstergelerin ölçeğini izler */
+#helpBody dd{white-space:nowrap;flex-wrap:nowrap}
 #keys{position:absolute;inset:0;z-index:4;pointer-events:none;font-size:calc(var(--hs,1)*10px);transition:opacity .2s}#keys.off{opacity:0;visibility:hidden}
 #keys .set{position:absolute;top:8.8em;left:2.4em;display:flex;gap:1em;align-items:flex-end}#keys .set.p2{left:auto;right:2.4em}
-#keys .dir,#keys .act{display:grid;gap:.35em}#keys .dir{grid-template-columns:repeat(3,3.2em)}#keys .act{grid-template-columns:repeat(4,4.6em)}#keys .dir i:first-child{grid-column:2}#keys .dir i:nth-child(2){grid-column:1}
+#keys .dir,#keys .act{display:grid;gap:.35em}#keys .dir{grid-template-columns:repeat(3,3.2em)}#keys .act{grid-template-columns:repeat(3,8.8em)}#keys .dir i:first-child{grid-column:2}#keys .dir i:nth-child(2){grid-column:1}
 #keys i{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;height:3.2em;background:rgba(8,10,18,.62);border-bottom:.25em solid #6b748c;font-style:normal;pointer-events:auto;cursor:pointer;touch-action:none}
-#keys b{font:800 1.7em/1 var(--f)}#keys small{font:600 1.15em/1 var(--f)}#keys .act i:not(.cb){height:4em}
-#keys .cb{grid-column:span 2;flex-direction:row;justify-content:space-between;gap:.6em;padding:0 .7em;height:2.4em;border-color:var(--c)}#keys .cb.wide{grid-column:span 4}#keys .cb small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#keys .cb b{font-size:1.2em;white-space:nowrap;color:#d5daea}
+#keys b{font:800 1.7em/1 var(--f)}#keys small{font:600 1.15em/1 var(--f)}#keys .act i{height:3.6em}#keys .act small{font-size:1.05em;white-space:nowrap}
+#keys .cb{border-color:var(--c)}#keys .act .s{grid-column:span 2}#keys .act .wide{grid-column:span 3}
 #keys .y{border-color:var(--hot)}#keys .t{border-color:#5ab8ff}#keys .e{border-color:#46e6a0}#keys .s{border-color:var(--red)}#keys .s.full{background:var(--red)}
 #keys i:hover{background:rgba(50,58,84,.85)}#keys i.on{background:#fff;color:#05060b}#keys i.on b{color:#05060b}
 

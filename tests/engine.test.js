@@ -29,6 +29,15 @@ test('iki tuş birkaç kare arayla basılsa da özel hamle çıkar', () => {
   for (const gap of [0, 1, 2, 3, 4]) { const L = []; run(fight('C', 'O', 400), 30, (i) => (i < 8 ? B.P : 0) | (i >= gap && i < 8 ? B.K : 0), 0, L); assert.ok(L.some((e) => e.type === 'move' && e.m.slot === 'sig'), 'ara ' + gap); }
 });
 
+test('özel hareketler tek tuşla çıkar', () => {
+  const one = { sig: B.SIG, bond: B.BOND, move: B.MOVE, anti: B.ANTI }, first = (id, a) => { const L = []; run(fight(id, 'C', 400), 30, a, 0, L); const e = L.find((q) => q.type === 'move' && q.i === 0 && q.m.special); return e && e.m.slot; };
+  for (const id of ids) for (const k in one) assert.equal(first(id, tapAt(one[k])), EP.moves[id][k] ? k : undefined, id + ' ' + k);
+  assert.equal(first('C', (i) => B.D | tapAt(B.SIG, 5)(i)), 'sig'); // eğilirken de atış çıkar
+  assert.equal(first('C', (i) => B.P | tapAt(B.SIG, 25)(i)), 'sig'); // yumruk basılı kalsa da çıkar
+  const L = []; run(fight('C', 'O', 55), 60, tapAt(B.BOND), tapAt(B.BOND, 17), L); assert.ok(L.some((e) => e.type === 'escape'));
+  const hit = (n) => { const s = run(fight('Na', 'C', 200), 120, tapAt(B.SIG, 0, n)); return 1000 - s.f[1].hp; }; assert.ok(hit(45) > hit(3));
+});
+
 test('süper yalnızca bar doluyken çıkar ve barı boşaltır', () => {
   let L = []; let s = fight('H', 'O', 100); run(s, 10, tapAt(B.S), 0, L); assert.ok(!L.some((e) => e.type === 'super'));
   L = []; s = fight('H', 'O', 100); s.f[0].bar = 100; run(s, 10, tapAt(B.P | B.K | B.E), 0, L); assert.ok(L.some((e) => e.type === 'super')); assert.equal(s.f[0].bar, 0);
@@ -67,7 +76,7 @@ test('bütün eşleşmeler hatasız biter, sayılar bozulmaz', () => {
 
 test('rastgele tuşlar motoru kilitlemez', () => {
   let r = 7; const rnd = () => (r = (r * 16807) % 2147483647);
-  for (const a of ids) { const s = fight(a, ids[(ids.indexOf(a) + 3) % 8]); let x = 0, y = 0; for (let i = 0; i < 4000; i++) { if (i % 5 === 0) { x = rnd() % 256; y = rnd() % 256; } EP.step(s, x, y); if (s.phase === 'ko' && s.pt > 5 && !s.over) EP.nextRound(s); } if (!s.over) { s.stop = 0; run(s, 400); for (const f of s.f) assert.ok(!['held', 'grab', 'lock', 'launched'].includes(f.st), a + ' ' + f.st); } }
+  for (const a of ids) { const s = fight(a, ids[(ids.indexOf(a) + 3) % 8]); let x = 0, y = 0; for (let i = 0; i < 4000; i++) { if (i % 5 === 0) { x = rnd() % 4096; y = rnd() % 4096; } EP.step(s, x, y); if (s.phase === 'ko' && s.pt > 5 && !s.over) EP.nextRound(s); } if (!s.over) { s.stop = 0; run(s, 400); for (const f of s.f) assert.ok(!['held', 'grab', 'lock', 'launched'].includes(f.st), a + ' ' + f.st); } }
 });
 
 test('her eşleşmenin tepkime kaydı ve her hamlenin metni var', () => {

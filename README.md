@@ -6,22 +6,20 @@ Periyodik tablodaki elementlerin dövüştüğü, Street Fighter tarzı dövüş
 
 `index.html` dosyasını tarayıcıda aç. Kurulum ya da derleme gerekmez. WebGL 2 destekleyen güncel bir tarayıcı ister.
 
-| | 1. oyuncu | 2. oyuncu |
-|---|---|---|
-| Hareket | W A S D | Ok tuşları |
-| Yumruk, Tekme, Element | F, G, H | J, K, L |
-| Süper | R ya da Boşluk | U |
-| Durdur | Esc | Esc |
+| | Tek başına | İki kişi, 1. oyuncu | İki kişi, 2. oyuncu |
+|---|---|---|---|
+| Hareket | Ok tuşları | W A S D | Ok tuşları |
+| Yumruk, Tekme, Element | Q, W, E | R, T, Y | I, O, P |
+| Atış ya da ana saldırı | A | F | J |
+| Bağ hamlesi | S | G | K |
+| Dövüşçüye özel hareket | D | H | L |
+| Hava savar (Klor, Sodyum ve Helyum'da yok) | Z | V | N |
+| Süper, bar doluyken | X ya da Boşluk | B ya da Boşluk | M |
+| Durdur | Esc ya da P | Esc | Esc |
 
-Masaüstünde tuşlar dövüş sırasında köşede görünür ve fareyle de basılır, T açıp kapatır. Tek başına oynarken iki tuş takımı da çalışır. Oyun kolu da desteklenir. Telefon ve tablette dokunmatik tuşlar hep görünür, ekran dik ya da yan tutulabilir, iki kişilik mod gösterilmez.
+Masaüstünde tuşlar dövüş sırasında köşede görünür ve fareyle de basılır, tek başına oynarken T açıp kapatır. Oyun kolu da desteklenir. Telefon ve tablette dokunmatik tuşlar hep görünür, ekran dik ya da yan tutulabilir, iki kişilik mod gösterilmez.
 
-| Kombinasyon | Hamle |
-|---|---|
-| Yumruk + Tekme | Atış ya da ana saldırı |
-| Aşağı + Yumruk + Tekme | Hava savar (Klor, Sodyum ve Helyum'da yok) |
-| Element + Yumruk | Elektron ya da bağ hamlesi |
-| Element + Tekme | Dövüşçüye özel hareket |
-| Üçü birden, bar doluyken | Süper |
+Oyun kolunda özel hareketler iki tuşla da çıkar: Yumruk + Tekme atış, Element + Yumruk bağ hamlesi, Element + Tekme özel hareket, Aşağı + Yumruk + Tekme hava savar.
 
 ## Geliştirmek
 

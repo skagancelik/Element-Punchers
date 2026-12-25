@@ -31,6 +31,8 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 - `js/vfx.js`: vuruş, element ve süper efektleri. `js/audio.js`: müzik ve ses. Kayıtlar `ses/` içinde, eksik kalanı kodla üretilir. Dövüşçü sesleri `ses/dovuscu-<simge>.mp3` (Gemini ses modeliyle üretildi), bölümlerin yeri `VOX` tablosunda. `GEAR` kıyafetin hışırtısını ve adım ağırlığını belirler.
 - `js/main.js`: ekranlar, girdi, kayıt, döngü, kamera çekimleri, Demo modu (`nextDemo`), ekrandaki tıklanabilir tuşlar (`buildKeys`), dokunmatik tuşlar (`padUpdate`, telefonda hep görünür) ve göstergeler. Göstergeler `#ui`, sahne `#gl` tuvaline çizilir.
 
+Tuşlar: üst sıra normal vuruşlar, altındaki sıralar tek tuşla özel hareketler (`main.js` içinde `SOLO` ve `DUO`). Motor özel hareketi `B.SIG`, `B.BOND`, `B.MOVE`, `B.ANTI` bitlerinden okur, iki tuşlu yol yapay zeka ve oyun kolu için durur.
+
 Birim: `EP.PX = 1/70` motor pikselini metreye çevirir, `EP.wx(px)` sahnedeki yatay konumu verir.
 
 ## Hamle alanları

@@ -50,7 +50,6 @@
 })(globalThis);
 // Hamle açıklamaları: [ne yapar, dayandığı gerçek]
 (function (g) {
-  g.EP.slots = { sig: ['Yumruk', 'Tekme'], anti: ['Aşağı', 'Yumruk', 'Tekme'], bond: ['Element', 'Yumruk'], move: ['Element', 'Tekme'], super: ['Yumruk', 'Tekme', 'Element'] };
   g.EP.moveText = {
     C: { sig: ['Düz giden ağır bir küre fırlatır.', 'C₆₀ molekülü 60 karbon atomundan oluşan içi boş bir küredir.'], anti: ['Zıplayanı havada karşılayan sert aparkat.', 'Elmas en sert doğal maddelerden biridir.'], bond: ['Yakalar ve dört kez vurur.', 'Karbon genellikle dört bağ kurar.'], move: ['Yerde kayarak çelme takar.', 'Grafitin katmanları birbirinin üstünde kayar, kurşun kalem bu sayede yazar.'], super: ['Vuruşları ucu ucuna eklenen uzun kombo.', 'Karbon atomları çok uzun zincirler kurabilir.'] },
     H: { sig: ['Küçük ve çok hızlı atış.', 'En yaygın hidrojenin çekirdeği tek bir protondur.'], anti: ['Başının üstünde patlama. Yerde kısa süre alev bırakır.', 'Hidrojen havada kolayca tutuşur.'], bond: ['Çok hızlı, kısa tutma.', 'Hidrojen genellikle tek bağ kurar.'], move: ['Yerde ileri fırlar.', 'Sıvı hidrojen roket yakıtıdır.'], super: ['İki protonu çarpıştırıp bir güneş doğurur.', 'Yıldızlarda hidrojen çekirdekleri birleşip helyuma dönüşür.'] },

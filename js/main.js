@@ -10,16 +10,20 @@
   const store = () => { try { localStorage.setItem('element-punchers', JSON.stringify(save)); } catch (e) { /* gizli pencerede olmayabilir */ } };
 
   // --- girdi ---
-  const LEFT = { KeyW: B.U, KeyA: B.L, KeyS: B.D, KeyD: B.R, KeyF: B.P, KeyG: B.K, KeyH: B.E, KeyR: B.S };
-  const RIGHT = { ArrowUp: B.U, ArrowLeft: B.L, ArrowDown: B.D, ArrowRight: B.R, KeyJ: B.P, KeyK: B.K, KeyL: B.E, KeyU: B.S, Numpad1: B.P, Numpad2: B.K, Numpad3: B.E, Numpad0: B.S };
+  // Üst sıra normal vuruşlar, altı tek tuşla özel hareketler. Tek başına oynarken yön okları sağ elde, iki kişide 1. oyuncu WASD kullanır
+  const ACTS = [B.P, B.K, B.E, B.SIG, B.BOND, B.MOVE, B.ANTI, B.S], MOVE4 = [B.U, B.L, B.D, B.R], ARROWS = ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'], WASD = ['KeyW', 'KeyA', 'KeyS', 'KeyD'];
+  const layout = (dir, acts) => ({ dir, acts: [...acts], map: Object.fromEntries([...dir.map((k, i) => [k, MOVE4[i]]), ...[...acts].map((k, i) => ['Key' + k, ACTS[i]])]) });
+  const SOLO = [layout(ARROWS, 'QWEASDZX')], DUO = [layout(WASD, 'RTYFGHVB'), layout(ARROWS, 'IOPJKLNM')];
+  SOLO[0].map.Space = DUO[0].map.Space = B.S; [4, 5, 6, 1, 2, 3, 'Decimal', 0].forEach((k, i) => (DUO[1].map['Numpad' + k] = ACTS[i]));
+  const hands = () => (state.kind === 'two' ? DUO : SOLO), bit = (i, k) => (hands()[i] && hands()[i].map[k]) || 0;
   const down = new Set(); let tap = [0, 0], touch = 0, click = [0, 0];
   addEventListener('keydown', (e) => {
     EP.audio.init();
     if (state.mode === 'load') return;
     if (state.mode === 'fight' && !state.paused) {
-      if (LEFT[e.code] || RIGHT[e.code] || e.code === 'Space') e.preventDefault();
-      if (!e.repeat) { down.add(e.code); tap[0] |= LEFT[e.code] || 0; tap[1] |= RIGHT[e.code] || 0; if (e.code === 'Space') tap[0] |= B.S; }
-      if (e.code === 'Escape' || e.code === 'KeyP') pause(); else if (e.code === 'KeyT' && !e.repeat) { if (keyable()) $('keysBtn').click(); } else if (state.kind === 'demo' && e.code === 'Enter' && !e.repeat) go('restart');
+      const two = state.kind === 'two'; if (bit(0, e.code) || bit(1, e.code)) e.preventDefault();
+      if (!e.repeat) { down.add(e.code); tap[0] |= bit(0, e.code); tap[1] |= bit(1, e.code); }
+      if (e.code === 'Escape' || (e.code === 'KeyP' && !two)) pause(); else if (e.code === 'KeyT' && !two && !e.repeat) { if (keyable()) $('keysBtn').click(); } else if (state.kind === 'demo' && e.code === 'Enter' && !e.repeat) go('restart');
     } else if (e.code === 'Escape') { state.paused && show.cur === 'pause' ? go('resume') : go(show.cur === 'result' ? 'select' : show.cur === 'select' ? 'title' : show.cur === 'title' ? '' : 'back'); }
     else if (e.code.startsWith('Arrow')) arrows(e);
   });
@@ -28,12 +32,12 @@
   function pads(i) {
     const p = navigator.getGamepads ? navigator.getGamepads()[i] : null; if (!p) return 0;
     const b = (n) => p.buttons[n] && p.buttons[n].pressed, x = p.axes[0] || 0, y = p.axes[1] || 0;
-    return (x < -0.4 || b(14) ? B.L : 0) | (x > 0.4 || b(15) ? B.R : 0) | (y < -0.5 || b(12) ? B.U : 0) | (y > 0.5 || b(13) ? B.D : 0) | (b(2) ? B.P : 0) | (b(0) ? B.K : 0) | (b(3) || b(1) ? B.E : 0) | (b(5) || b(7) ? B.S : 0);
+    return (x < -0.4 || b(14) ? B.L : 0) | (x > 0.4 || b(15) ? B.R : 0) | (y < -0.5 || b(12) ? B.U : 0) | (y > 0.5 || b(13) ? B.D : 0) | (b(2) ? B.P : 0) | (b(0) ? B.K : 0) | (b(3) || b(1) ? B.E : 0) | (b(5) || b(7) ? B.S : 0) | (b(4) ? B.SIG : 0) | (b(6) ? B.BOND : 0);
   }
   function inputs(two) {
     let l = tap[0], r = tap[1]; tap = [0, 0];
-    for (const k of down) { l |= LEFT[k] || 0; r |= RIGHT[k] || 0; if (k === 'Space') l |= B.S; }
-    l |= click[0]; r |= click[1]; return two ? [l | pads(0) | touch, r | pads(1)] : [l | r | pads(0) | touch, 0];
+    for (const k of down) { l |= bit(0, k); r |= bit(1, k); }
+    l |= click[0]; r |= click[1]; return two ? [l | pads(0) | touch, r | pads(1)] : [l | pads(0) | touch, 0];
   }
   // dokunmatik: parmağın yakınındaki her tuş basılır, iki tuşun arasına dokununca ikisi birden çıkar
   const pad = $('pad'), fingers = new Map(), coarse = g.matchMedia && matchMedia('(pointer: coarse)').matches;
@@ -52,18 +56,20 @@
     padUpdate(t === 'pointerup' || t === 'pointercancel');
   });
 
-  // Ekrandaki tuşlar: masaüstünde hangi tuşun ne yaptığını gösterir, fareyle de basılır. Fare iki tuşa birden basamadığı için iki tuşlu hamlelerin kendi düğmesi vardır
+  // Ekrandaki tuşlar: masaüstünde hangi tuşun ne yaptığını gösterir, fareyle de basılır
   const keys = $('keys'), mice = new Map(), keyable = () => !coarse && state.mode === 'fight' && state.kind !== 'demo';
-  // iki tuşlu hamleler: [ad, tuşlar], olmayan yuva atlanır
-  const pairs = (i) => [['sig', B.P | B.K], ['anti', B.D | B.P | B.K], ['bond', B.E | B.P], ['move', B.E | B.K]].flatMap(([k, b]) => { const m = EP.moves[state.sel[i]][k]; return m ? [[m.n, b]] : []; });
+  // özel hareketler: [ad, tuş], olmayan yuva atlanır
+  const pairs = (i) => [['sig', B.SIG], ['bond', B.BOND], ['move', B.MOVE], ['anti', B.ANTI]].flatMap(([k, b]) => { const m = EP.moves[state.sel[i]][k]; return m ? [[m.n, b]] : []; });
   function buildKeys() {
+    $('keysBtn').textContent = state.kind === 'two' ? 'Tuşlar' : 'Tuşlar (T)';
     $('keysBtn').hidden = !keyable(); keys.hidden = !keyable() || !save.keys; releaseKeys(); if (keys.hidden) { keys.innerHTML = ''; return; }
-    const set = (i, K) => {
-      const key = (b, k, n, c) => `<i data-p="${i}" data-b="${b}" class="${c || ''}"><b>${k}</b>${n ? `<small>${n}</small>` : ''}</i>`, D = { [B.D]: K[2], [B.P]: K[4], [B.K]: K[5], [B.E]: K[6] }, L = pairs(i);
-      const duo = L.map(([n, b], j) => `<i class="cb${L.length === 3 && j === 2 ? ' wide' : ''}" data-p="${i}" data-b="${b}"><small>${n}</small><b>${[B.D, B.E, B.P, B.K].filter((k) => b & k).map((k) => D[k]).join('+')}</b></i>`).join('');
-      return `<div class="set${i ? ' p2' : ''}"><div class="dir">${key(B.U, K[0])}${key(B.L, K[1])}${key(B.D, K[2])}${key(B.R, K[3])}</div><div class="act">${duo}${key(B.P, K[4], 'Yumruk', 'y')}${key(B.K, K[5], 'Tekme', 't')}${key(B.E, K[6], 'Element', 'e')}${key(B.S, K[7], 'Süper', 's')}</div></div>`;
-    };
-    keys.innerHTML = set(0, [...'WASDFGHR']) + (state.kind === 'two' ? set(1, [...'↑←↓→JKLU']) : '');
+    const NAME = { KeyW: 'W', KeyA: 'A', KeyS: 'S', KeyD: 'D', ArrowUp: '↑', ArrowLeft: '←', ArrowDown: '↓', ArrowRight: '→' };
+    keys.innerHTML = hands().map((H, i) => {
+      const key = (b, k, n, c) => `<i data-p="${i}" data-b="${b}" class="${c || ''}"><b>${k}</b>${n ? `<small>${n}</small>` : ''}</i>`, at = (b) => H.acts[ACTS.indexOf(b)], L = pairs(i);
+      const dir = `<div class="dir">${H.dir.map((k, n) => key(MOVE4[n], NAME[k])).join('')}</div>`;
+      const act = `<div class="act">${key(B.P, at(B.P), 'Yumruk', 'y')}${key(B.K, at(B.K), 'Tekme', 't')}${key(B.E, at(B.E), 'Element', 'e')}${L.map(([n, b]) => key(b, at(b), n, 'cb')).join('')}${key(B.S, at(B.S), 'Süper', 's' + (L.length < 4 ? ' wide' : ''))}</div>`;
+      return `<div class="set${i ? ' p2' : ''}">${H.dir === WASD ? dir + act : act + dir}</div>`;
+    }).join('');
   }
   function mouseKeys() { click = [0, 0]; for (const el of mice.values()) if (el) click[el.dataset.p] |= +el.dataset.b; tap[0] |= click[0]; tap[1] |= click[1]; }
   function releaseKeys() { mice.clear(); click = [0, 0]; }
@@ -165,21 +171,20 @@
   };
 
   // --- yardım ve hamleler ---
-  const kb = (n) => `<kbd class="${{ Yumruk: 'y', Tekme: 't', Element: 'e' }[n] || ''}">${n}</kbd>`;
+  const keyOf = (slot) => (coarse ? [] : (state.kind === 'two' ? DUO : SOLO).map((H) => H.acts[{ sig: 3, bond: 4, move: 5, anti: 6, super: 7 }[slot]])).map((k) => `<kbd>${k}</kbd>`).join(' ');
   function renderMoves(id) {
     const I = EP.info[id]; $('movesTitle').textContent = I.name;
     $('movesPick').innerHTML = EP.order.map((k) => `<button class="opt" data-m="${k}" aria-pressed="${k === id}">${k}</button>`).join('');
-    $('movesBody').innerHTML = Object.keys(EP.slots).map((s) => { const m = EP.moves[id][s]; if (!m) return `<div class="mv"><div><h3>Hava savarı yok</h3></div><p>Bu onun açığı. Üstüne zıplayana karşı gard al ya da kaç.</p></div>`; const [a, b] = EP.moveText[id][s]; return `<div class="mv ${s}"><div><h3>${m.n}</h3><div class="keys">${EP.slots[s].map(kb).join('')}</div></div><div><p>${s === 'super' ? 'Bar doluyken. ' : ''}${a}</p><p class="f">${b}</p></div></div>`; }).join('');
+    $('movesBody').innerHTML = ['sig', 'bond', 'move', 'anti', 'super'].map((s) => { const m = EP.moves[id][s]; if (!m) return `<div class="mv"><div><h3>Hava savarı yok</h3></div><p>Bu onun açığı. Üstüne zıplayana karşı gard al ya da kaç.</p></div>`; const [a, b] = EP.moveText[id][s]; return `<div class="mv ${s}"><div><h3>${m.n}</h3><div class="keys">${keyOf(s)}</div></div><div><p>${s === 'super' ? 'Bar doluyken. ' : ''}${a}</p><p class="f">${b}</p></div></div>`; }).join('');
   }
   $('movesPick').onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) renderMoves(b.dataset.m); };
   function renderHelp() {
     const row = (n, k) => `<dt>${n}</dt><dd>${k.map((x) => `<kbd>${x}</kbd>`).join('')}</dd>`;
-    const hands = coarse ? `<div><h3>Dokunarak oyna</h3><ul class="thumbs"><li>Sol başparmak yön tuşlarında: yürü, zıpla, eğil. İki okun arasına basınca çapraz gider.</li><li>Sağ başparmak Yumruk, Tekme, Element ve Süper’de.</li><li>Hamle adı yazan düğmeler iki tuşlu hamleleri tek dokunuşla yapar.</li><li>Süper düğmesi barın dolunca kırmızı yanar.</li><li>Telefon dik de yan da tutulabilir.</li></ul></div>` : `
-      <div><h3>Tek başına ya da 1. oyuncu</h3><dl>${row('Yürü, zıpla, eğil', ['A', 'D', 'W', 'S'])}${row('Yumruk', ['F'])}${row('Tekme', ['G'])}${row('Element', ['H'])}${row('Süper', ['R', 'Boşluk'])}</dl></div>
-      <div><h3>2. oyuncu</h3><dl>${row('Yürü, zıpla, eğil', ['←', '→', '↑', '↓'])}${row('Yumruk', ['J'])}${row('Tekme', ['K'])}${row('Element', ['L'])}${row('Süper', ['U'])}</dl><p class="note">Tek başına oynarken iki takım da çalışır. Oyun kolu da takabilirsin. Dövüşte T tuşu ekrandaki tuşları açıp kapatır, onlara fareyle de basabilirsin.</p></div>`;
-    $('helpBody').innerHTML = `<div class="cols">${hands}
-      <div><h3>İki tuş, bir hamle</h3><dl><dt>Atış ya da ana saldırı</dt><dd>${kb('Yumruk')}${kb('Tekme')}</dd><dt>Hava savar</dt><dd>${kb('Aşağı')}${kb('Yumruk')}${kb('Tekme')}</dd><dt>Bağ hamlesi</dt><dd>${kb('Element')}${kb('Yumruk')}</dd><dt>Özel hareket</dt><dd>${kb('Element')}${kb('Tekme')}</dd><dt>Süper</dt><dd>${kb('Yumruk')}${kb('Tekme')}${kb('Element')}</dd></dl></div>
-      <div><h3>Ayakta kalmak için</h3><ul><li>Gard almak için rakipten uzağa doğru bas.</li><li>Tutma gardı deler. Tutulduğun an Element ve Yumruk’a birlikte basarsan kurtulursun.</li><li>Element Vuruşu yavaştır ama gardı çabuk kırar.</li><li>Süper barın dolunca çevrendeki elektronlar parlar.</li></ul></div></div>`;
+    const cols = coarse ? `<div><h3>Dokunarak oyna</h3><ul class="thumbs"><li>Sol başparmak yön tuşlarında: yürü, zıpla, eğil. İki okun arasına basınca çapraz gider.</li><li>Sağ başparmak Yumruk, Tekme, Element ve Süper’de.</li><li>Özel hareketlerin her birinin adı yazan düğmesi var, tek dokunuşla çıkar.</li><li>Süper düğmesi barın dolunca kırmızı yanar.</li><li>Telefon dik de yan da tutulabilir.</li></ul></div>` : `
+      <div><h3>Tek başına</h3><dl>${row('Yürü, zıpla, eğil', ['←', '→', '↑', '↓'])}${row('Yumruk, Tekme, Element', ['Q', 'W', 'E'])}${row('Atış ya da ana saldırı', ['A'])}${row('Bağ hamlesi', ['S'])}${row('Özel hareket', ['D'])}${row('Hava savar', ['Z'])}${row('Süper', ['X', 'Boşluk'])}</dl><p class="note">Dövüşte T tuşu ekrandaki tuşları açıp kapatır, onlara fareyle de basabilirsin. Oyun kolu da takabilirsin.</p></div>
+      <div><h3>İki kişi</h3><dl>${row('1. yürü, zıpla, eğil', ['A', 'D', 'W', 'S'])}${row('1. normal vuruşlar', ['R', 'T', 'Y'])}${row('1. özel hareketler', ['F', 'G', 'H', 'V'])}${row('1. süper', ['B', 'Boşluk'])}${row('2. yürü, zıpla, eğil', ['←', '→', '↑', '↓'])}${row('2. normal vuruşlar', ['I', 'O', 'P'])}${row('2. özel hareketler', ['J', 'K', 'L', 'N'])}${row('2. süper', ['M'])}</dl></div>`;
+    $('helpBody').innerHTML = `<div class="cols">${cols}
+      <div><h3>Ayakta kalmak için</h3><ul><li>Gard almak için rakipten uzağa doğru bas.</li><li>Tutma gardı deler. Tutulduğun an Bağ hamlesine basarsan kurtulursun.</li><li>Element Vuruşu yavaştır ama gardı çabuk kırar.</li><li>Süper barın dolunca çevrendeki elektronlar parlar.</li></ul></div></div>`;
   }
 
   // --- dövüş ---

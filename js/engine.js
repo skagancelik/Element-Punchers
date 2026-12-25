@@ -1,7 +1,8 @@
 // Dövüş motoru: çizimden bağımsız ve kararlı (aynı girdiler aynı maçı verir).
 (function (g) {
   const EP = (g.EP = g.EP || {});
-  const B = (EP.B = { L: 1, R: 2, U: 4, D: 8, P: 16, K: 32, E: 64, S: 128 });
+  const B = (EP.B = { L: 1, R: 2, U: 4, D: 8, P: 16, K: 32, E: 64, S: 128, SIG: 256, ANTI: 512, BOND: 1024, MOVE: 2048 });
+  const ONE = { sig: B.SIG, anti: B.ANTI, bond: B.BOND, move: B.MOVE }; // özel hareketin tek tuşu, iki tuşlu yol da geçerli
   const STAGE = (EP.STAGE = 1240);
   const HP = (EP.HP = 1000);
   const EDGE = 48; // duvara en yakın durulabilecek yer
@@ -13,7 +14,7 @@
     return {
       id, i, x: i ? STAGE / 2 + 150 : STAGE / 2 - 150, y: 0, vx: 0, vy: 0, face: i ? -1 : 1,
       hp: HP, bar: 0, guard: 100, st: 'idle', t: 0, move: null, mt: 0, hitAt: -99, contact: 0, nhit: 0,
-      stun: 0, pr: { P: 99, K: 99, E: 99, S: 99 }, used: {}, prev: 0, inp: 0, chain: 0,
+      stun: 0, pr: { P: 99, K: 99, E: 99, S: 99, sig: 99, anti: 99, bond: 99, move: 99 }, used: {}, prev: 0, inp: 0, chain: 0,
       armor: 0, ozone: 0, fluid: 0, squeak: 0, bleach: 0, stored: 0, combo: 0, float: 0, airAct: 0,
       charge: 0, power: 0, inv: 0, passT: 0, flash: 0,
     };
@@ -51,13 +52,18 @@
     for (const k of ['P', 'K', 'E', 'S']) {
       if (inp & B[k] && !(f.prev & B[k])) { f.pr[k] = 0; f.used[k] = 0; } else if (f.pr[k] < 99) f.pr[k]++;
     }
+    for (const k in ONE) {
+      if (inp & ONE[k] && !(f.prev & ONE[k])) { f.pr[k] = 0; if (k === 'bond' && f.st === 'held') f.pr.E = f.pr.P = 0; } else if (f.pr[k] < 99) f.pr[k]++;
+    }
     f.prev = inp; f.inp = inp;
   }
 
   function wanted(f) {
     const p = f.pr.P <= TOL, k = f.pr.K <= TOL, e = f.pr.E <= TOL, mv = EP.moves[f.id], air = f.y > 0;
-    let slot = null;
+    let slot = null, one = null;
+    for (const n in ONE) if (f.pr[n] <= TOL && mv[n] && (!one || f.pr[n] < f.pr[one])) one = n;
     if ((f.pr.S <= TOL || (p && k && e)) && f.bar >= 100) slot = 'super';
+    else if (one) slot = one;
     else if (p && k) slot = f.inp & B.D && mv.anti ? 'anti' : 'sig';
     else if (e && p) slot = 'bond';
     else if (e && k) slot = 'move';
@@ -103,7 +109,7 @@
     if (f.st === 'charge') {
       f.charge = Math.min(50, f.charge + 1);
       const need = f.move.slot === 'sig' ? B.P | B.K : B.P | B.E;
-      if ((inp & need) !== need && f.charge > 3) { f.power = f.charge / 50; setSt(f, 'attack'); f.mt = 0; ev(s, 'release', { i: f.i }); }
+      if ((inp & need) !== need && !(inp & ONE[f.move.slot]) && f.charge > 3) { f.power = f.charge / 50; setSt(f, 'attack'); f.mt = 0; ev(s, 'release', { i: f.i }); }
       return;
     }
     if (free(f)) {
