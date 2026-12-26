@@ -86,7 +86,7 @@
 
   function control(s, f, o) {
     const inp = f.inp, st = EP.stats[f.id], air = f.y > 0;
-    let w = wanted(f); if (w && w.proj === 'balloon' && s.proj.some((p) => p.o === f.i && p.k === 'balloon')) w = null; // aynı anda tek küre
+    let w = wanted(f); if (w && w.proj && EP.projs[w.proj].bir && s.proj.some((p) => p.o === f.i && p.k === w.proj)) w = null; // küre ve hortum aynı anda tektir
     if (w) {
       const cur = f.st === 'attack' ? f.move : null;
       let ok = false;

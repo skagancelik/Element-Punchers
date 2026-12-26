@@ -70,7 +70,7 @@
       }
 
       // Bilinen atışın hazırlığını görünce üstünden atlayarak içeri girer
-      if (o.st === 'attack' && o.move.proj && o.move.proj !== 'cloud' && o.mt <= o.move.s && EP.isFree(f) && dist > 110 && dist < 300 && know(o.move.slot) > 0.4) {
+      if (o.st === 'attack' && o.move.proj && o.move.proj !== 'cloud' && o.move.proj !== 'air' && o.mt <= o.move.s && EP.isFree(f) && dist > 110 && dist < 300 && know(o.move.slot) > 0.4) {
         const v = EP.projs[o.move.proj].vx, at = o.move.s - o.mt + Math.max(0, dist - 90) / (v + EP.stats[f.id].jx); if (v > 5 ? at > 7 && at < 15 : at > 11 && at < 22) { q = [[B.U | fw, 4], [0, 8]]; }
       }
 
@@ -93,10 +93,10 @@
         } else if (pr && pr.k === 'balloon' && f.y <= 0 && rnd() < Math.max(L.block * 0.6, kn)) { // balonu vurup patlatır
           const g = Math.abs(f.x - pr.x); if (g > 118) { plan = null; q = [[fw, 1]]; } else { press(B.P, 2); if (kn > 0.4) q.push([0, 11], [fw, 26]); } // tekrarlayana patlattığı gibi koşar
         } else if (pr && kn > 0.4 && pr.k !== 'cloud' && f.id !== 'Ne') { // atış tekrarlayanın üstünden atlar, geç kaldıysa gard alır
-          const eta = (Math.abs(f.x - pr.x) - 44) / (Math.abs(pr.vx) + EP.stats[f.id].jx); if (Math.abs(pr.vx) > 5 && dist > 120 && dist < 330 && eta > 6.5 && eta < 15) q = [[B.U | fw, 4], [0, 8]]; else { plan = null; q = [[eta > 2 ? fw : bk, 1]]; }
+          const eta = (Math.abs(f.x - pr.x) - 44) / (Math.abs(pr.vx) + EP.stats[f.id].jx); if (pr.k === 'air') { plan = null; q = [[eta > 1.5 ? fw : bk, 1]]; } else if (Math.abs(pr.vx) > 5 && dist > 120 && dist < 330 && eta > 6.5 && eta < 15) q = [[B.U | fw, 4], [0, 8]]; else { plan = null; q = [[eta > 2 ? fw : bk, 1]]; }
         } else if (pr) {
           if (f.id === 'Ne' && rnd() < L.block * 0.5) slot('bond');
-          else if (pr.k === 'cloud' || rnd() < 0.5) { if (rnd() < sure) q = [[B.U | fw, 4], [0, 10]]; }
+          else if (pr.k === 'cloud' || pr.k !== 'air' && rnd() < 0.5) { if (rnd() < sure) q = [[B.U | fw, 4], [0, 10]]; }
           else if (rnd() < sure) q = [[bk, 18]];
         }
       }
@@ -105,7 +105,7 @@
       if (!q.length) decide();
       function decide() {
         if (rnd() > L.act) { q = [[rnd() < 0.5 ? bk : 0, 6 + Math.floor(rnd() * L.idle)]]; return; }
-        const mine = s.proj.filter((p) => p.o === i).length, full = f.id === 'Cl' ? mine > 1 : f.id === 'He' && mine > 0; // iki bulut varken üçüncüyü, küre havadayken ikincisini atmaz
+        const mine = s.proj.filter((p) => p.o === i).length, full = f.id === 'Cl' ? mine > 1 : mv.sig.proj && EP.projs[mv.sig.proj].bir && mine > 0; // iki bulut varken üçüncüyü, küre ya da hortum sürerken ikincisini atmaz
         const x = rnd(), standing = o.y <= 0 || (o.st === 'attack' && !o.move.air) && !['down', 'getup', 'launched'].includes(o.st);
         if (f.y > 0) {
           if (f.id === 'H' && f.vy < 2 && f.y > 45 && dist > 90 && dist < 250 && standing && x < 0.4) { slot('move'); return; } // havadan dalış
