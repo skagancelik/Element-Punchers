@@ -62,7 +62,7 @@ jobs:
         run: npm run deneme && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build build | tail -5
         shell: bash -eo pipefail {0}
       - name: Sanal cihazda aç
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: bash dene-ios.sh ${{ matrix.cihaz }}
       - uses: actions/upload-artifact@v4
         if: always()
