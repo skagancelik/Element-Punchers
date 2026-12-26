@@ -12,7 +12,7 @@
     while (!g.EP || !g.EP.ready) await nap(200); log('hazır'); const EP = g.EP, V = EP.view; let n = 0; const draw = V.draw; V.draw = (...a) => { n++; draw(...a); };
     setInterval(() => log('nabız', { kare: n, ekran: EP.state.mode, evre: (EP.state.s || {}).phase, saniye: Math.round(performance.now() / 1000) }), 2000);
     await nap(4000); const gl = V.R.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
-    log('ekran kartı', gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), { kenarYumusatma: V.yumusak() }); await stop('menu');
+    log('ekran kartı', gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), { kenarYumusatma: V.yumusak() }); EP.debug.draw(); log('ışık menü', light(gl)); await stop('menu');
     EP.debug.go('demo'); log('maç'); for (let i = 0; i < 80 && !(EP.state.mode === 'fight' && EP.state.s.phase === 'fight'); i++) await nap(500); await nap(5000); EP.debug.hold = true; await nap(400);
     EP.debug.draw(); const l = light(gl); log('ışık', { ...l, hata: gl.getError() }); if (l.enCok < 60) log('HATA sahne karanlık'); await stop('mac'); log('bitti');
   }
