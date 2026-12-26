@@ -1,6 +1,6 @@
 # Gem Punchers
 
-Değerli taşların ve minerallerin dövüştüğü tarayıcı oyunu. Ad kesinleşmedi: ekranda görünen ad `js/data.js` içindeki `EP.ad` ile `index.html` içindeki başlıktır, depo ve kayıt anahtarı eski adı taşır. İlk tema kimyasal elementlerdi, kodda dövüşçülerin kimliği hâlâ element simgesidir ve ekranda hiç görünmez: `H` Turmalin, `He` Kehribar, `C` Elmas, `O` Akuamarin, `Ne` Obsidyen, `Na` Pirit, `Cl` Zümrüt, `Fe` Manyetit. Kod içindeki `ozone`, `bleach`, `flood` gibi hareket adları da o günden kalmadır. Dövüş yandan görülür ve iki boyutlu kurallarla işler, görüntü üç boyutludur. Düz JavaScript ve depoya konmuş three.js (`js/vendor/`, 0.160.0). Derleme adımı ve kurulacak paket yok, `index.html` dosyadan doğrudan açılır. Oyun metinleri, yorumlar ve commit mesajları Türkçedir.
+Değerli taşların ve minerallerin dövüştüğü tarayıcı oyunu. Ekranda görünen ad `js/data.js` içindeki `EP.ad` ile `index.html` içindeki başlıktır, depo ve kayıt anahtarı eski adı taşır. İlk tema kimyasal elementlerdi, kodda dövüşçülerin kimliği hâlâ element simgesidir ve ekranda hiç görünmez: `H` Turmalin, `He` Kehribar, `C` Elmas, `O` Akuamarin, `Ne` Obsidyen, `Na` Pirit, `Cl` Zümrüt, `Fe` Manyetit. Kod içindeki `ozone`, `bleach`, `flood` gibi hareket adları da o günden kalmadır. Dövüş yandan görülür ve iki boyutlu kurallarla işler, görüntü üç boyutludur. Düz JavaScript ve depoya konmuş three.js (`js/vendor/`, 0.160.0). Derleme adımı ve kurulacak paket yok, `index.html` dosyadan doğrudan açılır. Oyun metinleri, yorumlar ve commit mesajları Türkçedir.
 
 ## Değişmez kurallar
 

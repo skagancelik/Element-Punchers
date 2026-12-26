@@ -1,7 +1,7 @@
 // Dövüşçü bilgileri ve metinler. Buradaki her "gerçek" bilgi doğru olmak zorundadır.
 (function (g) {
   const EP = (g.EP = g.EP || {});
-  EP.ad = ['Gem', 'Punchers']; // oyunun çalışma adı: başlık, sekme ve yükleme ekranı buradan okur
+  EP.ad = ['Gem', 'Punchers']; // oyunun adı: başlık, sekme ve yükleme ekranı buradan okur
   EP.order = ['H', 'He', 'C', 'O', 'Ne', 'Na', 'Cl', 'Fe'];
 
   // Anahtarlar (H, He, C...) oyunun ilk temasından kalan iç kimliklerdir, dosya adları da onları kullanır. Ekranda hiç görünmez

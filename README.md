@@ -1,6 +1,6 @@
 # Gem Punchers
 
-Çalışma adıdır, kesinleşmedi. Değerli taşların ve minerallerin dövüştüğü, Street Fighter tarzı dövüş oyunu. Sahne üç boyutlu, dövüş yandan görünür. Sekiz dövüşçü, dört mekan (Kapadokya, Pamukkale, İstanbul Boğazı, Efes), bilgisayara karşı, turnuva, iki kişilik mod, görevli antrenman modu ve bilgisayarın iki tarafı da oynattığı Demo modu var.
+Değerli taşların ve minerallerin dövüştüğü, Street Fighter tarzı dövüş oyunu. Sahne üç boyutlu, dövüş yandan görünür. Sekiz dövüşçü, dört mekan (Kapadokya, Pamukkale, İstanbul Boğazı, Efes), bilgisayara karşı, turnuva, iki kişilik mod, görevli antrenman modu ve bilgisayarın iki tarafı da oynattığı Demo modu var.
 
 ## Oynamak
 
