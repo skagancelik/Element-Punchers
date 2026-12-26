@@ -108,6 +108,7 @@
         const mine = s.proj.filter((p) => p.o === i).length, full = f.id === 'Cl' ? mine > 1 : f.id === 'He' && mine > 0; // iki bulut varken üçüncüyü, küre havadayken ikincisini atmaz
         const x = rnd(), standing = o.y <= 0 || (o.st === 'attack' && !o.move.air) && !['down', 'getup', 'launched'].includes(o.st);
         if (f.y > 0) {
+          if (f.id === 'H' && f.vy < 2 && f.y > 45 && dist > 90 && dist < 250 && standing && x < 0.4) { slot('move'); return; } // havadan dalış
           if (dist < 116 && f.vy < 3) press(rnd() < 0.6 ? B.K : B.P, 2);
           else if (f.id === 'He') { x < 0.35 && !full ? slot('sig') : x < 0.5 ? slot('move') : (q = [[dist < 200 ? bk : fw, 8]]); }
           else q = [[0, 3]];
@@ -118,12 +119,15 @@
           const rg = { C: 170, H: 160, O: 420, Cl: 270, Na: 220, Fe: 600, He: 300, Ne: 520 }[f.id];
           if (dist < rg && (f.id !== 'Ne' || f.stored > 20 || x < 0.4)) { slot('super'); return; }
         }
+        if (o.st === 'launched' && o.y > 14 && o.combo < 6 && f.bar < 100 && rnd() < L.combo) { // havadaki rakibi düşmeden yakalar
+          if (dist < 96 && o.y < 105) { press(rnd() < 0.5 ? B.K : B.E, 2); return; } if (o.balon > 6 && dist < 260) { q = [[fw, 6]]; return; }
+        }
         if (!standing) { q = x < 0.4 && f.id === 'Cl' ? null : [[dist > S.range ? fw : dist < 80 ? bk : 0, 10]]; if (!q) slot('sig'); return; }
         if (know(mv0) > 0.4 && dist > 150) { // sürekli atış yapana karşı kendi hamlesine dalmaz, gard ala ala yaklaşır
           if (mv.sig.proj && !pr && dist > 280 && x < 0.25) slot('sig'); else q = [[fw, 3]]; return;
         }
         const guarding = o.st === 'block' || EP.blocking(o, f.x);
-        if (f.id === 'Fe' && dist > 90 && dist < 215 && x < 0.24) { slot('bond'); return; }
+        if (f.id === 'Fe' && dist > 90 && dist < 235 && x < 0.24) { slot('bond'); return; }
         if (dist < 78) {
           if (mv.bond.grab && x < (guarding ? 0.5 : 0.2)) slot('bond');
           else if (x < 0.55) press(rnd() < 0.3 ? B.D | B.P : B.P, 2);

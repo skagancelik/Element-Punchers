@@ -115,3 +115,24 @@ test('raunt sonunda dövüşçüler buluşur, soy gazlara dokunulmaz, süre biti
     assert.deepEqual(ses, beklenen);
   }
 });
+
+test('her dövüşçünün atışı, tutuşu ve vuruş duruşları kendine özgü', () => {
+  const tek = (f) => { const v = ids.map(f).filter(Boolean); assert.equal(new Set(v).size, v.length, v.join()); };
+  tek((k) => Object.values(EP.moves[k]).map((m) => m.proj).find(Boolean)); tek((k) => EP.moves[k].bond.grab && EP.moves[k].bond.grab.poz);
+  for (const n of ['P', 'K', 'E']) tek((k) => EP.kit[k][n].pose);
+  for (const id of ids) assert.ok(Object.values(EP.moves[id]).some((m) => m.proj || m.uza || (m.beam && m.box[1] > 300)), id + ' uzaktan bir şey atmalı');
+});
+
+test('atışlar kendi davranışını gösterir', () => {
+  const at = (id, k, n, hold = 3) => { const s = fight(id, 'C', 500), L = []; s.f[0].x = 200; s.f[1].x = 1100; run(s, n, tapAt(B[k], 0, hold), 0, L); return [s, L]; };
+  assert.ok(at('C', 'SIG', 120)[1].filter((e) => e.type === 'sek').length >= 2); assert.equal(at('H', 'SIG', 40)[0].proj.length, 3);
+  const [, p] = at('Na', 'BOND', 120), [, q] = at('Na', 'BOND', 160, 50), yer = (L) => L.find((e) => e.type === 'patla').x; assert.ok(yer(q) > yer(p) + 100); // tuttukça uzağa düşer
+  const s = fight('He', 'C', 160), L = []; run(s, 70, tapAt(B.SIG), 0, L); assert.ok(L.some((e) => e.type === 'balon')); assert.ok(s.f[1].y > 30);
+  const h = fight('H', 'C', 200); h.f[0].y = 120; h.f[0].st = 'jump'; const M = []; run(h, 60, tapAt(B.MOVE), 0, M); assert.ok(M.some((e) => e.type === 'hit' && e.m.slot === 'move'));
+});
+
+test('tutuşlar rakibi doğru yere bırakır, duvarda bile sahneden çıkarmaz', () => {
+  for (const id of ids) { if (!EP.moves[id].bond.grab) continue;
+    for (const x of [60, 600, 1170]) { const s = fight(id, 'Ne', 60), L = []; s.f[0].x = x; s.f[1].x = x + 56; run(s, 45, tapAt(B.BOND), 0, L); assert.ok(L.some((e) => e.type === 'grab'), id); const yan = s.f[0].face; run(s, 200, 0, 0, L); const e = L.find((q) => q.type === 'firlat'); assert.ok(e, id); for (const f of s.f) assert.ok(f.x >= 48 && f.x <= EP.STAGE - 48 && f.y === 0 && EP.isFree(f), id + x + f.st); if (x === 600) assert.equal((s.f[1].x - s.f[0].x) * yan < 0, id === 'C', id); }
+  }
+});

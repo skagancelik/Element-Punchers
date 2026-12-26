@@ -15,7 +15,7 @@
       id, i, x: i ? STAGE / 2 + 150 : STAGE / 2 - 150, y: 0, vx: 0, vy: 0, face: i ? -1 : 1,
       hp: HP, bar: 0, guard: 100, st: 'idle', t: 0, move: null, mt: 0, hitAt: -99, contact: 0, nhit: 0,
       stun: 0, pr: { P: 99, K: 99, E: 99, S: 99, sig: 99, anti: 99, bond: 99, move: 99 }, used: {}, prev: 0, inp: 0, chain: 0,
-      armor: 0, ozone: 0, fluid: 0, squeak: 0, bleach: 0, stored: 0, combo: 0, float: 0, airAct: 0,
+      armor: 0, ozone: 0, fluid: 0, squeak: 0, balon: 0, bleach: 0, stored: 0, combo: 0, float: 0, airAct: 0,
       charge: 0, power: 0, inv: 0, passT: 0, flash: 0,
     };
   }
@@ -141,6 +141,8 @@
       const m = f.move; f.mt++;
       const act = f.mt > m.s && f.mt <= m.s + m.a;
       if (f.mt === m.s + 1) begin(s, f, o, m);
+      if (m.shots && act && m.shots.includes(f.mt - m.s - 1)) shoot(s, f, m, m.shots.indexOf(f.mt - m.s - 1)); // ardışık atış
+      if (m.dalis && f.y > 0 && act && !f.contact) { f.vx = f.face * m.dalis[0]; f.vy = -m.dalis[1]; } // havadan çapraz dalış
       if (m.slide && f.y <= 0) f.vx = act && !(f.contact && !m.every && !m.lock) ? f.face * m.slide * (1 + f.power * 0.5) : f.vx * 0.8;
       if (m.meteor) meteor(f, o, m);
       if (f.mt > m.s + m.a + m.r) {
@@ -159,8 +161,8 @@
 
     // yerçekimi
     if (f.y > 0 || f.vy > 0) {
-      if (f.st !== 'held' && !(f.st === 'attack' && f.move.meteor)) {
-        let gr = f.st === 'launched' ? 0.62 : st.grav;
+      if (f.st !== 'held' && f.st !== 'grab' && !(f.st === 'attack' && f.move.meteor)) {
+        let gr = f.st === 'launched' ? (f.balon > 0 ? 0.045 : 0.62) : st.grav; // balonun içindeki ağır ağır yükselir
         if (f.float > 0) { f.float--; gr = f.vy < 0.4 ? 0.02 : 0.35; if (f.vy < -0.6) f.vy = -0.6; }
         f.vy -= gr; f.y += f.vy;
         if (f.y <= 0) {
@@ -173,22 +175,24 @@
       }
     }
     if (f.st !== 'held') f.x = clamp(f.x + f.vx, EDGE, STAGE - EDGE);
-    for (const k of ['armor', 'ozone', 'fluid', 'squeak', 'bleach', 'inv', 'passT', 'flash']) if (f[k] > 0) f[k]--;
+    for (const k of ['armor', 'ozone', 'fluid', 'squeak', 'balon', 'bleach', 'inv', 'passT', 'flash']) if (f[k] > 0) f[k]--;
     if (f.st !== 'block' && f.guard < 100) f.guard = Math.min(100, f.guard + 0.22);
     if (f.stored > 0 && s.frame % 6 === 0) f.stored = Math.max(0, f.stored - 0.7);
   }
 
-  function begin(s, f, o, m) {
-    if (m.proj) {
-      const d = EP.projs[m.proj], pow = f.power;
-      if (m.proj === 'cloud') { // en çok iki bulut
-        const mine = s.proj.filter((p) => p.o === f.i && p.k === 'cloud');
-        if (mine.length > 1) mine[0].life = 0;
-      }
-      s.proj.push({ k: m.proj, o: f.i, x: f.x + f.face * 46, y: f.y + d.y, vx: d.vx * f.face * (1 + pow * 0.6), life: d.life, hits: d.hits || 1, cd: 0, t: 0,
-        dmg: d.dmg * (1 + pow * 0.6), w: d.w * (1 + pow * 0.5), h: d.h * (1 + pow * 0.5), pow });
-      ev(s, 'shoot', { i: f.i, k: m.proj });
+  function shoot(s, f, m, n) {
+    const d = EP.projs[m.proj], pow = f.power;
+    if (m.proj === 'cloud') { // en çok iki bulut
+      const mine = s.proj.filter((p) => p.o === f.i && p.k === 'cloud');
+      if (mine.length > 1) mine[0].life = 0;
     }
+    s.proj.push({ k: m.proj, o: f.i, x: f.x + f.face * 46, y: f.y + d.y + (m.kat ? m.kat[n] : 0), vx: (d.vx + (d.guc || 0) * pow) * f.face * (d.guc ? 1 : 1 + pow * 0.6), vy: d.vy || 0, life: d.life, hits: d.hits || 1, cd: 0, t: 0,
+      dmg: d.dmg * (1 + pow * 0.6), w: d.w * (1 + pow * 0.5), h: d.h * (1 + pow * 0.5), pow });
+    ev(s, 'shoot', { i: f.i, k: m.proj });
+  }
+
+  function begin(s, f, o, m) {
+    if (m.proj && !m.shots) shoot(s, f, m, 0);
     if (m.buff) { f[m.buff[0]] = m.buff[1]; ev(s, 'buff', { i: f.i, k: m.buff[0] }); }
     if (m.hop) { f.vy = m.hop; f.y = Math.max(f.y, 0.1); f.vx = f.face * (m.hopx || 1.6); }
     if (m.float) { f.vy = Math.max(f.vy, f.airAct > 1 ? 5 : 8.5); f.y = Math.max(f.y, 0.1); f.float = 70; f.airAct++; }
@@ -210,34 +214,38 @@
     else f.y = 0;
   }
 
+  // Tutuşun yolu: G.yol satırları [oran, rakibin önde uzaklığı, yüksekliği, dönüşü (derece), tutanın ilerlemesi, tutanın yüksekliği]
+  // G.cevir varsa rakip tutanın çevresinde o kadar tur atar. Yakalanan son darbeyle bırakılır.
+  function grabAt(G, p) {
+    const Y = G.yol; let k = 1; while (k < Y.length - 1 && p > Y[k][0]) k++;
+    const a = Y[k - 1], b = Y[k], u = clamp((p - a[0]) / (b[0] - a[0]), 0, 1), e = u * u * (3 - 2 * u); return a.map((v, i) => v + (b[i] - v) * e);
+  }
   function grab(s, f, o) {
-    const m = f.move, G = m.grab, p = f.t / G.dur;
-    if (o.st !== 'held') { setSt(f, 'idle'); f.move = null; return; }
-    f.vx = 0;
-    const tx = clamp(f.x + f.face * 52, EDGE, STAGE - EDGE);
-    o.x += (tx - o.x) * (G.pull ? 0.2 : 0.5); o.face = -f.face;
-    if (G.lift) o.y = Math.sin(Math.min(1, p) * Math.PI * 0.5) * 130; 
+    const m = f.move, G = m.grab, p = Math.min(1, f.t / G.dur);
+    if (o.st !== 'held') { setSt(f, f.y > 0 ? 'jump' : 'idle'); f.move = null; return; }
+    if (f.t <= 1) { f.gx = f.x; f.gd = o.x - f.x; }
+    const [, dx, dy, r, fx, fy] = grabAt(G, p), th = (G.cevir || 0) * Math.PI * 2 * Math.pow(p, 1.5), b = Math.min(1, f.t / (G.pull || 5)), yan = f.face * dx * Math.cos(th);
+    f.vx = f.vy = 0; f.x = clamp(f.gx + f.face * fx, EDGE, STAGE - EDGE); f.y = fy;
+    o.x = clamp(f.x + f.gd * (1 - b) + yan * b, EDGE, STAGE - EDGE); o.y = dy; o.face = -f.face;
+    o.don = r; o.derin = dx * Math.sin(th); f.tur = o.tur = th; f.gp = p; // yalnızca görüntü okur
     // ilk karelerde kurtulma
     if (f.t < 10 && (o.pr.E < 6 || o.pr.P < 6) && !(o.esc > 0)) {
       o.esc = 1;
       if (o.pr.E < 6 && o.pr.P < 6) {
-        for (const q of [f, o]) { q.st = 'block'; q.t = 0; q.stun = 16; q.move = null; }
-        f.vx = -f.face * 9; o.vx = f.face * 9; o.y = 0; ev(s, 'escape', { x: (f.x + o.x) / 2, y: 70 });
+        for (const q of [f, o]) { q.st = 'block'; q.t = 0; q.stun = 16; q.move = null; q.y = 0; }
+        f.vx = -f.face * 9; o.vx = f.face * 9; ev(s, 'escape', { x: (f.x + o.x) / 2, y: 70 });
         return;
       }
     }
-    for (let h = 1; h <= G.hits; h++) {
-      if (f.t === Math.round((G.dur * h) / G.hits)) {
-        const last = h === G.hits;
-        hurt(s, f, o, m, m.dmg / G.hits, { last, x: o.x, y: o.y + 60, throw: 1 });
-        if (last) {
-          o.st = 'launched'; o.t = 0; o.vx = f.face * m.kb * EP.stats[o.id].weight; o.vy = m.up; o.y = Math.max(o.y, 0.1);
-          if (m.steal) { gain(f, 12 + m.steal * 7); ev(s, 'steal', { i: f.i, n: m.steal, noble: GROUP[o.id] === 'noble' }); }
-          else gain(f, 14);
-          f.st = 'attack'; f.mt = m.s + m.a + Math.round(m.r * 0.45); f.contact = 1;
-        }
-        return;
-      }
+    const n = G.an.indexOf(f.t); if (n < 0) return;
+    const last = n === G.an.length - 1, dir = f.face * (G.geri ? -1 : 1);
+    hurt(s, f, o, m, m.dmg / G.an.length, { last, x: o.x, y: o.y + 60, throw: 1 });
+    if (last) {
+      if (G.geri) o.x = clamp(f.x + f.face * dx, EDGE, STAGE - EDGE);
+      o.st = 'launched'; o.t = 0; o.vx = dir * m.kb * EP.stats[o.id].weight; o.vy = m.up; o.y = Math.max(o.y, 0.1); if (G.carp) s.stop = 9; ev(s, 'firlat', { i: f.i, d: o.i, m });
+      if (m.steal) { gain(f, 12 + m.steal * 7); ev(s, 'steal', { i: f.i, n: m.steal, noble: GROUP[o.id] === 'noble' }); }
+      else gain(f, 14);
+      f.st = 'attack'; f.mt = m.s + m.a + Math.round(m.r * 0.45); f.contact = 1;
     }
   }
 
@@ -279,7 +287,7 @@
   }
 
   function invuln(f) {
-    if (f.inv > 0 || f.st === 'down' || f.st === 'getup' || f.st === 'ko' || f.st === 'held' || f.st === 'win') return true;
+    if (f.inv > 0 || f.st === 'down' || f.st === 'getup' || f.st === 'ko' || f.st === 'held' || f.st === 'win' || (f.st === 'launched' && f.combo > 7)) return true; // havada sonsuza kadar tutulamaz
     const m = f.st === 'attack' && f.move;
     return !!(m && m.inv && f.mt >= m.inv[0] && f.mt <= m.inv[1]) || f.st === 'grab' || f.st === 'lock';
   }
@@ -333,6 +341,7 @@
     const kb = dir * o.kb * EP.stats[d.id].weight;
     if (o.up || was || d.combo > 9) { d.st = 'launched'; d.t = 0; d.vy = (o.up || 4) * (EP.stats[d.id].weight > 1.2 ? 1.08 : 1); d.y = Math.max(d.y, 0.1); d.vx = kb * 0.7; }
     else { d.st = 'hit'; d.t = 0; d.stun = o.hs; d.vx = kb; }
+    d.balon = 0; if (o.balon) { d.balon = o.balon; d.vx = dir * 0.7; ev(s, 'balon', { i: d.i }); }
     if (o.debuff) { d[o.debuff[0]] = o.debuff[1]; ev(s, 'debuff', { i: d.i, k: o.debuff[0] }); }
     return 'hit';
   }
@@ -345,7 +354,8 @@
   EP.hurtbox = hurtbox;
   function hitbox(f, m) {
     const b = m.box, r = m.special ? 1 : EP.stats[f.id].reach, hi = m.fx === 'bellows' && f.boost ? 90 : 0;
-    const x0 = f.x + f.face * b[0], x1 = f.x + f.face * b[1] * r;
+    const uz = m.uza ? clamp((f.mt - m.s) / m.a, 0, 1) : 1; // uzayan kanca
+    const x0 = f.x + f.face * b[0], x1 = f.x + f.face * b[1] * r * uz;
     return [Math.min(x0, x1), Math.max(x0, x1), f.y + b[2], f.y + b[3] + hi];
   }
   EP.hitbox = hitbox;
@@ -385,25 +395,32 @@
     }
   }
 
+  function patla(s, p, d) { ev(s, 'patla', { x: p.x, y: Math.max(20, p.y), k: p.k, i: p.o }); p.k = d.patla; const q = EP.projs[p.k]; Object.assign(p, { w: q.w * (1 + p.pow * 0.4), h: q.h, y: q.y, vx: 0, vy: 0, life: q.life }); }
+
   function projectiles(s) {
     for (const p of s.proj) {
-      const d = EP.projs[p.k];
+      let d = EP.projs[p.k];
       p.t++; p.life--; p.x += p.vx;
       if (d.drag) p.vx *= d.drag;
+      if (d.g) { // yer çekimli atış: seker ya da yere değince patlar
+        p.vy -= d.g; p.y += p.vy;
+        if (p.y < p.h / 2 && p.vy < 0) { if (d.sek) { p.y = p.h / 2; p.vy = d.sek; ev(s, 'sek', { x: p.x, k: p.k }); } else { patla(s, p, d); } }
+      }
       if (d.wave) p.y += Math.sin(p.t / 9) * 1.5 + (p.y > 75 ? -1.5 : 0);
       if (p.cd > 0) p.cd--;
-      if (p.x < -60 || p.x > STAGE + 60) p.life = 0;
+      d = EP.projs[p.k]; if (p.x < -60 || p.x > STAGE + 60) p.life = 0;
       if (p.life <= 0) continue;
       const a = s.f[p.o], o = s.f[1 - p.o];
       const box = [p.x - p.w / 2, p.x + p.w / 2, p.y - p.h / 2, p.y + p.h / 2];
       for (const q of s.proj) {
-        if (q.o === p.o || q.life <= 0 || p.k === 'cloud' || q.k === 'cloud') continue;
+        if (q.o === p.o || q.life <= 0 || EP.projs[p.k].hayalet || EP.projs[q.k].hayalet) continue;
         if (overlap(box, [q.x - q.w / 2, q.x + q.w / 2, q.y - q.h / 2, q.y + q.h / 2])) { p.life = q.life = 0; ev(s, 'clash', { x: (p.x + q.x) / 2, y: p.y }); }
       }
       if (p.life > 0 && p.k === 'balloon' && o.st === 'attack' && o.move.box && !o.move.grab && !o.move.beam && o.mt > o.move.s && o.mt <= o.move.s + o.move.a && overlap(box, hitbox(o, o.move))) { p.life = 0; ev(s, 'clash', { x: p.x, y: p.y }); } // balon vurulunca patlar
       if (p.life <= 0 || p.cd > 0 || invuln(o) || o.st === 'launched' || !overlap(box, hurtbox(o))) continue;
       const m = { slot: 'proj', el: d.el, special: 1, dmg: p.dmg };
-      const r = strike(s, a, o, m, { proj: 1, dir: p.k === 'cloud' ? (o.x >= p.x ? 1 : -1) : Math.sign(p.vx) || 1, dmg: p.dmg, gd: d.gd, hs: d.hs, bs: d.bs, kb: d.kb, x: o.x, y: clamp(p.y, 20, 300), debuff: d.debuff, el: d.el });
+      const r = strike(s, a, o, m, { proj: 1, dir: d.hayalet ? (o.x >= p.x ? 1 : -1) : Math.sign(p.vx) || 1, dmg: p.dmg, gd: d.gd, hs: d.hs, bs: d.bs, kb: d.kb, x: o.x, y: clamp(p.y, 20, 300), debuff: d.debuff, el: d.el, up: d.up, balon: d.balon });
+      if (d.patla && r !== 'absorb') ev(s, 'patla', { x: p.x, y: p.y, k: p.k, i: p.o });
       if (p.k === 'cloud') s.stop = 0;
       if (r === 'hit' && d.gain) gain(a, d.gain);
       p.cd = d.every || 0;

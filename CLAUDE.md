@@ -10,7 +10,8 @@ Elementlerin dövüştüğü tarayıcı oyunu. Dövüş yandan görülür ve iki
 - Asıl amaç eğlence. Kimya tadımlıktır: dövüşte açıklama yazısı, maç sonunda bilgi ekranı ve laboratuvar defteri yok. Yalnızca element vuruşuyla biten maçta bileşiğin formülü ve adı görünür.
 - Bilgi diye gösterilen her cümle (`js/data.js` içindeki `compounds`, `noReaction` ve `moveText` ikinci sütunu) bilimsel olarak doğru olmalı. Emin değilsen kaynaktan doğrula. Oyun kuralı olan şeyi öyle yaz.
 - Can herkeste eşit. Bir hamle her rakibe aynı hasarı verir, element eşleşmesi yalnızca görüntüyü değiştirir. Testler bunu denetler.
-- Boş yuvalar bilerek boştur: Klor, Sodyum ve Helyum'da hava savar, Demir'de uzaktan atış yok.
+- Her dövüşçünün yumruğu, tekmesi, atışı, tutuşu ve özel hareketleri ötekilerden gözle ayrılır, aynı duruş ya da aynı atış iki dövüşçüye verilmez. Herkes uzaktan bir şey atar ama her atış başka davranır: seken top, üçlü atış, hortum, yerde kalan bulut, patlayan bomba, kancalı zincir, içine alan balon, anlık ışın.
+- Boş yuvalar bilerek boştur: Klor, Sodyum ve Helyum'da hava savar yok.
 - Sıcaklık mekaniği ilk sürümde yok.
 - Dövüşçüler dosttur, dövüş birbirlerini güçlendiren antrenmandır. Her raundun sonunda, bütün modlarda `EP.dost(s)` ile `dost` evresi başlar: kazanan elini uzatır, yenilen tutunup kalkar, yumruk tokuştururlar. Helyum ya da Neon varsa ya da süre bitip kimse düşmediyse dokunmadan selamlaşırlar. Gülmezler, her tuş ve dokunuş sahneyi geçer. Kare sayıları `engine.js` içindeki `EP.DOST`, duruşlar `pose.js` içindeki `dostane`, ellerin buluşması `rig.js` içindeki `el`.
 - Mekanlarda seyirci yoktur. Düz görselden yapılan insanlar kartondan kesilmiş gibi durduğu için kaldırıldı, geri konmaz.
@@ -44,7 +45,13 @@ Birim: `EP.PX = 1/70` motor pikselini metreye çevirir, `EP.wx(px)` sahnedeki ya
 
 ## Hamle alanları
 
+Hareketlerin kuralı ve duruşu temadan bağımsızdır, elemente özgü ad, renk ve efekt `moves.js` (`n`), `data.js` ve `vfx.js` içindedir.
+
 `s`, `a`, `r` hazırlık, etkin ve toparlanma kareleri (saniyede 60). `gd` gard hasarı, `hs` ve `bs` sersemleme kareleri, `kb` itme, `up` havaya kaldırma, `inv` dokunulmaz kareler, `arm` zırhlı kareler, `box` vuruş kutusu [ön başlangıç, ön bitiş, alt, üst]. `low` alçak vuruş, yalnızca eğilerek durdurulur; `air` hava vuruşu, yalnızca ayakta durdurulur.
+
+Özel davranışlar: `shots` ve `kat` ardışık atışın kareleri ve yükseklikleri, `dalis` havadan çapraz dalış, `uza` etkin karelerde uzayan kutu (kanca). Atışlarda `g` yer çekimi, `sek` sekme, `patla` yere değince dönüştüğü atış, `guc` tuttukça eklenen hız, `up` havaya kaldırma, `balon` rakibi içine alma süresi, `hayalet` başka atışla çarpışmama.
+
+Tutuş `grab`: `dur` süre, `an` darbe kareleri (sonuncusu bırakır), `yol` satırları [oran, rakibin önde uzaklığı, yüksekliği, dönüş derecesi, tutanın ilerlemesi, tutanın yüksekliği], `cevir` tur sayısı, `geri` arkaya fırlatma, `pull` çekme süresi, `carp` yere çarpma, `poz` `pose.js` içindeki `TUT` satırı. Takla ve kendi çevresinde dönüş `pose.js` içindeki `DON` tablosunda, gövdeye `view.js` içindeki `dondur` uygular.
 
 Normal vuruşlar `normals` içinde ortaktır, dövüşçünün farkı `own` tablosundadır ve ikisi `EP.kit[id]` içinde birleşir. İsabet üstünlüğü (`hs - (a - 1 + r)`) hazırlıktan büyük olursa sonsuz zincir çıkar, test bunu denetler. Duruş ve yürüyüş farkı `pose.js` içindeki `ST` tablosunda.
 
