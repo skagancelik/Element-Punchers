@@ -1,14 +1,10 @@
-"""Üretilmiş manzara, zemin ve eşya görsellerini oyunun okuduğu js/mekan/<ad>.js dosyalarına çevirir.
-Kullanım: python3 tools/mekan.py <görsel klasörü>
-Klasörde her mekan için <ad>.png (manzara), z-<ad>.png (zemin),
-varsa p-<ad>.png (eşya) ve u-<ad>.png (balon, paraşüt, tekne) bulunur. Adımlar docs/mekanlar.md içinde."""
+"""Resim araçları: gökyüzünü ayırma, parça kesme, dikişsiz döşeme. Mekanları kuran tools/sahne_<ad>.py dosyaları kullanır."""
 import base64, io, json, pathlib, sys
-from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
-SRC, OUT = pathlib.Path(sys.argv[1]), pathlib.Path(__file__).parent.parent / 'js' / 'mekan'
+SRC = pathlib.Path(sys.argv[1])
 
 
 def uri(im, q):
@@ -82,15 +78,6 @@ def view(ad):
     return dict(manzara=uri(bleed(front), 88), gok=uri(plate, 86), maske=uri(Image.fromarray((mask * 255).astype(np.uint8)), 80))
 
 
-def props(ad):
-    f = SRC / f'p-{ad}.png'
-    if not f.exists(): return None
-    L = sorted(cutouts(f, 3000, 2), key=lambda q: q[1]); k = 0.5; P = [shrink(im, round(im.width * k), round(im.height * k)) for _, _, im in L]
-    W = sum(p.width + 8 for p in P); H = max(p.height for p in P) + 4; W += -W % 4; H += -H % 4; s = Image.new('RGBA', (W, H)); x = 4; uv = []
-    for p in P: s.paste(p, (x, H - 2 - p.height)); uv.append([x, H - 2 - p.height, p.width, p.height]); x += p.width + 8
-    return dict(src=uri(s, 86), w=W, h=H, uv=uv)
-
-
 def bleed(im):
     """Boş hücrelerin rengini komşusundan doldurur, uzaktan bakınca kenar kararmaz."""
     a = np.array(im); far = nd.distance_transform_edt(a[..., 3] < 8, return_distances=False, return_indices=True); a[..., :3] = a[far[0], far[1], :3]; return Image.fromarray(a)
@@ -103,14 +90,3 @@ def tile(path):
         a = np.swapaxes(a, 0, ax); d = nd.gaussian_filter1d(a[-1] - a[0], 6, axis=0, mode='wrap')
         a[:n] += d[None] * f[:, None, None]; a[-n:] -= d[None] * f[::-1, None, None]; a = np.swapaxes(a, 0, ax)
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
-
-
-def build(q):
-    i, ad = q; D = dict(**view(ad), zemin=uri(tile(SRC / f'z-{ad}.png'), 76), esya=props(ad), ucan=flyers(ad))
-    f = OUT / f'{ad}.js'; f.write_text(f'// tools/mekan.py üretti, elle değiştirme.\n(globalThis.EP = globalThis.EP || {{}}).mekan = Object.assign(EP.mekan || {{}}, {{ {i}: {json.dumps(D)} }});\n'); return ad, f.stat().st_size // 1024
-
-
-if __name__ == '__main__':
-    OUT.mkdir(exist_ok=True)
-    with ProcessPoolExecutor(4) as pool:
-        for ad, kb in pool.map(build, enumerate(['kapadokya', 'pamukkale', 'bogaz', 'efes'])): print(ad, kb, 'KB')

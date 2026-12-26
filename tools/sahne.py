@@ -88,7 +88,9 @@ def sade(P, N, I, X, hedef, agir=(0.4,) * 3, xagir=0.25, kilit=False):
 def sirala(I, *dizi):
     """Üçgenleri ve noktaları kart önbelleğine göre sıralar."""
     import meshoptimizer as mo
-    n = len(dizi[0]); a = np.zeros(I.size, np.uint32); mo.optimize_vertex_cache(a, I.reshape(-1).astype(np.uint32), vertex_count=n); seen = np.full(n, -1, np.int64); u, ilk = np.unique(a, return_index=True); order = u[np.argsort(ilk)]; seen[order] = np.arange(len(order))
+    n = len(dizi[0]); u = np.linalg.norm(dizi[0][I].mean(1) - GOZ, axis=1); L = np.array_split(I[np.argsort(u)], max(1, len(I) // 1500)); a = np.zeros(I.size, np.uint32); o = 0  # yakından uzağa öbekler, arkada kalan kaya boşuna boyanmaz
+    for q in L: b = np.zeros(q.size, np.uint32); mo.optimize_vertex_cache(b, q.reshape(-1).astype(np.uint32), vertex_count=n); a[o:o + q.size] = b; o += q.size
+    seen = np.full(n, -1, np.int64); u, ilk = np.unique(a, return_index=True); order = u[np.argsort(ilk)]; seen[order] = np.arange(len(order))
     return seen[a].reshape(-1, 3), *[q[order] for q in dizi]
 
 
@@ -113,6 +115,31 @@ def doku(yol, n=1024, q=82, renk=None):
     im = Image.open(yol).convert('RGB').resize((n, n), Image.LANCZOS)
     if renk is not None: a = np.asarray(im).astype(float); a = np.clip(a * (np.array(renk) / a.mean((0, 1))), 0, 255); im = Image.fromarray(a.astype(np.uint8))
     return uri(im, q)
+
+
+def kesme(yol, k=0.5, small=7000):
+    """Saydam yapraktaki ağaç ve çalıları soldan sağa tek şeride dizer."""
+    import sys; sys.argv = ['mekan', '.']; import mekan
+    P = sorted(mekan.cutouts(yol, small, 8), key=lambda q: q[1]); im = [mekan.bleed(mekan.shrink(p[2], round(p[2].width * k), round(p[2].height * k))) for p in P]; x, uv, h = 4, [], max(p.height for p in im) + 8; s = Image.new('RGBA', (sum(p.width + 8 for p in im) + 8, h))
+    for p in im: uv.append([x, h - 4 - p.height, p.width, p.height]); s.paste(p, (x, h - 4 - p.height)); x += p.width + 8
+    print('  parça', len(im), s.size); return dict(src=uri(mekan.bleed(s), 88), w=s.width, h=s.height, uv=uv)
+
+
+def foto(d, m, k, hedef, ad=8, tas=0, sag=None):
+    """tas: iki yanda aynalanarak taşan piksel sayısı, sag: sağda aynalanan şeridin eni. Fotoğrafı gerçek derinliğe yayar. d: her pikselin kameraya uzaklığı, m: görünen pikseller, k: (f, cx, ufuk satırı, göz yüksekliği).
+    Doku yeri konumdan geri hesaplanır (js/sahne.js içindeki foto), bu yüzden gözün durduğu yerden bakınca fotoğraf hiç bozulmaz."""
+    import scipy.ndimage as nd
+    def yay(q):
+        if not tas: return q
+        w = q.shape[1]; j = np.abs(np.arange(-tas, w + tas)); f = j - (w - 1); g = sag or w; return q[:, np.where(f > 0, w - 1 - (g - np.abs(f % (2 * g) - g)), j)]
+    d, m = yay(d), yay(m); f, cx, hy, ey = k; cx = cx + tas; h, w = d.shape; py, px = np.arange(0, h + 1, ad), np.arange(0, w + 1, ad); X, Y = np.meshgrid(px, py); D = d[np.minimum(Y, h - 1), np.minimum(X, w - 1)]
+    H = nd.maximum_filter(m.astype(np.uint8), ad + 1)[ad // 2::ad, ad // 2::ad][:len(py) - 1, :len(px) - 1] > 0; I = quads(len(py), len(px), H)[:, ::-1]; P = np.stack([(X - cx) / f * D, ey - (Y - hy) / f * D, GOZ[2] - D], -1).reshape(-1, 3); u, inv = np.unique(I, return_inverse=True); P, I = P[u], inv.reshape(-1, 3); N = normals(P, I); q = sade(P, N, I, np.zeros((len(P), 1)), hedef, agir=(0.8,) * 3, kilit=True); return paket(*q)
+
+
+def saydam(im, a, q=86):
+    """Fotoğrafa saydamlık ekler, kesilen yerin çevresine komşu rengi yayar."""
+    import scipy.ndimage as nd
+    r = np.asarray(im.convert('RGB')); uz, yer = nd.distance_transform_edt(a < 0.98, return_indices=True); c = r[yer[0], yer[1]].copy(); c[uz > 16] = r[a >= 0.98].mean(0); return uri(Image.fromarray(np.dstack([c, (a * 255).astype(np.uint8)])), q)
 
 
 def yaz(ad, i, d):
