@@ -6,7 +6,9 @@ say() { echo "$(date +%T) $*"; }
 # Takılan komut bütün denemeyi durdurmasın: ilk sayı saniye olarak süre sınırı
 lim() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 shot() { say "görüntü $1"; lim 60 xcrun simctl io "$U" screenshot "ekran/$KIND-$1.png"; }
-U=$(xcrun simctl list devices available | grep "$KIND" | grep -oE '[0-9A-F-]{36}' | head -1); say "$KIND $U"
+# Listede ilk iPad 13 inçlik Pro, onun büyük ekranı sanal makineyi kilitliyor: iPad mini varsa o seçilir
+D=$(xcrun simctl list devices available | grep "$KIND"); echo "$D"
+U=$({ echo "$D" | grep mini; echo "$D"; } | grep -oE '[0-9A-F-]{36}' | head -1); say "$KIND $U"
 # Sonuç işin notlarına da yazılır, sanal telefon her durumda kapatılır: açık kalınca makineyi kilitliyor
 son() { local r=$?; [ $r = 0 ] && t=notice || t=error; m=$(grep -E 'DENEME|rror|erminat' "$LOG" 2>/dev/null | grep -v updateRange | sed 's/.*DENEME/DENEME/' | cut -c1-200 | tail -12 | awk '{printf "%s%%0A",$0}')
   echo "::$t title=$KIND::$m"; lim 60 xcrun simctl terminate "$U" $ID; lim 60 xcrun simctl shutdown "$U"; exit $r; }
