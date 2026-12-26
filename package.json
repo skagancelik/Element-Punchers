@@ -1,0 +1,13 @@
+{
+  "name": "element-punchers",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Değerli taşların dövüştüğü üç boyutlu görünümlü dövüş oyunu",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "for f in js/*.js tools/*.js tests/*.js; do node --check $f || exit 1; done",
+    "smoke": "node tools/smoke.js",
+    "balance": "node tools/balance.js 60"
+  },
+  "engines": { "node": ">=20" }
+}

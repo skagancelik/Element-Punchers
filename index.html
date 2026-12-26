@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gem Punchers</title>
+<meta name="claude:search" content="Değerli taşların dövüştüğü üç boyutlu dövüş oyunu. Sekiz dövüşçü, bilgisayara karşı, turnuva ve iki kişilik modlar, süper hamleler ve taş bitirişleri var. Türkçe, tarayıcıda oynanır.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="gl" aria-label="Dövüş alanı"></canvas>
+  <canvas id="ui" aria-hidden="true"></canvas>
+  <canvas id="yazi" aria-hidden="true"></canvas>
+
+  <section id="title" class="screen" hidden>
+    <h1><span>Gem</span><span>Punchers</span></h1>
+    <nav>
+      <button data-go="cpu" class="main">Bilgisayara karşı</button>
+      <button data-go="cup">Turnuva</button>
+      <button data-go="two">İki kişi</button>
+      <button data-go="train">Antrenman</button>
+      <button data-go="demo">Demo</button>
+      <button data-go="help">Nasıl oynanır</button>
+    </nav>
+  </section>
+
+  <section id="select" class="screen" hidden>
+    <header><button class="opt" data-go="title">Geri</button><h2 id="selTitle"></h2></header>
+    <article id="card0" class="card"></article>
+    <article id="card1" class="card right"></article>
+    <div class="setup"><div id="opts"></div><div id="stages"></div><button id="startBtn" class="main">Dövüş</button></div>
+    <div id="grid"></div>
+  </section>
+
+  <section id="help" class="screen sheet" hidden>
+    <header><button class="opt" data-go="back">Geri</button><h2>Nasıl oynanır</h2></header>
+    <div class="scrolly" id="helpBody"></div>
+  </section>
+
+  <section id="moves" class="screen sheet" hidden>
+    <header><button class="opt" data-go="back">Geri</button><h2 id="movesTitle"></h2><div id="movesPick"></div></header>
+    <div class="scrolly" id="movesBody"></div>
+  </section>
+
+  <section id="sound" class="screen sheet" hidden>
+    <header><button class="opt" data-go="back">Geri</button><h2>Ses düzeyi</h2></header>
+    <div class="scrolly" id="soundBody"></div>
+  </section>
+
+  <section id="pause" class="screen dim" hidden>
+    <h2>Mola</h2>
+    <nav>
+      <button data-go="resume" class="main">Devam et</button>
+      <button data-go="moves">Hamle listesi</button>
+      <button data-go="sound">Ses düzeyi</button>
+      <button data-go="restart" id="againBtn">Baştan başla</button>
+      <button data-go="title">Ana menü</button>
+    </nav>
+  </section>
+
+  <section id="result" class="screen" hidden>
+    <p id="resTag"></p><h2 id="resTitle"></h2><p id="resLine"></p>
+    <nav><button id="resMain" class="main"></button><button data-go="select">Dövüşçü değiştir</button><button data-go="title">Ana menü</button></nav>
+  </section>
+
+  <div id="tools"><button id="fullBtn" hidden>Tam ekran</button><button id="sndBtn" aria-pressed="true">Ses</button><button id="musBtn" aria-pressed="true">Müzik</button><button id="volBtn" data-go="sound">Ses düzeyi</button><button id="keysBtn" aria-pressed="true" hidden>Tuşlar (T)</button><button id="pauseBtn" hidden>Durdur</button></div>
+  <div id="ant" hidden><div id="antEs"></div><p id="antSay"></p><ul id="antGorev"></ul></div>
+  <div id="keys" hidden aria-hidden="true"></div>
+  <div id="pad" hidden aria-hidden="true">
+    <div class="stick"><i data-b="4" style="--x:1;--y:0">▲</i><i data-b="1" style="--x:0;--y:1">◀</i><i data-b="2" style="--x:2;--y:1">▶</i><i data-b="8" style="--x:1;--y:2">▼</i></div>
+    <div class="acts"><div id="duo"></div><i data-b="16" class="y" style="--x:0">Yumruk</i><i data-b="32" class="t" style="--x:1">Tekme</i><i data-b="64" class="e" style="--x:2">Taş</i><i data-b="128" class="s" style="--x:3">Süper</i></div>
+  </div>
+  <div id="load"><b id="loadSym"></b><div><i id="loadBar"></i></div><p id="loadMsg">Dövüşçüler hazırlanıyor</p></div>
+  <div id="wipe" aria-hidden="true"><i></i><i></i><i></i><b>Yükleniyor</b></div>
+</main>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/moves.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/data.js"></script>
+<script src="js/mesh.js"></script>
+<script src="js/body.js"></script>
+<script src="js/head.js"></script>
+<script src="js/pose.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/skin.js"></script>
+<script src="js/cloth.js"></script>
+<script src="js/cast.js"></script>
+<script src="js/govde.js"></script>
+<script src="js/doku/portre.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/sahne.js"></script>
+<script src="js/mekanlar.js"></script>
+<script src="js/view.js"></script>
+<script src="js/vfx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/harf.js"></script>
+<script src="js/yazi.js"></script>
+<script src="js/gosterge.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
