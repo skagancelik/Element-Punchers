@@ -317,8 +317,17 @@
     state.t++; for (const f of dolls) { f.t++; if (f.st === 'win' && f.t > 110 && state.mode === 'select') { f.st = 'idle'; f.t = 0; } }
     if (state.mode === 'title') { const q = titleShot(); titleT++; V.menu(dolls, q, 1); } else V.menu(dolls, selShot(), 0.08);
   }
-  let slowN = 0, slowT = 0;
-  function pace(dt) { if (dt > 200) return; slowT += dt; if (++slowN < 50) return; const m = slowT / slowN; slowN = slowT = 0; const q = V.quality(); if (m > 21 && q > 0.5) { pace.up = 0; pace.max = Math.min(pace.max || 1, q); V.setQuality(Math.max(0.5, q * (m > 34 ? 0.72 : 0.86))); save.kal = V.quality(); store(); } }
+  // Kare hızına göre kalite: önce yansıma ve kenar yumuşatma hafifler, çözünürlük en son ve ekranın kendi noktasının altına pek inmeden düşer. Makine rahatlayınca geri yükselir
+  const GRADES = [[1, false], [1, true], [0.85, true], [0.72, true], [0.6, true], [0.5, true]].filter(([q], i) => i < 2 || q * V_pr() >= 0.84), hiz = { L: [], at: 0, rest: 0, ok: 0, wait: 12000, up: 0 };
+  function V_pr() { return Math.min(g.devicePixelRatio || 1, 2); }
+  let grade = Math.min(GRADES.length - 1, save.hiz ?? (coarse ? 2 : 0));
+  const setGrade = (n) => { grade = Math.max(0, Math.min(GRADES.length - 1, n)); V.setQuality(...GRADES[grade]); hiz.L = []; hiz.rest = 1500; hiz.ok = 0; save.hiz = grade; store(); };
+  function pace(dt) {
+    const key = state.mode + state.stage; if (hiz.key !== key) { hiz.key = key; hiz.rest = 2500; hiz.L = []; } if (dt > 250) return; if (hiz.rest > 0) { hiz.rest -= dt; return; }
+    hiz.L.push(dt); if (hiz.L.length < 60) return; const L = hiz.L.sort((x, y) => x - y), m = L[30], sum = L.reduce((x, y) => x + y, 0); hiz.L = []; // ortanca, tek tük takılma kaliteyi düşürmez
+    if (m > 21.5) { if (hiz.up) { hiz.up = 0; hiz.wait *= 3; } if (grade < GRADES.length - 1) setGrade(grade + (m > 38 ? 2 : 1)); else hiz.ok = 0; return; }
+    hiz.ok = m < 18.5 ? hiz.ok + sum : 0; if (hiz.up && hiz.ok > 8000) hiz.up = 0; if (grade > 0 && hiz.ok > hiz.wait) { setGrade(grade - 1); hiz.up = 1; }
+  }
   function frame(now) {
     requestAnimationFrame(frame); const raw = now - last, dt = Math.min(80, raw); last = now; if (state.mode === 'load' || EP.debug.hold) return;
     if (!busy && !document.hidden) pace(raw);
@@ -337,7 +346,7 @@
   async function boot() {
     toggles(); const bar = $('loadBar'), sym = $('loadSym');
     try { V.init($('gl')); } catch (e) { $('loadMsg').textContent = 'Bu tarayıcıda 3B çizim (WebGL) açılamadı. Güncel Chrome, Safari, Edge ya da Firefox ile dener misin?'; return; }
-    V.setQuality(Math.min(1, (save.kal || (coarse ? 0.72 : 1)) * 1.12)); try { await Promise.race([Promise.all([document.fonts.load('italic 900 40px "Barlow Condensed"'), document.fonts.load('italic 700 40px "Barlow Condensed"')]), wait(2500)]); } catch (e) { /* yazı tipi gelmezse yedeği kullanılır */ }
+    setGrade(grade); try { await Promise.race([Promise.all([document.fonts.load('italic 900 40px "Barlow Condensed"'), document.fonts.load('italic 700 40px "Barlow Condensed"')]), wait(2500)]); } catch (e) { /* yazı tipi gelmezse yedeği kullanılır */ }
     await paint(); try { await Promise.race([EP.mekanYukle(2), wait(20000)]); } catch (e) { /* resim gelmezse mekan düz renk kalır */ } V.setArena(2);
     for (const [n, id] of EP.order.entries()) { sym.textContent = id; bar.style.transform = `scaleX(${(n + 0.5) / 8})`; await paint(); EP.buildCast(id); await Promise.all([EP.sheetTex(id).ready, EP.sheetTex(id + '_yuz').ready]); const c = $('grid').querySelector(`[data-el="${id}"] canvas`); await portrait(c, id); port[id] = c; }
     bar.style.transform = 'scaleX(1)'; await paint(); EP.audio.song('menu'); openTitle(); EP.ready = true; EP.mekanlar = (async () => { for (const i of [0, 3, 1]) { await wait(300); await EP.mekanYukle(i).catch(() => {}); } })(); requestAnimationFrame(frame);
