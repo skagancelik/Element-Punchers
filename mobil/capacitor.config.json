@@ -1,0 +1,9 @@
+{
+  "appId": "com.plademy.elementpunchers",
+  "appName": "Element Punchers",
+  "webDir": "www",
+  "backgroundColor": "#05060b",
+  "zoomEnabled": false,
+  "ios": { "contentInset": "never", "scrollEnabled": false },
+  "plugins": { "SystemBars": { "hidden": true, "insetsHandling": "disable" } }
+}
