@@ -21,7 +21,10 @@ body{font:600 20px/1.3 var(--f);color:#fff;-webkit-user-select:none;user-select:
 h1,h2,h3,p,dl,dd{margin:0}
 h1,h2,h3{font-style:italic;font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.01em}
 h2{font-size:clamp(34px,6vh,60px)}h3{font-size:26px;font-weight:800;line-height:1}
-.screen{position:absolute;inset:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);display:flex;flex-direction:column}
+/* sinema bantları: çentikli telefonda da ekranın kenarına kadar gider */
+#game.fight.cine::after{content:'';position:absolute;inset:0;border:solid #030408;border-width:calc(40px*var(--hs,1)) 0;pointer-events:none}
+/* çentik payı saydam kenarlıktır: içerik çentiğe girmez, arka plan ekranın kenarına kadar gider */
+.screen{position:absolute;inset:0;border:0 solid transparent;border-width:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);background-origin:border-box!important;display:flex;flex-direction:column}
 button{font:italic 800 24px/1 var(--f);text-transform:uppercase;color:#fff;background:none;border:0;padding:10px 14px;min-height:44px;cursor:pointer;touch-action:manipulation;position:relative;isolation:isolate}
 button::before{content:"";position:absolute;inset:0;z-index:-1;transform:skewX(-14deg);background:linear-gradient(180deg,rgba(62,69,90,.9),rgba(20,23,34,.9) 52%,rgba(11,13,21,.9));border-left:4px solid var(--c);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.38),0 5px 0 #0a0c14,0 6px 0 rgba(255,255,255,.1),0 12px 18px rgba(0,0,0,.45);transition:background .12s,border-width .12s,box-shadow .08s}
 button:hover::before,button:focus-visible::before{background:linear-gradient(180deg,#fff,var(--c) 45%)}button:hover,button:focus-visible{color:#05060b;outline:none}
