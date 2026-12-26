@@ -39,6 +39,8 @@ Tuşlar: üst sıra normal vuruşlar, altındaki sıralar tek tuşla özel harek
 
 Birim: `EP.PX = 1/70` motor pikselini metreye çevirir, `EP.wx(px)` sahnedeki yatay konumu verir.
 
+`mobil/`: iOS ve Android uygulaması (Capacitor). Oyunu olduğu gibi içine alır, ayrı `package.json` dosyası var. Oyuna yeni bir üst klasör eklenirse `mobil/hazirla.js` içindeki listeye de eklenir. Ayrıntısı `mobil/README.md` içinde.
+
 ## Hamle alanları
 
 `s`, `a`, `r` hazırlık, etkin ve toparlanma kareleri (saniyede 60). `gd` gard hasarı, `hs` ve `bs` sersemleme kareleri, `kb` itme, `up` havaya kaldırma, `inv` dokunulmaz kareler, `arm` zırhlı kareler, `box` vuruş kutusu [ön başlangıç, ön bitiş, alt, üst].

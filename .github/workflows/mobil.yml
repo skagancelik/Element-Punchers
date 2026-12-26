@@ -1,0 +1,58 @@
+name: Mobil uygulama
+on:
+  pull_request:
+    paths: ['mobil/**', '.github/workflows/mobil.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mobil-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: mobil } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - name: Mağaza paketi (imzasız)
+        run: npm run hazirla && cd android && ./gradlew bundleRelease
+      - name: Deneme uygulaması
+        run: npm run deneme && cd android && ./gradlew assembleDebug
+      - name: Sanal telefonu hızlandır
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Sanal telefonda aç
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          working-directory: mobil
+          script: bash dene-android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android, path: "mobil/android/app/build/outputs/apk/debug/*.apk\nmobil/ekran/" }
+  ios:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    defaults: { run: { working-directory: mobil } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - name: Gerçek cihaz için derle (imzasız)
+        run: npm run hazirla && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+        shell: bash -eo pipefail {0}
+      - name: Sanal iPhone'da aç
+        run: npm run deneme && bash dene-ios.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios, path: mobil/ekran/ }
