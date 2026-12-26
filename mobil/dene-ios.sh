@@ -13,6 +13,6 @@ for kind in iPhone iPad; do
   xcrun simctl io "$U" screenshot "ekran/$kind-1-menu.png"; sleep 25; xcrun simctl io "$U" screenshot "ekran/$kind-2-mac.png"; sleep 10; xcrun simctl io "$U" screenshot "ekran/$kind-3-mac.png"
   tail -30 "ekran/$kind.log"
   [ -n "$ok" ] || { echo 'Oyun açılmadı'; exit 1; }
-  xcrun simctl spawn "$U" launchctl list | grep -q $ID || { echo 'Uygulama kapandı'; exit 1; }
+  xcrun simctl spawn "$U" launchctl list | grep $ID >/dev/null || { echo 'Uygulama kapandı'; exit 1; }
   xcrun simctl shutdown "$U"
 done
