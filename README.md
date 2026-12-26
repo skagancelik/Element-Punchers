@@ -1,6 +1,6 @@
-# Element Punchers
+# Gem Punchers
 
-Periyodik tablodaki elementlerin dövüştüğü, Street Fighter tarzı dövüş oyunu. Sahne üç boyutlu, dövüş yandan görünür. Sekiz dövüşçü, dört mekan (Kapadokya, Pamukkale, İstanbul Boğazı, Efes), bilgisayara karşı, turnuva, iki kişilik mod, görevli antrenman modu ve bilgisayarın iki tarafı da oynattığı Demo modu var.
+Çalışma adıdır, kesinleşmedi. Değerli taşların ve minerallerin dövüştüğü, Street Fighter tarzı dövüş oyunu. Sahne üç boyutlu, dövüş yandan görünür. Sekiz dövüşçü, dört mekan (Kapadokya, Pamukkale, İstanbul Boğazı, Efes), bilgisayara karşı, turnuva, iki kişilik mod, görevli antrenman modu ve bilgisayarın iki tarafı da oynattığı Demo modu var.
 
 ## Oynamak
 
@@ -9,11 +9,11 @@ Periyodik tablodaki elementlerin dövüştüğü, Street Fighter tarzı dövüş
 | | Tek başına | İki kişi, 1. oyuncu | İki kişi, 2. oyuncu |
 |---|---|---|---|
 | Hareket | Ok tuşları | W A S D | Ok tuşları |
-| Yumruk, Tekme, Element | Q, W, E | R, T, Y | I, O, P |
+| Yumruk, Tekme, Taş | Q, W, E | R, T, Y | I, O, P |
 | Atış ya da ana saldırı | A | F | J |
-| Bağ hamlesi | S | G | K |
+| Tutuş ya da ikinci özel | S | G | K |
 | Dövüşçüye özel hareket | D | H | L |
-| Hava savar (Klor, Sodyum ve Helyum'da yok) | Z | V | N |
+| Hava savar (Zümrüt, Pirit ve Kehribar'da yok) | Z | V | N |
 | Süper, bar doluyken | X ya da Boşluk | B ya da Boşluk | M |
 | Durdur | Esc ya da P | Esc | Esc |
 
@@ -21,7 +21,7 @@ Masaüstünde tuşlar dövüş sırasında köşede görünür ve fareyle de bas
 
 Alçak vuruşlar (çelme, alçaktan kayma) eğilerek, havadan gelenler ayakta gard alınarak durdurulur.
 
-Oyun kolunda özel hareketler iki tuşla da çıkar: Yumruk + Tekme atış, Element + Yumruk bağ hamlesi, Element + Tekme özel hareket, Aşağı + Yumruk + Tekme hava savar.
+Oyun kolunda özel hareketler iki tuşla da çıkar: Yumruk + Tekme atış, Taş + Yumruk tutuş, Taş + Tekme özel hareket, Aşağı + Yumruk + Tekme hava savar.
 
 ## Geliştirmek
 

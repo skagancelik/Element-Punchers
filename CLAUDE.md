@@ -1,19 +1,20 @@
-# Element Punchers
+# Gem Punchers
 
-Elementlerin dövüştüğü tarayıcı oyunu. Dövüş yandan görülür ve iki boyutlu kurallarla işler, görüntü üç boyutludur. Düz JavaScript ve depoya konmuş three.js (`js/vendor/`, 0.160.0). Derleme adımı ve kurulacak paket yok, `index.html` dosyadan doğrudan açılır. Oyun metinleri, yorumlar ve commit mesajları Türkçedir.
+Değerli taşların ve minerallerin dövüştüğü tarayıcı oyunu. Ad kesinleşmedi: ekranda görünen ad `js/data.js` içindeki `EP.ad` ile `index.html` içindeki başlıktır, depo ve kayıt anahtarı eski adı taşır. İlk tema kimyasal elementlerdi, kodda dövüşçülerin kimliği hâlâ element simgesidir ve ekranda hiç görünmez: `H` Turmalin, `He` Kehribar, `C` Elmas, `O` Akuamarin, `Ne` Obsidyen, `Na` Pirit, `Cl` Zümrüt, `Fe` Manyetit. Kod içindeki `ozone`, `bleach`, `flood` gibi hareket adları da o günden kalmadır. Dövüş yandan görülür ve iki boyutlu kurallarla işler, görüntü üç boyutludur. Düz JavaScript ve depoya konmuş three.js (`js/vendor/`, 0.160.0). Derleme adımı ve kurulacak paket yok, `index.html` dosyadan doğrudan açılır. Oyun metinleri, yorumlar ve commit mesajları Türkçedir.
 
 ## Değişmez kurallar
 
 - Görsel yön: ciddi, sinematik bir dövüş oyunu. Çocuk oyunu ya da çizgi film gibi görünmez, dövüşçüler gülmez. Derinlikli mekan, belirgin dövüşçüler, bol efekt ve yakın çekim.
-- Dövüşçülerin görünüşü proje sahibinin onayladığı çizimlerden gelir (`docs/karakterler.md`). Yüzler açık ve Japon animesi çizgisindedir, maske yoktur, kıyafetler sade ve elementine uygundur. Hepsine aynı zırh ya da omuz halkası konmaz. Hidrojen, Oksijen, Helyum ve Neon kadındır (`cast.js` içinde `f: 1`).
+- Dövüşçülerin görünüşü proje sahibinin onayladığı çizimlerden gelir (`docs/karakterler.md`). Yüzler açık ve Japon animesi çizgisindedir, maske yoktur, kıyafetler sade ve taşına uygundur. Hepsine aynı zırh ya da omuz halkası konmaz. Turmalin, Akuamarin, Kehribar ve Obsidyen kadındır (`cast.js` içinde `f: 1`).
 - Her hareketin sesi vardır. Dövüşçüler nefes ve bağırışla ses çıkarır, söz söylemez, komik ses çıkarmaz.
-- Asıl amaç eğlence. Kimya tadımlıktır: dövüşte açıklama yazısı, maç sonunda bilgi ekranı ve laboratuvar defteri yok. Yalnızca element vuruşuyla biten maçta bileşiğin formülü ve adı görünür.
-- Bilgi diye gösterilen her cümle (`js/data.js` içindeki `compounds`, `noReaction` ve `moveText` ikinci sütunu) bilimsel olarak doğru olmalı. Emin değilsen kaynaktan doğrula. Oyun kuralı olan şeyi öyle yaz.
-- Can herkeste eşit. Bir hamle her rakibe aynı hasarı verir, element eşleşmesi yalnızca görüntüyü değiştirir. Testler bunu denetler.
-- Her dövüşçünün yumruğu, tekmesi, atışı, tutuşu ve özel hareketleri ötekilerden gözle ayrılır, aynı duruş ya da aynı atış iki dövüşçüye verilmez. Herkes uzaktan bir şey atar ama her atış başka davranır: seken top, üçlü atış, hortum, yerde kalan bulut, patlayan bomba, kancalı zincir, içine alan balon, anlık ışın.
-- Boş yuvalar bilerek boştur: Klor, Sodyum ve Helyum'da hava savar yok.
+- Asıl amaç eğlence. Taş bilgisi tadımlıktır: dövüşte açıklama yazısı, maç sonunda bilgi ekranı ve laboratuvar defteri yok. Yalnızca taş vuruşuyla biten maçta kazanan taşın adı ve formülü (formülü yoksa ne olduğu) görünür.
+- Bilgi diye gösterilen her cümle (`js/data.js` içindeki `info.f`, `info.alt` ve `moveText` ikinci sütunu) bilimsel olarak doğru olmalı. Emin değilsen kaynaktan doğrula. Oyun kuralı olan şeyi öyle yaz. Obsidyen ve kehribar mineral değildir. Uğur ve doğum taşı yalnızca gelenek diye anlatılır.
+- Benzer işlerden uzak dur: "Gem Fighter" ve "Crystal Gems" adları kullanılmaz, gövdeye gömülü taş, iki dövüşçünün birleşmesi ve taş gibi parçalanan beden yoktur.
+- Can herkeste eşit. Bir hamle her rakibe aynı hasarı verir, taşların eşleşmesi ve sertliği sonucu değiştirmez. Testler bunu denetler.
+- Her dövüşçünün yumruğu, tekmesi, atışı, tutuşu ve özel hareketleri ötekilerden gözle ayrılır, aynı duruş ya da aynı atış iki dövüşçüye verilmez. Herkes uzaktan bir şey atar ama her atış başka davranır: seken top, üçlü atış, su hortumu, yerden çıkan kristaller, patlayan küp, kancalı zincir, içine alan reçine topu, anında giden cam bıçaklar.
+- Boş yuvalar bilerek boştur: Zümrüt, Pirit ve Kehribar'da hava savar yok.
 - Sıcaklık mekaniği ilk sürümde yok.
-- Dövüşçüler dosttur, dövüş birbirlerini güçlendiren antrenmandır. Her raundun sonunda, bütün modlarda `EP.dost(s)` ile `dost` evresi başlar: kazanan elini uzatır, yenilen tutunup kalkar, yumruk tokuştururlar. Helyum ya da Neon varsa ya da süre bitip kimse düşmediyse dokunmadan selamlaşırlar. Gülmezler, her tuş ve dokunuş sahneyi geçer. Kare sayıları `engine.js` içindeki `EP.DOST`, duruşlar `pose.js` içindeki `dostane`, ellerin buluşması `rig.js` içindeki `el`.
+- Dövüşçüler dosttur, dövüş birbirlerini güçlendiren antrenmandır. Her raundun sonunda, bütün modlarda `EP.dost(s)` ile `dost` evresi başlar: kazanan elini uzatır, yenilen tutunup kalkar, yumruk tokuştururlar. Süre bitip kimse düşmediyse kaldırma yoktur, yalnızca yumruk tokuştururlar. Gülmezler, her tuş ve dokunuş sahneyi geçer. Kare sayıları `engine.js` içindeki `EP.DOST`, duruşlar `pose.js` içindeki `dostane`, ellerin buluşması `rig.js` içindeki `el`.
 - Mekanlarda seyirci yoktur. Düz görselden yapılan insanlar kartondan kesilmiş gibi durduğu için kaldırıldı, geri konmaz.
 
 ## Dosyalar
@@ -23,9 +24,9 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 - `js/moves.js`: bütün hamle, atış ve gövde sayıları. Denge ayarı burada yapılır.
 - `js/engine.js`: kurallar. DOM, `Math.random` ve saat kullanmaz. Aynı girdiler aynı maçı verir. Görüntü ve ses için `s.ev` olaylarını üretir.
 - `js/ai.js`: bilgisayar rakip. Rakibin son yedi hareketini aklında tutar (`mem`, `know`), tekrarlananı bekler ve boşluğunu cezalandırır (`learn`, `punish` düzeye göre). Yalnızca tuş maskesi döndürür, duruma dokunmaz.
-- `js/data.js`: dövüşçü metinleri, bileşikler, hamle açıklamaları.
+- `js/data.js`: oyunun adı, dövüşçü metinleri, hamle açıklamaları.
 - `js/mesh.js`: uzaklık alanından ağ üretir. `js/body.js`: insan gövdesi ve eller. `js/head.js`: baş. Profil, yüz genişliği, burun ve dudak eğrileri nokta nokta oradadır. `js/pose.js`: pozlar ve hareketler. `js/rig.js`: iskelet, ters kinematik, kumaş şeritler.
-- `js/cast.js`: sekiz dövüşçünün oranları, saçı, kıyafeti ve renkleri. Kıyafet dosyanın başındaki terzi yardımcılarıyla (`top`, `sleeve`, `pants`, `belt`, `collar`), saç `scalp` üstüne `lock` perçemleriyle (`sweep`, `band`, `nape`, `brow`, `tuft`) kurulur. Kol ağızları içi boş olmalı ve içinden bilek görünmeli (`oyuk`, `bilek`), yoksa el kopuk durur. `wrist`, `twin`, `fist`, `mist` üstünde taşıdığı elementi açar.
+- `js/cast.js`: sekiz dövüşçünün oranları, saçı, kıyafeti ve renkleri. Kıyafet dosyanın başındaki terzi yardımcılarıyla (`top`, `sleeve`, `pants`, `belt`, `collar`), saç `scalp` üstüne `lock` perçemleriyle (`sweep`, `band`, `nape`, `brow`, `tuft`) kurulur. Kol ağızları içi boş olmalı ve içinden bilek görünmeli (`oyuk`, `bilek`), yoksa el kopuk durur. `wrist`, `twin`, `fist`, `mist` üstünde taşıdığı taşı açar. `boya: [renk, parlaklık]` üst kıyafeti dokuya dokunmadan yeniden renklendirir.
 - `js/govde.js`: dövüşçü yükleyici. `EP.dovuscuYukle(id)` hazır ağı ve dokuları gerektiğinde getirir, `EP.buildCast(id)` ağın üç sıklığını verir (`low` yansıma ve gölge, `mid` dövüş, `geo` yakın çekim). `js/govde/`: üretilmiş hazır ağlar, elle değiştirilmez. `mesh.js`, `body.js`, `head.js` ya da `cast.js` değişince `npm i --no-save meshoptimizer && node tools/govde.js` ile yeniden üretilir, test bunu denetler.
 - `js/skin.js`: iki tonlu çizim gölgesi, kontur ve boyalı dokuyu gövdeye giydiren kod. Kol ağzında ten ve kumaş rengi birbirine taşmasın diye boya orada parçanın kendi rengiyle düzeltilir (`uSinir`). Yüz tek görünüşten (55 derece) aynalanarak giydirilir, saçın rengi ve telleri perçem koordinatından (`hv`) hesaplanır. Ağın bağlama duruşu ya da `EP.SHEET` değişirse dokular kayar, kalıpların yeniden boyanması gerekir.
 - `js/cloth.js`: canlanan etek ve palto (`EP.Skirt`), saç tutamı ve kuşak (`EP.Strand`).
@@ -36,7 +37,7 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 - `js/yazi.js`: gerçek kalınlığı ve pahı olan üç boyutlu yazı, `#yazi` tuvaline çizilir. Harf çizgileri `js/harf.js` içinde, `tools/harf.py` üretir. Yazının arkasına fon ya da şerit konmaz.
 - `js/gosterge.js`: üç boyutlu gösterge takımı. `plane` levha düzlemi, `slab` kalın levha, `text` yazıyı `yazi.js`e verir. Yerleşim `main.js` içindeki `side` işlevinde.
 - `js/view.js`: sahne, kamera, dövüşçü canlandırması ve son görüntü işlemleri (parlama, alan derinliği, renk). Dövüşte arka plan nettir, alan derinliği yalnızca yakın çekimde açılır. Kalite kademeleri `main.js` içindeki `GRADES`: önce yansıma, gölge, parlama ve gösterge ucuzlar, çözünürlük en son düşer ve makine rahatlayınca geri yükselir. `EP.glsl` içindeki gürültü `uNz` dokusundan okunur, onu kullanan her malzemeye `uNz: EP.nz` verilir.
-- `js/vfx.js`: vuruş, element ve süper efektleri. `js/audio.js`: müzik ve ses. Kayıtlar `ses/` içinde, eksik kalanı kodla üretilir. Dövüşçü sesleri `ses/dovuscu-<simge>.mp3` (Gemini ses modeliyle üretildi), bölümlerin yeri `VOX` tablosunda. `GEAR` kıyafetin hışırtısını ve adım ağırlığını belirler.
+- `js/vfx.js`: vuruş, taş ve süper efektleri. `js/audio.js`: müzik ve ses. Kayıtlar `ses/` içinde, eksik kalanı kodla üretilir. Dövüşçü sesleri `ses/dovuscu-<simge>.mp3` (Gemini ses modeliyle üretildi), bölümlerin yeri `VOX` tablosunda. `GEAR` kıyafetin hışırtısını ve adım ağırlığını belirler.
 - `js/main.js`: ekranlar, girdi, kayıt, döngü, kamera çekimleri, Demo modu (`nextDemo`), ekrandaki tıklanabilir tuşlar (`buildKeys`), dokunmatik tuşlar (`padUpdate`, telefonda hep görünür) ve göstergeler. Göstergeler `#ui`, sahne `#gl` tuvaline çizilir. Antrenman modu `state.kind === 'train'`: eşin davranışı `esAI`, görevler `gorevler`, sayaç ve can doldurma `antTick`. Yakın çekim ve bitişte `#game.film` sınıfı bütün düğmeleri gizler. Nakavt ağır çekiminde `V.draw(t, k)` iki oyun karesinin arasını çizer. Ses düzeyleri `save.vol` (müzik, efekt, dövüşçü).
 
 Tuşlar: üst sıra normal vuruşlar, altındaki sıralar tek tuşla özel hareketler (`main.js` içinde `SOLO` ve `DUO`). Motor özel hareketi `B.SIG`, `B.BOND`, `B.MOVE`, `B.ANTI` bitlerinden okur, iki tuşlu yol yapay zeka ve oyun kolu için durur.
@@ -45,7 +46,7 @@ Birim: `EP.PX = 1/70` motor pikselini metreye çevirir, `EP.wx(px)` sahnedeki ya
 
 ## Hamle alanları
 
-Hareketlerin kuralı ve duruşu temadan bağımsızdır, elemente özgü ad, renk ve efekt `moves.js` (`n`), `data.js` ve `vfx.js` içindedir.
+Hareketlerin kuralı ve duruşu temadan bağımsızdır, taşa özgü ad, renk ve efekt `moves.js` (`n`), `data.js` ve `vfx.js` içindedir.
 
 `s`, `a`, `r` hazırlık, etkin ve toparlanma kareleri (saniyede 60). `gd` gard hasarı, `hs` ve `bs` sersemleme kareleri, `kb` itme, `up` havaya kaldırma, `inv` dokunulmaz kareler, `arm` zırhlı kareler, `box` vuruş kutusu [ön başlangıç, ön bitiş, alt, üst]. `low` alçak vuruş, yalnızca eğilerek durdurulur; `air` hava vuruşu, yalnızca ayakta durdurulur.
 
@@ -57,7 +58,7 @@ Normal vuruşlar `normals` içinde ortaktır, dövüşçünün farkı `own` tabl
 
 ## Yeni dövüşçü eklemek
 
-`moves.js` (M ve stats), `engine.js` (GROUP), `ai.js` (STYLE ve süper menzili), `data.js` (info, order, moveText, her rakiple bileşik ya da noReaction), `cast.js` (gövde, kıyafet, renk), `js/doku/` (doku ve portre, adımlar `docs/karakterler.md`), `js/govde/` (`node tools/govde.js <simge>`), `audio.js` (VOX, GEAR ve ses kaydı), gerekirse `pose.js` ve `vfx.js`.
+`moves.js` (M ve stats), `engine.js` (GROUP), `ai.js` (STYLE ve süper menzili), `data.js` (info, order, moveText), `cast.js` (gövde, kıyafet, renk), `js/doku/` (doku ve portre, adımlar `docs/karakterler.md`), `js/govde/` (`node tools/govde.js <simge>`), `audio.js` (VOX, GEAR ve ses kaydı), gerekirse `pose.js` ve `vfx.js`.
 
 ## Bitirmeden önce
 

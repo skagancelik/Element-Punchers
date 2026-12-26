@@ -54,11 +54,11 @@ test('her hamle her rakibe aynı hasarı verir', () => {
 
 test('boş yuvalar tasarımdaki gibi', () => { assert.deepEqual(ids.filter((k) => !EP.moves[k].anti).sort(), ['Cl', 'He', 'Na']); });
 
-test('Sodyum tuttukça güçlenir', () => {
+test('Pirit tuttukça güçlenir', () => {
   const d = (n) => { const L = []; run(fight('Na', 'O', 90), 100, tapAt(B.P | B.K, 0, n), 0, L); return L.find((e) => e.type === 'hit').dmg; }; assert.ok(d(45) > d(5));
 });
 
-test('Neon vuruşu emer ve enerji depolar, enerji zamanla söner', () => {
+test('Obsidyen vuruşu emer ve enerji depolar, enerji zamanla söner', () => {
   const s = fight('Ne', 'O', 60); run(s, 14, tapAt(B.E | B.P), tapAt(B.P, 3)); assert.equal(s.f[0].hp, 1000); const v = s.f[0].stored; assert.ok(v > 0); run(s, 120); assert.ok(s.f[0].stored < v);
 });
 
@@ -79,9 +79,10 @@ test('rastgele tuşlar motoru kilitlemez', () => {
   for (const a of ids) { const s = fight(a, ids[(ids.indexOf(a) + 3) % 8]); let x = 0, y = 0; for (let i = 0; i < 4000; i++) { if (i % 5 === 0) { x = rnd() % 4096; y = rnd() % 4096; } EP.step(s, x, y); if (s.phase === 'ko' && s.pt > 5 && !s.over) EP.nextRound(s); } if (!s.over) { s.stop = 0; run(s, 400); for (const f of s.f) assert.ok(!['held', 'grab', 'lock', 'launched'].includes(f.st), a + ' ' + f.st); } }
 });
 
-test('her eşleşmenin tepkime kaydı ve her hamlenin metni var', () => {
-  for (const a of ids) { for (const b of ids) assert.ok(EP.pair(a, b), a + b); for (const k in EP.moves[a]) assert.equal(EP.moveText[a][k].length, 2, a + k); }
-  for (const k in EP.compounds) { const c = EP.compounds[k]; assert.ok(c.f && c.n); assert.ok(!EP.noReaction.includes(k)); }
+test('her taşın bilgisi, her hamlenin adı ve metni var', () => {
+  assert.deepEqual([...EP.order].sort(), [...ids].sort()); assert.equal(new Set(ids.map((k) => EP.info[k].name)).size, ids.length);
+  for (const a of ids) { const I = EP.info[a]; assert.ok(I.name && I.f && I.title && I.alt && I.win, a); for (const k in EP.moves[a]) assert.equal(EP.moveText[a][k].length, 2, a + k); }
+  const ad = ids.flatMap((a) => Object.values(EP.moves[a]).map((m) => m.n)); assert.equal(new Set(ad).size, ad.length); // aynı ad iki hamleye verilmez
 });
 
 test('alçak vuruş eğilerek, hava vuruşu ayakta durdurulur', () => {
@@ -102,12 +103,12 @@ test('art arda yumruk sonsuz zincir kurmaz', () => {
   for (const id of ids) { const p = EP.kit[id].P; assert.ok(p.hs - (p.a - 1 + p.r) < p.s + 1, id); }
 });
 
-test('raunt sonunda dövüşçüler buluşur, soy gazlara dokunulmaz, süre bitince selamlaşırlar', () => {
+test('raunt sonunda dövüşçüler buluşur ve yumruk tokuşturur, süre bitince selamlaşırlar', () => {
   for (const [a, b] of [['C', 'Cl'], ['Fe', 'He'], ['Ne', 'O']]) for (const [x, y] of [[560, 640], [60, 120], [1180, 1100], [300, 900]]) {
     const s = EP.create(a, b); Object.assign(s, { winner: 0, over: true, phase: 'ko' }); s.f[0].x = x; s.f[1].x = y; s.f[1].hp = 0; EP.dost(s); const ses = [];
     for (let i = 0; i < EP.DOST.SON; i++) { EP.step(s, 0, 0); ses.push(...s.ev.filter((e) => e.type === 'dost').map((e) => e.k)); }
     assert.equal(s.phase, 'dost'); assert.ok(Math.abs(Math.abs(s.f[0].x - s.f[1].x) - EP.DOST.ARA) < 1); assert.equal(s.f[0].face, -s.f[1].face);
-    assert.deepEqual(ses, a === 'C' ? ['tut', 'tok'] : ['selam']);
+    assert.deepEqual(ses, ['tut', 'tok']);
   }
   for (const [h0, h1, beklenen] of [[700, 300, ['selam']], [300, 300, ['selam']], [0, 0, ['tut', 'tok']]]) { // berabere rauntta kazanan yoktur
     const s = EP.create('C', 'O'); Object.assign(s, { winner: h0 > h1 ? 0 : -1, phase: 'ko' }); s.f[0].hp = h0; s.f[1].hp = h1; EP.dost(s); const ses = [];
