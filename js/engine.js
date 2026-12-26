@@ -42,7 +42,7 @@
 
   function start(s, f, m) {
     if (m.slot === 'super') { f.bar = 0; s.stop = 26; ev(s, 'super', { i: f.i, n: m.n }); }
-    f.move = m; f.mt = 0; f.contact = 0; f.nhit = 0; f.hitAt = -99; f.power = 0;
+    f.move = m; f.mt = 0; f.took = 0; f.contact = 0; f.nhit = 0; f.hitAt = -99; f.power = 0;
     if (m.charge) { setSt(f, 'charge'); f.charge = 0; } else setSt(f, 'attack');
     if (f.y <= 0) f.vx = 0;
     ev(s, 'move', { i: f.i, m });
@@ -86,7 +86,7 @@
 
   function control(s, f, o) {
     const inp = f.inp, st = EP.stats[f.id], air = f.y > 0;
-    const w = wanted(f);
+    let w = wanted(f); if (w && w.proj === 'balloon' && s.proj.some((p) => p.o === f.i && p.k === 'balloon')) w = null; // aynı anda tek küre
     if (w) {
       const cur = f.st === 'attack' ? f.move : null;
       let ok = false;
@@ -300,13 +300,14 @@
   function strike(s, a, d, m, o) {
     const dir = o.dir;
     if (d.st === 'attack' && d.move.counter && d.mt > d.move.s && d.mt <= d.move.s + d.move.a) {
-      d.stored = Math.min(100, d.stored + 34 + o.dmg * 0.25); gain(d, 16); d.inv = 14;
+      const pay = Math.min(1, o.dmg / 45); // emilen enerji darbenin gücüyle orantılı
+      d.stored = Math.min(100, d.stored + 34 * pay + o.dmg * 0.25); gain(d, 16 * pay); d.inv = 14;
       d.move = null; setSt(d, 'idle'); s.stop = 8;
       if (!o.proj) { a.st = 'hit'; a.t = 0; a.stun = 24; a.vx = -dir * 4; a.move = null; }
       ev(s, 'absorb', { i: d.i, x: d.x, y: d.y + 60 });
       return 'absorb';
     }
-    if (m.beam && d.ozone) { ev(s, 'ozoneblock', { i: d.i, x: d.x, y: d.y + 60 }); return 'absorb'; }
+    if (m.beam && d.ozone) { o.dmg *= 0.5; ev(s, 'ozoneblock', { i: d.i, x: d.x, y: d.y + 60 }); } // ozon ışının yarısını emer
     if (guards(d, a.x, m)) {
       d.guard -= (o.gd || 0) * EP.stats[d.id].guard;
       d.st = 'block'; d.t = 0; d.low = lowGuard(d); d.stun = o.bs; d.vx = dir * o.kb * 0.8;
@@ -318,9 +319,9 @@
       else ev(s, 'block', { i: d.i, x: d.x - dir * 24, y: o.y });
       return 'block';
     }
-    const arm = d.armor > 0 || (d.st === 'attack' && d.move.arm && d.mt >= d.move.arm[0] && d.mt <= d.move.arm[1]);
+    const arm = d.armor > 0 || (d.st === 'attack' && d.move.arm && d.mt >= d.move.arm[0] && d.mt <= d.move.arm[1] && (o.proj || !d.took)); // hamle zırhı tek darbe taşır, ikincisi kırar
     if (arm && m.slot !== 'super') {
-      hurt(s, a, d, m, o.dmg * 0.7, o); d.combo = 0; s.stop = 6; if (d.armor) d.armor = Math.max(0, d.armor - 70);
+      hurt(s, a, d, m, o.dmg * 0.7, o); d.combo = 0; s.stop = 6; if (!o.proj) d.took = 1; if (d.armor) d.armor = Math.max(0, d.armor - 70);
       ev(s, 'armor', { i: d.i, x: d.x, y: d.y + 60 });
       return 'armor';
     }
@@ -406,7 +407,7 @@
       if (p.k === 'cloud') s.stop = 0;
       if (r === 'hit' && d.gain) gain(a, d.gain);
       p.cd = d.every || 0;
-      if (--p.hits <= 0 || r === 'absorb') p.life = 0;
+      if (--p.hits <= 0 || (r === 'absorb' && p.k !== 'cloud')) p.life = 0;
     }
     s.proj = s.proj.filter((p) => p.life > 0);
     for (const q of s.fires) q.life--;
@@ -445,17 +446,18 @@
     ev(s, 'ko', { w, time: s.time <= 0, final: s.over });
   }
 
-  // Maç sonu: dövüşçüler dosttur. Kazanan yaklaşıp elini uzatır, yenilen kalkar, yumruk tokuştururlar.
-  // Soy gazlar (Helyum, Neon) kimseye bağlanmadığı için dokunmaz, iki dövüşçü yumruğunu göğsüne koyup selamlaşır.
-  // rol: 0 kazanan, 1 yenilen, 2 berabere biten son rauntta kazanan da yerden kalkar
+  // Raunt sonu: dövüşçüler dosttur. Kazanan yaklaşıp elini uzatır, yenilen kalkar, yumruk tokuştururlar.
+  // Soy gazlar (Helyum, Neon) kimseye bağlanmadığı için dokunmaz, iki dövüşçü yumruğunu göğsüne koyup selamlaşır. Süre bitip kimse düşmediyse de selamlaşırlar.
+  // rol: 0 kazanan, 1 yenilen, 2 ikisi birden düştüyse eli uzatacak olan da yerden kalkar
   EP.DOST = { ARA: 66, YURU: 34, TUT: 52, KALK: 86, TOK: 116, SON: 160 };
   EP.dost = function (s) {
-    const W = s.f[s.winner], L = s.f[1 - s.winner], A = EP.DOST.ARA, tek = [W.id, L.id].some((q) => GROUP[q] === GROUP.He), iki = W.hp <= 0; s.phase = 'dost'; s.pt = iki ? -46 : 0; s.stop = 0; s.proj = []; s.fires = [];
+    const [x, y] = s.f, w = (s.eli = s.winner >= 0 ? s.winner : x.hp !== y.hp ? +(y.hp > x.hp) : s.last ? s.last.by : 0); // berabere rauntta son vuran el uzatır
+    const W = s.f[w], L = s.f[1 - w], A = EP.DOST.ARA, tek = L.hp > 0 || [W.id, L.id].some((q) => GROUP[q] === GROUP.He), iki = W.hp <= 0; s.phase = 'dost'; s.pt = iki ? -46 : 0; s.stop = 0; s.proj = []; s.fires = [];
     L.x = clamp(L.x, EDGE + 40, STAGE - EDGE - 40); if (L.x + L.face * (A + 90) < EDGE || L.x + L.face * (A + 90) > STAGE - EDGE) L.face *= -1; W.face = -L.face; const d = (W.x - L.x) * L.face; if (d < A + 20 || d > A + 90) W.x = L.x + L.face * (A + (d < A + 20 ? 20 : 90));
     for (const f of [W, L]) { const yer = f.hp <= 0; setSt(f, 'dost'); Object.assign(f, { y: 0, vx: 0, vy: 0, inv: 0, flash: 0, armor: 0, ozone: 0, fluid: 0, bleach: 0, rol: f === L ? 1 : iki ? 2 : 0, tek, yer }); }
   };
   function dost(s) {
-    const t = s.pt, D = EP.DOST, W = s.f[s.winner], L = s.f[1 - s.winner], h = L.x + L.face * D.ARA, k = D.YURU - t; W.dt = L.dt = t; W.tut = L.tut = (h + L.x) / 2;
+    const t = s.pt, D = EP.DOST, W = s.f[s.eli], L = s.f[1 - s.eli], h = L.x + L.face * D.ARA, k = D.YURU - t; W.dt = L.dt = t; W.tut = L.tut = (h + L.x) / 2;
     W.vx = t > 0 && k >= 0 ? (h - W.x) / (k + 1) : 0; W.x += W.vx; if (t === D.TUT && !W.tek) ev(s, 'dost', { k: 'tut', x: W.tut }); if (t === D.TOK) ev(s, 'dost', { k: W.tek ? 'selam' : 'tok', x: W.tut });
   }
 

@@ -102,11 +102,16 @@ test('art arda yumruk sonsuz zincir kurmaz', () => {
   for (const id of ids) { const p = EP.kit[id].P; assert.ok(p.hs - (p.a - 1 + p.r) < p.s + 1, id); }
 });
 
-test('maç sonunda dövüşçüler buluşur, soy gazlara dokunulmaz', () => {
+test('raunt sonunda dövüşçüler buluşur, soy gazlara dokunulmaz, süre bitince selamlaşırlar', () => {
   for (const [a, b] of [['C', 'Cl'], ['Fe', 'He'], ['Ne', 'O']]) for (const [x, y] of [[560, 640], [60, 120], [1180, 1100], [300, 900]]) {
     const s = EP.create(a, b); Object.assign(s, { winner: 0, over: true, phase: 'ko' }); s.f[0].x = x; s.f[1].x = y; s.f[1].hp = 0; EP.dost(s); const ses = [];
     for (let i = 0; i < EP.DOST.SON; i++) { EP.step(s, 0, 0); ses.push(...s.ev.filter((e) => e.type === 'dost').map((e) => e.k)); }
     assert.equal(s.phase, 'dost'); assert.ok(Math.abs(Math.abs(s.f[0].x - s.f[1].x) - EP.DOST.ARA) < 1); assert.equal(s.f[0].face, -s.f[1].face);
     assert.deepEqual(ses, a === 'C' ? ['tut', 'tok'] : ['selam']);
+  }
+  for (const [h0, h1, beklenen] of [[700, 300, ['selam']], [300, 300, ['selam']], [0, 0, ['tut', 'tok']]]) { // berabere rauntta kazanan yoktur
+    const s = EP.create('C', 'O'); Object.assign(s, { winner: h0 > h1 ? 0 : -1, phase: 'ko' }); s.f[0].hp = h0; s.f[1].hp = h1; EP.dost(s); const ses = [];
+    while (s.pt < EP.DOST.SON) { EP.step(s, 0, 0); ses.push(...s.ev.filter((e) => e.type === 'dost').map((e) => e.k)); }
+    assert.deepEqual(ses, beklenen);
   }
 });

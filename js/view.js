@@ -112,6 +112,7 @@
   function decay() { K.shake *= 0.86; K.punch *= 0.84; K.ab *= 0.86; K.rb *= 0.85; K.fl *= 0.8; K.dim += ((V.superBy != null ? 1 : 0) - K.dim) * 0.22; K.sp *= 0.93; }
   V.idleTick = function (q, k) { tickN++; V.fx.tick(null); for (const n of ['x', 'y', 'z', 'tx', 'ty', 'tz', 'fov', 'roll']) K[n] += (q[n] - K[n]) * (k ?? 0.08); decay(); };
   V.menu = function (fs, q, k) { for (const a of actors) a.tick(fs[a.i], tickN, false); V.idleTick(q, k); for (const f of fs) if (!f.hideE) V.fx.shells(f, tickN); };
+  V.yeniRaunt = (s) => { for (const a of actors) { a.off = a.pose = null; for (const q of a.rib) q.fresh = true; for (const q of a.skirt) q.fresh = true; a.tick(s.f[a.i], tickN, false); } V.snap(Object.assign({}, follow(s))); }; // çekimi bitirip dövüş kamerasına keser, eski duruştan iz bırakmaz
   V.snap = (q) => { for (const n in q) if (n in K) K[n] = q[n]; K.cut = null; K.ret = 0; };
 
   function mirror() { // zemin yansıması

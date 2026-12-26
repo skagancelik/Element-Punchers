@@ -12,7 +12,7 @@ Elementlerin dövüştüğü tarayıcı oyunu. Dövüş yandan görülür ve iki
 - Can herkeste eşit. Bir hamle her rakibe aynı hasarı verir, element eşleşmesi yalnızca görüntüyü değiştirir. Testler bunu denetler.
 - Boş yuvalar bilerek boştur: Klor, Sodyum ve Helyum'da hava savar, Demir'de uzaktan atış yok.
 - Sıcaklık mekaniği ilk sürümde yok.
-- Dövüşçüler dosttur, dövüş birbirlerini güçlendiren antrenmandır. Maç bitince (raunt arasında değil) `EP.dost(s)` ile `dost` evresi başlar: kazanan elini uzatır, yenilen tutunup kalkar, yumruk tokuştururlar. Helyum ya da Neon varsa dokunmadan selamlaşırlar. Gülmezler, her tuş ve dokunuş sahneyi geçer. Kare sayıları `engine.js` içindeki `EP.DOST`, duruşlar `pose.js` içindeki `dostane`, ellerin buluşması `rig.js` içindeki `el`.
+- Dövüşçüler dosttur, dövüş birbirlerini güçlendiren antrenmandır. Her raundun sonunda, bütün modlarda `EP.dost(s)` ile `dost` evresi başlar: kazanan elini uzatır, yenilen tutunup kalkar, yumruk tokuştururlar. Helyum ya da Neon varsa ya da süre bitip kimse düşmediyse dokunmadan selamlaşırlar. Gülmezler, her tuş ve dokunuş sahneyi geçer. Kare sayıları `engine.js` içindeki `EP.DOST`, duruşlar `pose.js` içindeki `dostane`, ellerin buluşması `rig.js` içindeki `el`.
 - Mekanlarda seyirci yoktur. Düz görselden yapılan insanlar kartondan kesilmiş gibi durduğu için kaldırıldı, geri konmaz.
 
 ## Dosyalar

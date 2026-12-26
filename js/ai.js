@@ -88,10 +88,10 @@
         else if (threat[0] === 'a' && dist < reach) {
           if (o.move.grab) { if (rnd() < sure) q = [[B.U | bk, 4], [0, 8]]; }
           else if (f.id === 'Ne' && rnd() < L.block * 0.4) slot('bond');
-          else if (o.move.beam && rnd() < kn * 0.7 && o.mt < o.move.s - 3) q = [[B.U | fw, 4], [0, 10]];
+          else if (o.move.beam && o.move.slot === 'sig') { const left = o.move.s + o.move.a - o.mt + 1; if (left > 0 && rnd() < sure) q = kn > 0.4 && left > 9 && rnd() < 0.6 ? [[B.U | fw, 4], [0, 10]] : [[B.D | bk, left], [fw, kn > 0.4 ? 24 : 14]]; } // ışının altına eğilir, sonra yaklaşır
           else if (rnd() < sure) q = [[gb, 14 + Math.floor(rnd() * 8)]];
         } else if (pr && pr.k === 'balloon' && f.y <= 0 && rnd() < Math.max(L.block * 0.6, kn)) { // balonu vurup patlatır
-          const g = Math.abs(f.x - pr.x); if (g > 118) { plan = null; q = [[fw, 1]]; } else press(B.P, 2);
+          const g = Math.abs(f.x - pr.x); if (g > 118) { plan = null; q = [[fw, 1]]; } else { press(B.P, 2); if (kn > 0.4) q.push([0, 11], [fw, 26]); } // tekrarlayana patlattığı gibi koşar
         } else if (pr && kn > 0.4 && pr.k !== 'cloud' && f.id !== 'Ne') { // atış tekrarlayanın üstünden atlar, geç kaldıysa gard alır
           const eta = (Math.abs(f.x - pr.x) - 44) / (Math.abs(pr.vx) + EP.stats[f.id].jx); if (Math.abs(pr.vx) > 5 && dist > 120 && dist < 330 && eta > 6.5 && eta < 15) q = [[B.U | fw, 4], [0, 8]]; else { plan = null; q = [[eta > 2 ? fw : bk, 1]]; }
         } else if (pr) {
@@ -105,11 +105,11 @@
       if (!q.length) decide();
       function decide() {
         if (rnd() > L.act) { q = [[rnd() < 0.5 ? bk : 0, 6 + Math.floor(rnd() * L.idle)]]; return; }
-        const full = f.id === 'Cl' && s.proj.filter((p) => p.o === i).length > 1; // iki bulut varken üçüncüyü atmaz
+        const mine = s.proj.filter((p) => p.o === i).length, full = f.id === 'Cl' ? mine > 1 : f.id === 'He' && mine > 0; // iki bulut varken üçüncüyü, küre havadayken ikincisini atmaz
         const x = rnd(), standing = o.y <= 0 || (o.st === 'attack' && !o.move.air) && !['down', 'getup', 'launched'].includes(o.st);
         if (f.y > 0) {
           if (dist < 116 && f.vy < 3) press(rnd() < 0.6 ? B.K : B.P, 2);
-          else if (f.id === 'He') { x < 0.35 ? slot('sig') : x < 0.5 ? slot('move') : (q = [[dist < 200 ? bk : fw, 8]]); }
+          else if (f.id === 'He') { x < 0.35 && !full ? slot('sig') : x < 0.5 ? slot('move') : (q = [[dist < 200 ? bk : fw, 8]]); }
           else q = [[0, 3]];
           return;
         }
