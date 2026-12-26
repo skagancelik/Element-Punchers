@@ -22,7 +22,7 @@ npx cap open android
 
 ## Mağazaya göndermek
 
-Uygulama Plademy Oy hesaplarından çıkar. Kimliği `com.plademy.elementpunchers`, mağazaya ilk yüklemeden sonra değiştirilemez.
+Uygulama Plademy Oy hesaplarından çıkar. Kimliği `com.plademy.gempunchers`, mağazaya ilk yüklemeden sonra değiştirilemez.
 
 `Mağazaya gönder` iş akışı (`yayin.yml`) iki uygulamayı imzalar, iOS'u TestFlight'a, Android'i iç test kanalına taslak olarak yükler. Herkese açmaz: inceleme ve yayın düğmesine mağaza panelinde basılır. Yalnızca `mobil-v1.0.0` gibi bir etiket gönderilince ya da elle başlatılınca çalışır. Yükleme numarası kendiliğinden artar. Görünen sürüm `android/app/build.gradle` (`versionName`) ve Xcode projesinde (`MARKETING_VERSION`) yazar.
 
@@ -30,5 +30,5 @@ Bir kez yapılacaklar:
 
 1. **App Store Connect:** Users and Access > Integrations > Team Keys altında Admin yetkili anahtar. `.p8` dosyası yalnızca bir kez indirilir.
 2. **Google Cloud:** Google Play Android Developer API açılır, bir hizmet hesabı ve JSON anahtarı üretilir. **Play Console:** Users and permissions altında bu hesabın e-postası davet edilir, uygulamayı test kanallarına gönderme yetkisi verilir.
-3. **Uygulama kayıtları:** Apple Developer > Identifiers altında `com.plademy.elementpunchers` kaydedilir, sonra App Store Connect ve Play Console içinde "Element Punchers" uygulaması elle açılır.
-4. Bir Mac'te `bash mobil/anahtar.sh`: Android yükleme anahtarını üretir, hepsini deponun GitHub gizli değerlerine yazar. `gh` ister. Üretilen `~/element-punchers-yukleme.p12` ve parolası parola yöneticisine konur, depoya konmaz.
+3. **Uygulama kayıtları:** Apple Developer > Identifiers altında `com.plademy.gempunchers` kaydedilir, sonra App Store Connect ve Play Console içinde "Gem Punchers" uygulaması elle açılır.
+4. Bir Mac'te `bash mobil/anahtar.sh`: Android yükleme anahtarını üretir, hepsini deponun GitHub gizli değerlerine yazar. `gh` ister. Üretilen `~/gem-punchers-yukleme.p12` ve parolası parola yöneticisine konur, depoya konmaz.

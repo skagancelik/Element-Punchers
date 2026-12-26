@@ -10,10 +10,10 @@ def keystore = new Properties()
 if (keystoreFile.exists()) { keystoreFile.withInputStream { keystore.load(it) } }
 
 android {
-    namespace = "com.plademy.elementpunchers"
+    namespace = "com.plademy.gempunchers"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.plademy.elementpunchers"
+        applicationId "com.plademy.gempunchers"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode = (System.getenv('SURUM_NO') ?: '1').toInteger()
         versionName "1.0.0"

@@ -1,8 +1,8 @@
 {
-  "name": "element-punchers-mobil",
+  "name": "gem-punchers-mobil",
   "version": "1.0.0",
   "private": true,
-  "description": "Element Punchers iOS ve Android uygulaması",
+  "description": "Gem Punchers iOS ve Android uygulaması",
   "dependencies": {
     "@capacitor/android": "9.2.1",
     "@capacitor/core": "9.2.1",

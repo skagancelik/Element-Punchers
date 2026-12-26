@@ -1,6 +1,6 @@
 // İmzalı paketi Google Play iç test kanalına taslak olarak yükler: PLAY_JSON='{...}' node play-yukle.js paket.aab
 const crypto = require('crypto'), fs = require('fs');
-const APP = 'com.plademy.elementpunchers', API = 'https://androidpublisher.googleapis.com', b64 = (x) => Buffer.from(x).toString('base64url');
+const APP = 'com.plademy.gempunchers', API = 'https://androidpublisher.googleapis.com', b64 = (x) => Buffer.from(x).toString('base64url');
 
 async function call(url, opt = {}) {
   const r = await fetch(url, opt), body = await r.text();

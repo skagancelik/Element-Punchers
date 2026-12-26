@@ -2,18 +2,18 @@
 
 Taslak. Oyunun kendisi yalnızca Türkçe, bu yüzden sayfanın ana dili de Türkçe.
 
-**Ad** (en çok 30): Element Punchers
+**Ad** (en çok 30): Gem Punchers
 
-**Alt başlık, App Store** (en çok 30): Elementlerin dövüş oyunu
+**Alt başlık, App Store** (en çok 30): Değerli taşların dövüş oyunu
 
-**Kısa açıklama, Google Play** (en çok 80): Periyodik tablonun sekiz elementi, sinematik bir dövüş oyununda karşı karşıya.
+**Kısa açıklama, Google Play** (en çok 80): Sekiz değerli taş, sinematik bir dövüş oyununda karşı karşıya.
 
 **Açıklama**
 
-Karbon'un elmas yumruğu, Oksijen'in basınç küresi, Neon'un göz alan ışığı. Periyodik tablodan sekiz element dövüşe çıkıyor ve her biri gücünü kendi doğasından alıyor.
+Elmas'ın yumruğu, Akuamarin'in su hortumu, Obsidyen'in cam bıçakları. Sekiz taş dövüşe çıkıyor ve her biri gücünü kendi doğasından alıyor.
 
 SEKİZ DÖVÜŞÇÜ
-Hidrojen hızlıdır, vurur ve kaçar. Demir ağırdır, darbe yer ama durmaz. Klor alanı zehirli sisiyle kapatır, Helyum havadan oynar. Can herkeste eşit, farkı oyun tarzın yaratır.
+Turmalin hızlıdır, vurur ve kaçar. Manyetit ağırdır, darbe yer ama durmaz. Zümrüt yerden çıkardığı kristallerle alanı kapatır, Kehribar havadan oynar. Can herkeste eşit, farkı oyun tarzın yaratır.
 
 TEK DOKUNUŞLA ÖZEL HAREKET
 Her özel hareketin kendi düğmesi var. Tuş sırası ezberlemeden başlar, gard, hava savar ve kombolarla ustalaşırsın.
@@ -21,14 +21,14 @@ Her özel hareketin kendi düğmesi var. Tuş sırası ezberlemeden başlar, gar
 DÖRT MEKAN
 Kapadokya'da balonların altında, Pamukkale'nin beyaz havuzlarında, İstanbul Boğazı'nın kıyısında ve Efes'te Celsus Kütüphanesi'nin önünde dövüş.
 
-ELEMENT VURUŞUYLA BİTİR
-Maçı element vuruşuyla bitirirsen iki elementin oluşturduğu bileşik ekrana gelir.
+RAKİBİN DOSTUN
+Bu dövüş bir antrenman. Raunt bitince kazanan elini uzatır, yenilen ayağa kalkar ve yumruk tokuştururlar.
 
 - Bilgisayara karşı üç zorluk düzeyi, turnuva ve görevli antrenman
 - Reklam yok, uygulama içi satın alma yok
 - İnternet gerekmez
 
-**Anahtar kelimeler, App Store** (en çok 100): dövüş,element,kimya,periyodik tablo,arcade,turnuva,kombo,boğaz,kapadokya,efes,anime,3d
+**Anahtar kelimeler, App Store** (en çok 100): dövüş,taş,elmas,zümrüt,mineral,kristal,arcade,turnuva,kombo,boğaz,kapadokya,efes,anime,3d
 
 **Kategori:** Oyun, Aksiyon (ikinci: Arcade)
 
@@ -38,7 +38,7 @@ Uygulama veri toplamaz ve hiçbir sunucuya bağlanmaz. Ayarlar ve ilerleme yaln�
 
 **Gizlilik politikası sayfası** (herkese açık bir adreste durmalı, aynı metin uygulamada Nasıl oynanır sayfasının sonunda da var):
 
-> Element Punchers kişisel veri toplamaz, saklamaz ve paylaşmaz. Uygulama internete bağlanmadan çalışır, reklam ya da izleme aracı içermez. Ayarların ve oyun ilerlemen yalnızca cihazında tutulur, uygulamayı silince silinir. Geliştirici: Plademy Oy.
+> Gem Punchers kişisel veri toplamaz, saklamaz ve paylaşmaz. Uygulama internete bağlanmadan çalışır, reklam ya da izleme aracı içermez. Ayarların ve oyun ilerlemen yalnızca cihazında tutulur, uygulamayı silince silinir. Geliştirici: Plademy Oy.
 
 ## Yaş sınırı formu
 
@@ -48,4 +48,4 @@ Google Play hedef kitlesi: 13 yaş ve üstü. Oyun çocuk kategorilerine konmaz.
 
 ## Ekran görüntüleri
 
-`node mobil/magaza/gorsel.js <klasör>` iPhone (2868x1320), iPad (2752x2064) ve Android (1920x1080) için üretir. Google Play ayrıca 1024x500 bir öne çıkan görsel ister.
+`node mobil/magaza/gorsel.js <klasör>` iPhone (2868x1320), iPad (2752x2064) ve Android (1920x1080) için ekran görüntülerini, `oneCikan` klasörüne de Google Play'in istediği 1024x500 görseli üretir.

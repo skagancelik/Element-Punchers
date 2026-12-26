@@ -1,4 +1,4 @@
-package com.plademy.elementpunchers;
+package com.plademy.gempunchers;
 
 import android.os.Bundle;
 import android.view.WindowManager;

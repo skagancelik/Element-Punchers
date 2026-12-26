@@ -2,7 +2,7 @@
 # Mağaza anahtarlarını deponun GitHub gizli değerlerine yazar. Mac'te bir kez çalıştırılır: bash mobil/anahtar.sh
 # Hiçbir anahtar ekrana ya da depoya yazılmaz.
 set -euo pipefail
-REPO=skagancelik/Element-Punchers; P12=$HOME/element-punchers-yukleme.p12
+REPO=skagancelik/Element-Punchers; P12=$HOME/gem-punchers-yukleme.p12
 gh auth status >/dev/null 2>&1 || { echo "Önce 'gh auth login' çalıştır (yoksa: brew install gh)"; exit 1; }
 put() { gh secret set "$1" --repo "$REPO"; }
 ask() { local v; read -r -p "$1: " v; v=${v/#\~/$HOME}; printf '%s' "$v"; }
@@ -17,7 +17,7 @@ grep -q '"service_account"' "$JSON" || { echo 'Bu bir hizmet hesabı dosyası de
 if [ -f "$P12" ]; then read -r -s -p "$P12 zaten var, parolası: " PASS; echo
 else
   PASS=$(openssl rand -hex 20); T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; umask 077
-  openssl req -x509 -newkey rsa:4096 -sha256 -nodes -days 10950 -subj '/CN=Element Punchers/O=Plademy Oy' -keyout "$T/k.pem" -out "$T/c.pem" 2>/dev/null
+  openssl req -x509 -newkey rsa:4096 -sha256 -nodes -days 10950 -subj '/CN=Gem Punchers/O=Plademy Oy' -keyout "$T/k.pem" -out "$T/c.pem" 2>/dev/null
   openssl pkcs12 -export -name yukleme -inkey "$T/k.pem" -in "$T/c.pem" -out "$P12" -passout "pass:$PASS"
   printf '%s\n' "$PASS" > "$P12.parola.txt"; echo "Yükleme anahtarı: $P12, parolası yanındaki .parola.txt dosyasında. İkisini de parola yöneticine koy."
 fi
