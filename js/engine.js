@@ -42,7 +42,7 @@
 
   function start(s, f, m) {
     if (m.slot === 'super') { f.bar = 0; s.stop = 26; ev(s, 'super', { i: f.i, n: m.n }); }
-    f.move = m; f.mt = 0; f.contact = 0; f.nhit = 0; f.hitAt = -99; f.power = 0;
+    f.move = m; f.mt = 0; f.took = 0; f.contact = 0; f.nhit = 0; f.hitAt = -99; f.power = 0;
     if (m.charge) { setSt(f, 'charge'); f.charge = 0; } else setSt(f, 'attack');
     if (f.y <= 0) f.vx = 0;
     ev(s, 'move', { i: f.i, m });
@@ -86,7 +86,7 @@
 
   function control(s, f, o) {
     const inp = f.inp, st = EP.stats[f.id], air = f.y > 0;
-    const w = wanted(f);
+    let w = wanted(f); if (w && w.proj === 'balloon' && s.proj.some((p) => p.o === f.i && p.k === 'balloon')) w = null; // aynı anda tek küre
     if (w) {
       const cur = f.st === 'attack' ? f.move : null;
       let ok = false;
@@ -300,13 +300,14 @@
   function strike(s, a, d, m, o) {
     const dir = o.dir;
     if (d.st === 'attack' && d.move.counter && d.mt > d.move.s && d.mt <= d.move.s + d.move.a) {
-      d.stored = Math.min(100, d.stored + 34 + o.dmg * 0.25); gain(d, 16); d.inv = 14;
+      const pay = Math.min(1, o.dmg / 45); // emilen enerji darbenin gücüyle orantılı
+      d.stored = Math.min(100, d.stored + 34 * pay + o.dmg * 0.25); gain(d, 16 * pay); d.inv = 14;
       d.move = null; setSt(d, 'idle'); s.stop = 8;
       if (!o.proj) { a.st = 'hit'; a.t = 0; a.stun = 24; a.vx = -dir * 4; a.move = null; }
       ev(s, 'absorb', { i: d.i, x: d.x, y: d.y + 60 });
       return 'absorb';
     }
-    if (m.beam && d.ozone) { ev(s, 'ozoneblock', { i: d.i, x: d.x, y: d.y + 60 }); return 'absorb'; }
+    if (m.beam && d.ozone) { o.dmg *= 0.5; ev(s, 'ozoneblock', { i: d.i, x: d.x, y: d.y + 60 }); } // ozon ışının yarısını emer
     if (guards(d, a.x, m)) {
       d.guard -= (o.gd || 0) * EP.stats[d.id].guard;
       d.st = 'block'; d.t = 0; d.low = lowGuard(d); d.stun = o.bs; d.vx = dir * o.kb * 0.8;
@@ -318,9 +319,9 @@
       else ev(s, 'block', { i: d.i, x: d.x - dir * 24, y: o.y });
       return 'block';
     }
-    const arm = d.armor > 0 || (d.st === 'attack' && d.move.arm && d.mt >= d.move.arm[0] && d.mt <= d.move.arm[1]);
+    const arm = d.armor > 0 || (d.st === 'attack' && d.move.arm && d.mt >= d.move.arm[0] && d.mt <= d.move.arm[1] && (o.proj || !d.took)); // hamle zırhı tek darbe taşır, ikincisi kırar
     if (arm && m.slot !== 'super') {
-      hurt(s, a, d, m, o.dmg * 0.7, o); d.combo = 0; s.stop = 6; if (d.armor) d.armor = Math.max(0, d.armor - 70);
+      hurt(s, a, d, m, o.dmg * 0.7, o); d.combo = 0; s.stop = 6; if (!o.proj) d.took = 1; if (d.armor) d.armor = Math.max(0, d.armor - 70);
       ev(s, 'armor', { i: d.i, x: d.x, y: d.y + 60 });
       return 'armor';
     }
@@ -406,7 +407,7 @@
       if (p.k === 'cloud') s.stop = 0;
       if (r === 'hit' && d.gain) gain(a, d.gain);
       p.cd = d.every || 0;
-      if (--p.hits <= 0 || r === 'absorb') p.life = 0;
+      if (--p.hits <= 0 || (r === 'absorb' && p.k !== 'cloud')) p.life = 0;
     }
     s.proj = s.proj.filter((p) => p.life > 0);
     for (const q of s.fires) q.life--;
