@@ -17,4 +17,5 @@ if [ -n "$ok" ]; then wait_for bitti 60 || ok=''; adb shell input keyevent 4 || 
 grep -E 'Capacitor/Console|chromium|AndroidRuntime|DEBUG  |lowmemorykiller|am_kill' ekran/android.log | grep -v updateRange | tail -40 || true
 [ -n "$ok" ] || { echo 'Deneme tamamlanmadı'; exit 1; }
 adb shell pidof $ID >/dev/null || { echo 'Uygulama kapandı'; exit 1; }
-if grep -E 'FATAL EXCEPTION|Uncaught|DENEME HATA' ekran/android.log; then exit 1; fi
+# Yalnızca bizim uygulamanın hataları: sistemin kendi "Uncaught" satırları sayılmaz
+if grep -E "Process: $ID|Capacitor/Console.*(Uncaught|DENEME HATA)" ekran/android.log; then exit 1; fi

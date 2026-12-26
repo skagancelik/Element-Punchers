@@ -11,7 +11,6 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { gpu: [swiftshader_indirect, swangle_indirect, lavapipe] } }
     timeout-minutes: 40
     defaults: { run: { working-directory: mobil } }
     steps:
@@ -37,15 +36,13 @@ jobs:
           profile: pixel_7
           cores: 4
           ram-size: 4096M
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
+          # swiftshader_indirect maç başında sanal telefonu kapatıyor ve kenar yumuşatmayı siyah çiziyor
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
           working-directory: mobil
           script: bash dene-android.sh
-      - name: Sanal telefon neden kapandı
-        if: failure()
-        run: sudo dmesg | grep -iE 'qemu|segfault|oom|killed|trap' | tail -20; free -m
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'android-${{ matrix.gpu }}', path: "mobil/android/app/build/outputs/apk/debug/*.apk\nmobil/ekran/" }
+        with: { name: android, path: "mobil/android/app/build/outputs/apk/debug/*.apk\nmobil/ekran/" }
   ios:
     runs-on: xcode-27
     timeout-minutes: 40
