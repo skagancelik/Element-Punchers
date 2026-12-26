@@ -34,4 +34,4 @@ npm run smoke     # gerçek tarayıcıda deneme (Playwright ister)
 
 Kod düzeni ve kurallar [CLAUDE.md](CLAUDE.md) dosyasında, denge notları [docs/denge.md](docs/denge.md) dosyasında.
 
-Üç boyutlu çizim için [three.js](https://threejs.org) kullanılır (MIT lisansı, `js/vendor/three.LICENSE`). Yazıların harf çizgileri Barlow Condensed yazı tipinden gelir (SIL Open Font License 1.1). Mekan manzaraları ve seyirciler yapay zekayla üretilmiş görsellerdir, ayrıntısı `docs/mekanlar.md` içinde. Müzik ve ses kayıtları `ses/` klasöründedir.
+Üç boyutlu çizim için [three.js](https://threejs.org) kullanılır (MIT lisansı, `js/vendor/three.LICENSE`). Yazıların harf çizgileri Barlow Condensed yazı tipinden gelir (SIL Open Font License 1.1). Mekan manzaraları yapay zekayla üretilmiş görsellerdir, ayrıntısı `docs/mekanlar.md` içinde. Müzik ve ses kayıtları `ses/` klasöründedir.

@@ -240,7 +240,7 @@
     if (big && ++big.t > big.life) big = null; tags = tags.filter((q) => ++q.t < q.b);
     if (s.phase === 'intro' && s.pt === (s.round === 1 ? 82 : 8)) { shout(s.round >= 3 ? 'SON RAUNT' : `${s.round}. RAUNT`, { life: s.round === 1 ? 24 : 84, size: 120 }); EP.audio.play('round'); }
     if (fin && s.phase === 'ko' && s.pt > 80) { fin.t++; const L = s.f[1 - fin.w]; if (fin.t === 1) { big = null; EP.audio.play('react'); V.fx.react(wx(L.x), EP.cast[s.f[0].id].glow, EP.cast[s.f[1].id].glow); } }
-    if (s.phase === 'ko') { const hold = fin ? 200 : 120; if (!s.over && s.pt > 150) { EP.nextRound(s); V.fx.clear(); ghost = [EP.HP, EP.HP]; for (const q of V.actors) { for (const r of q.rib) r.fresh = true; } roundIntro(false); } else if (s.over && s.pt === hold) { if (state.kind === 'demo') tags = [{ i: s.winner, t: 0, a: 0, b: 170, win: 1 }]; winShot(); if (V.arena) V.arena.hype = 2; } else if (s.over && state.kind === 'demo') { if (s.pt > hold + 170 && !busy) wipe(() => { if (state.kind === 'demo' && state.mode === 'fight' && !state.paused) nextDemo(); }); } else if (s.over && s.pt > hold + 70) finish(); }
+    if (s.phase === 'ko') { const hold = fin ? 200 : 120; if (!s.over && s.pt > 150) { EP.nextRound(s); V.fx.clear(); ghost = [EP.HP, EP.HP]; for (const q of V.actors) { for (const r of q.rib) r.fresh = true; } roundIntro(false); } else if (s.over && s.pt === hold) { if (state.kind === 'demo') tags = [{ i: s.winner, t: 0, a: 0, b: 170, win: 1 }]; winShot(); } else if (s.over && state.kind === 'demo') { if (s.pt > hold + 170 && !busy) wipe(() => { if (state.kind === 'demo' && state.mode === 'fight' && !state.paused) nextDemo(); }); } else if (s.over && s.pt > hold + 70) finish(); }
   }
   const won = () => state.kind === 'two' || s.winner === 0;
 

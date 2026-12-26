@@ -1,7 +1,7 @@
 // Müzik ve efekt sesleri. Kayıtlar ses/ klasöründe, alt vuruşlar ve boşluğu dolduran katmanlar kodla üretilir.
 (function (g) {
   const EP = (g.EP = g.EP || {});
-  const WAV = ['yumruk1', 'yumruk2', 'yumruk3', 'yumruk4', 'agir', 'blok', 'savur1', 'savur2', 'yere'], MP3 = ['alev', 'atis', 'dalga', 'gaz', 'kirik', 'ors', 'patlama', 'seyirci', 'simsek', 'super'];
+  const WAV = ['yumruk1', 'yumruk2', 'yumruk3', 'yumruk4', 'agir', 'blok', 'savur1', 'savur2', 'yere'], MP3 = ['alev', 'atis', 'dalga', 'gaz', 'kirik', 'ors', 'patlama', 'simsek', 'super'];
   const SRC = {}; for (const n of WAV) SRC[n] = `ses/${n}.wav`; for (const n of MP3) SRC[n] = `ses/${n}.mp3`;
   // Dövüşçü sesleri: her dövüşçünün tek kaydı var, bölümler [başlangıç, süre] saniye. a saldırı, b ağır saldırı, c savaş narası, h acı, k yıkılış
   const VOX = {
@@ -51,11 +51,11 @@
     step: () => noise(0.05, 420, 120, 0.14), land: () => { noise(0.1, 600, 90, 0.4); sub(0.25, 90, 0.12); }, slam: (p) => { smp('yere', 0.95, { pan: p }); sub(0.9, 75, 0.4); },
     shoot: (p) => smp('atis', 0.65, { pan: p, cut: 1 }), gas: (p) => smp('gaz', 0.6, { pan: p }), fire: (p) => smp('alev', 0.75, { pan: p }), zap: (p) => smp('simsek', 0.55, { pan: p }), ors: (p) => { smp('ors', 0.75, { pan: p }); sub(0.6, 85, 0.4); }, glass: (p) => smp('kirik', 0.75, { pan: p }), wave: (p) => smp('dalga', 0.95, { pan: p }),
     boom: (p) => { smp('patlama', 1.1, { pan: p }); sub(1.1, 70, 1.1); }, beam: (big) => { const d = big ? 1.1 : 0.42; tone(big ? 210 : 420, big ? 70 : 160, d, 'sawtooth', big ? 0.4 : 0.22, 0, 1); tone(big ? 213 : 431, big ? 68 : 150, d, 'square', big ? 0.24 : 0.12, 0, 1); noise(d, 5200, 900, big ? 0.5 : 0.24, 'bandpass', 0, 1.2); smp('simsek', big ? 0.7 : 0.3, { rate: 0.75 }); if (big) sub(1, 90, 1.1); },
-    super: () => { smp('super', 0.85, { wet: 0, cut: 1.2 }); sub(1, 60, 0.9); duck(0.25, 0.9); }, cheer: (v) => smp('seyirci', v || 0.6, { wet: 0 }), ambient: () => {},
+    super: () => { smp('super', 0.85, { wet: 0, cut: 1.2 }); sub(1, 60, 0.9); duck(0.25, 0.9); }, ambient: () => {},
     grab: (p) => { smp('blok', 0.5, { pan: p, rate: 1.4, cut: 0.2 }); smp('savur2', 0.4, { pan: p, rate: 0.8 }); }, power: () => { tone(110, 440, 0.45, 'sawtooth', 0.16, 0, 1); tone(165, 660, 0.45, 'triangle', 0.25, 0, 1); noise(0.4, 500, 5000, 0.16, 'bandpass'); },
     squeak: () => { tone(420, 900, 0.16, 'sine', 0.22); tone(900, 620, 0.2, 'sine', 0.2, 0.14); smp('gaz', 0.35, { rate: 1.5 }); }, react: () => { smp('patlama', 1, { rate: 0.9 }); smp('kirik', 0.8); for (const [i, f] of [196, 294, 392, 587].entries()) tone(f, f, 1.6, 'triangle', 0.16, i * 0.05, 1); duck(0.35, 1.6); },
     ui: () => { noise(0.03, 6000, 3000, 0.1, 'bandpass'); tone(320, 260, 0.05, 'triangle', 0.14); }, pick: () => { smp('blok', 0.4, { rate: 1.5, cut: 0.25 }); tone(130, 130, 0.22, 'sawtooth', 0.1, 0, 1); }, ok: () => { smp('agir', 0.8, { cut: 0.8 }); smp('savur1', 0.5, { rate: 0.8 }); sub(0.8, 80, 0.5); },
-    round: () => { sub(0.9, 70, 0.7); smp('yere', 0.4, { rate: 0.7 }); }, go: () => { smp('ors', 0.6, { rate: 0.8 }); smp('agir', 0.9, { rate: 0.9 }); sub(1, 75, 0.6); }, ko: () => { smp('patlama', 1, { rate: 0.8 }); smp('agir', 1.1, { rate: 0.7 }); smp('seyirci', 0.8, { at: 0.35, wet: 0 }); sub(1.2, 60, 1.4); duck(0.15, 1.6); }, win: () => { smp('seyirci', 0.55, { wet: 0 }); for (const [i, f] of [147, 220, 294, 440].entries()) tone(f, f, 1.4, 'sawtooth', 0.07, i * 0.09, 1); },
+    round: () => { sub(0.9, 70, 0.7); smp('yere', 0.4, { rate: 0.7 }); }, go: () => { smp('ors', 0.6, { rate: 0.8 }); smp('agir', 0.9, { rate: 0.9 }); sub(1, 75, 0.6); }, ko: () => { smp('patlama', 1, { rate: 0.8 }); smp('agir', 1.1, { rate: 0.7 }); sub(1.2, 60, 1.4); duck(0.15, 1.6); }, win: () => { for (const [i, f] of [147, 220, 294, 440].entries()) tone(f, f, 1.4, 'sawtooth', 0.07, i * 0.09, 1); },
   };
   A.play = (n, ...a) => { if (ac && A.on && L[n]) L[n](...a); };
 
@@ -100,7 +100,7 @@
       if (m.slot === 'super') voice(e.i, f, 'c', 0.95, p); else if (m.slot === 'move' && !m.dmg) voice(e.i, f, 'a', 0.4, p, 0.6); else if (m.special || m.throw || m.grab) voice(e.i, f, 'b', 0.62, p, 0.85); else if (m.tier > 1) voice(e.i, f, 'b', 0.55, p, 0.6); else voice(e.i, f, 'a', 0.45, p, 0.3);
     } else if (e.type === 'jump') { rustle(f.id, 1.2, p); footfall(f.id, 1.1); voice(e.i, f, 'a', 0.32, p, 0.35); } else if (e.type === 'land') { rustle(f.id, 1, p); footfall(f.id, 1.3); } else if (e.type === 'thud') rustle(f.id, 1.8, p); else if (e.type === 'block') rustle(f.id, 1, p);
     switch (e.type) {
-      case 'hit': { const sp = e.m.slot === 'super'; if (e.m.slot === 'proj' && e.dmg < 20) break; A.play(sp ? 'massive' : e.heavy ? 'heavy' : e.m.tier > 1 ? 'mid' : 'jab', p); const id = f.id; if (e.m.special || e.m.el) A.play({ H: 'fire', O: 'gas', Cl: 'gas', Na: 'zap', Fe: 'ors', Ne: 'zap', C: 'mid', He: 'gas' }[id], p); if (e.combo === 4 || e.combo === 7) A.play('cheer', 0.3); const D = s.f[e.d]; rustle(D.id, e.heavy ? 1.6 : 1, p); voice(e.d, D, 'h', e.heavy ? 0.7 : 0.55, p, e.heavy || sp ? 1 : e.combo > 2 ? 0.35 : 0.6); break; }
+      case 'hit': { const sp = e.m.slot === 'super'; if (e.m.slot === 'proj' && e.dmg < 20) break; A.play(sp ? 'massive' : e.heavy ? 'heavy' : e.m.tier > 1 ? 'mid' : 'jab', p); const id = f.id; if (e.m.special || e.m.el) A.play({ H: 'fire', O: 'gas', Cl: 'gas', Na: 'zap', Fe: 'ors', Ne: 'zap', C: 'mid', He: 'gas' }[id], p); const D = s.f[e.d]; rustle(D.id, e.heavy ? 1.6 : 1, p); voice(e.d, D, 'h', e.heavy ? 0.7 : 0.55, p, e.heavy || sp ? 1 : e.combo > 2 ? 0.35 : 0.6); break; }
       case 'block': A.play('block', p); break; case 'armor': A.play('ors', p); break; case 'jump': A.play('whiff', p); break; case 'land': A.play('land', p); break; case 'thud': A.play('slam', p); break;
       case 'shoot': A.play(e.k === 'cloud' ? 'gas' : 'shoot', p); if (e.k === 'electron') A.play('zap', p); break;
       case 'grab': A.play('grab', p); break; case 'absorb': case 'ozoneblock': A.play('zap', p); A.play('power'); break; case 'buff': case 'steal': A.play('power'); break;

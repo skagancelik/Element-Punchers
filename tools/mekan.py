@@ -1,6 +1,6 @@
-"""Üretilmiş manzara, zemin, seyirci ve eşya görsellerini oyunun okuduğu js/mekan/<ad>.js dosyalarına çevirir.
+"""Üretilmiş manzara, zemin ve eşya görsellerini oyunun okuduğu js/mekan/<ad>.js dosyalarına çevirir.
 Kullanım: python3 tools/mekan.py <görsel klasörü>
-Klasörde her mekan için <ad>.png (manzara), z-<ad>.png (zemin), s-<ad>-1.png ve s-<ad>-2.png (seyirci),
+Klasörde her mekan için <ad>.png (manzara), z-<ad>.png (zemin),
 varsa p-<ad>.png (eşya) ve u-<ad>.png (balon, paraşüt, tekne) bulunur. Adımlar docs/mekanlar.md içinde."""
 import base64, io, json, pathlib, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -9,7 +9,6 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
 SRC, OUT = pathlib.Path(sys.argv[1]), pathlib.Path(__file__).parent.parent / 'js' / 'mekan'
-CW, CH, PAY = 256, 512, 6  # seyirci hücresi ve alttaki boşluk
 
 
 def uri(im, q):
@@ -17,14 +16,9 @@ def uri(im, q):
     return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
 
 
-def cutouts(path, small, rows=1, want=0):
+def cutouts(path, small, rows=1):
     """Saydam yapraktaki parçaları ayırır, kenarı temizler, saydam bölgeye komşu rengi yayar."""
     a = np.array(Image.open(path).convert('RGBA')); al = a[..., 3]
-    for _ in range(8 if want else 0):  # birbirine değen iki figürü en ince yerinden ayırır
-        m = al[::2, ::2] > 140; q, _n = nd.label(nd.binary_dilation(nd.binary_opening(m), iterations=2)); B = [o for o in nd.find_objects(q) if o[0].stop - o[0].start > 0.3 * q.shape[0] / rows]
-        if len(B) >= want: break
-        h = [o[0].stop - o[0].start for o in B]; w = [o[1].stop - o[1].start for o in B]; ax = 0 if max(h) > 1.4 * np.median(h) else 1; o = B[int(np.argmax(h if ax == 0 else w))]
-        v = m[o].sum(1 - ax); c = len(v) // 3 + int(np.argmin(v[len(v) // 3:-(len(v) // 3)])); c = 2 * (o[ax].start + c); r = [slice(o[0].start * 2, o[0].stop * 2), slice(o[1].start * 2, o[1].stop * 2)]; r[ax] = slice(c - 6, c + 6); al[tuple(r)] = 0
     lab, n = nd.label(nd.binary_dilation(nd.binary_opening(al[::2, ::2] > 140), iterations=2)); out = []
     A = nd.sum(lab > 0, lab, range(1, n + 1)); C = np.array(nd.center_of_mass(lab > 0, lab, range(1, n + 1))); tall = np.array([q[0].stop - q[0].start for q in nd.find_objects(lab)]); ok = (A > small / 4) & (tall > 0.3 * lab.shape[0] / rows); big = np.nonzero(ok)[0]
     for i in range(n):  # çanta askısı gibi kopuk parçalar en yakın figüre katılır
@@ -42,21 +36,6 @@ def shrink(im, w, h):
     """Renk ve saydamlığı ayrı küçültür, kenarda koyu çizgi kalmaz."""
     r, g, b, al = im.split(); rgb = Image.merge('RGB', (r, g, b)).resize((w, h), Image.LANCZOS)
     rgb.putalpha(al.resize((w, h), Image.LANCZOS)); return rgb
-
-
-def crowd(ad):
-    """16 kişi, üç sıra: sağa bakan sakin, sağa bakan coşkulu, karşıya bakan sakin. Sola bakış oyunda aynalanır."""
-    sheet = Image.new('RGBA', (CW * 16, CH * 3))
-    for n in (1, 2):
-        L = sorted(cutouts(SRC / f's-{ad}-{n}.png', 6000, 3, 24), key=lambda q: q[0] + q[2].height); assert len(L) == 24, (ad, n, len(L))
-        rows = [sorted(L[r * 8:r * 8 + 8], key=lambda q: q[1]) for r in range(3)]; H = [np.array([q[2].height for q in R]) for R in rows]
-        k0 = min(440 / np.percentile(H[0], 80), (CH - PAY - 4) / max(H[0].max(), H[1].max())); K = [k0, k0, k0 * H[0].mean() / H[2].mean()]
-        for row, R in enumerate(rows):
-            for i, (_, _, im) in enumerate(R):
-                k = min(K[row], (CW - 2) / im.width); al = np.array(im)[..., 3]; feet = np.nonzero(al[int(al.shape[0] * 0.93):].max(0) > 120)[0]; fx = (feet[0] + feet[-1]) / 2 * k
-                p = shrink(im, max(1, round(im.width * k)), max(1, round(im.height * k))); x = int(round(min(max(CW / 2 - fx, 1), CW - 1 - p.width)))
-                cell = Image.new('RGBA', (CW, CH)); cell.paste(p, (max(0, x), CH - PAY - p.height)); sheet.paste(cell, (((n - 1) * 8 + i) * CW, row * CH))
-    return sheet
 
 
 def spans(v, gap):
@@ -127,7 +106,7 @@ def tile(path):
 
 
 def build(q):
-    i, ad = q; D = dict(**view(ad), zemin=uri(tile(SRC / f'z-{ad}.png'), 76), seyirci=uri(bleed(crowd(ad)), 84), esya=props(ad), ucan=flyers(ad))
+    i, ad = q; D = dict(**view(ad), zemin=uri(tile(SRC / f'z-{ad}.png'), 76), esya=props(ad), ucan=flyers(ad))
     f = OUT / f'{ad}.js'; f.write_text(f'// tools/mekan.py üretti, elle değiştirme.\n(globalThis.EP = globalThis.EP || {{}}).mekan = Object.assign(EP.mekan || {{}}, {{ {i}: {json.dumps(D)} }});\n'); return ad, f.stat().st_size // 1024
 
 

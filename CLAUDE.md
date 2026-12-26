@@ -12,6 +12,7 @@ Elementlerin dövüştüğü tarayıcı oyunu. Dövüş yandan görülür ve iki
 - Can herkeste eşit. Bir hamle her rakibe aynı hasarı verir, element eşleşmesi yalnızca görüntüyü değiştirir. Testler bunu denetler.
 - Boş yuvalar bilerek boştur: Klor, Sodyum ve Helyum'da hava savar, Demir'de uzaktan atış yok.
 - Sıcaklık mekaniği ilk sürümde yok.
+- Mekanlarda seyirci yoktur. Düz görselden yapılan insanlar kartondan kesilmiş gibi durduğu için kaldırıldı, geri konmaz.
 
 ## Dosyalar
 
@@ -26,7 +27,7 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 - `js/skin.js`: iki tonlu çizim gölgesi, kontur ve boyalı dokuyu gövdeye giydiren kod. Yüz tek görünüşten (55 derece) aynalanarak giydirilir, saçın rengi ve telleri perçem koordinatından (`hv`) hesaplanır. Ağın bağlama duruşu ya da `EP.SHEET` değişirse dokular kayar, kalıpların yeniden boyanması gerekir.
 - `js/cloth.js`: canlanan etek ve palto (`EP.Skirt`), saç tutamı ve kuşak (`EP.Strand`).
 - `js/doku/`: üretilmiş dosyalar, elle değiştirilmez. `<simge>.js` gövde, `<simge>_yuz.js` yüz, `portre.js` seçim ekranı portreleri. `tools/kalip.js`, `tools/hizala.py`, `tools/doku.py` ve `tools/portre.py` üretir.
-- `js/arena.js`: mekan araçları. `vista` manzara (kara, akan gökyüzü, kıpırdayan su ve ağaç), `movers` balon, paraşüt ve tekne, `birds` kuş, `floor` fotoğraf zemin (`amt` sıfırsa ayna çizimi yapılmaz), `crowd` dövüşün olduğu yere dönen seyirci, `props` eşya, `mist` sis. `EP.mekanYukle(i)` resimleri gerektiğinde yükler. `js/mekanlar.js`: dört mekan, Kapadokya, Pamukkale, İstanbul Boğazı ve Efes. Her birinin `haze` alanı arka planı orta tona çeker, açık ve koyu dövüşçü böyle öne çıkar.
+- `js/arena.js`: mekan araçları. `vista` manzara (kara, akan gökyüzü, kıpırdayan su ve ağaç), `movers` balon, paraşüt ve tekne, `birds` kuş, `leaves` yaprak, `traffic` köprü ışıkları, `floor` fotoğraf zemin (`amt` sıfırsa ayna çizimi yapılmaz), `props` eşya, `mist` sis. `EP.mekanYukle(i)` resimleri gerektiğinde yükler. `js/mekanlar.js`: dört mekan, Kapadokya, Pamukkale, İstanbul Boğazı ve Efes. Her birinin `haze` alanı arka planı orta tona çeker, açık ve koyu dövüşçü böyle öne çıkar.
 - `js/mekan/`: üretilmiş dosyalar, elle değiştirilmez. `tools/mekan.py` üretir. Her mekan gerçekte durulabilen bir noktadan ve haritadaki yönüyle görünür, birlikte görünemeyecek yapılar yan yana konmaz. Bakış noktaları ve adımlar `docs/mekanlar.md` içinde.
 - `js/yazi.js`: gerçek kalınlığı ve pahı olan üç boyutlu yazı, `#yazi` tuvaline çizilir. Harf çizgileri `js/harf.js` içinde, `tools/harf.py` üretir. Yazının arkasına fon ya da şerit konmaz.
 - `js/gosterge.js`: üç boyutlu gösterge takımı. `plane` levha düzlemi, `slab` kalın levha, `text` yazıyı `yazi.js`e verir. Yerleşim `main.js` içindeki `side` işlevinde.

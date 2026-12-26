@@ -1,6 +1,6 @@
 # Mekanlar
 
-Her mekan, gerçekte durulabilen tek bir noktadan ve haritadaki yönüyle görünür. Yön ve uzaklıklar OpenStreetMap verisinden ölçüldü, yapıların görünüşü gerçek fotoğraflardan kontrol edildi. Fotoğraflar yalnızca bakmak için kullanıldı, oyunda yer almaz. Oyundaki manzara, zemin, seyirci, balon, paraşüt ve tekneler yapay zekayla üretilmiş görsellerdir. Seyirciler gerçek kişiler değildir.
+Her mekan, gerçekte durulabilen tek bir noktadan ve haritadaki yönüyle görünür. Yön ve uzaklıklar OpenStreetMap verisinden ölçüldü, yapıların görünüşü gerçek fotoğraflardan kontrol edildi. Fotoğraflar yalnızca bakmak için kullanıldı, oyunda yer almaz. Oyundaki manzara, zemin, balon, paraşüt ve tekneler yapay zekayla üretilmiş görsellerdir.
 
 | Mekan | Durulan yer | Yön | Görünenler | Görünmemesi gerekenler |
 | --- | --- | --- | --- | --- |
@@ -15,12 +15,12 @@ Bakılan sayfalar: [Göreme](https://en.wikipedia.org/wiki/Göreme), [Kapadokya]
 
 - `vista` manzarayı üç katmandan çizer: kara, arkasında akan gökyüzü, suyu ve ağaçları kıpırdatan maske.
 - `movers` balon, yamaç paraşütü ve tekneleri gezdirir. Konumları panoramanın 0 ile 1 arasındaki ölçüsündedir.
-- `birds` kanat çırpan kuşlardır.
-- `crowd` içinde herkes dövüşün olduğu yere döner. Yaprakta üç duruş vardır: sağa bakan sakin, sağa bakan coşkulu, karşıya bakan. Sola bakış aynalanır.
+- `birds` kanat çırpan kuşlar, `leaves` savrulan yapraklar, `traffic` köprüdeki araç ışıklarıdır. `vista` içindeki `sh` gezinen bulut gölgesinin gücüdür.
+- Her mekanda üç dört hareket yeter, daha fazlası dövüşten göz çalar.
 
 ## Yeniden üretmek
 
 1. Kaynak görseller ve istemler proje dosyalarında `gorseller/mekanlar-2/` içindedir, zemin ve eşya görselleri `gorseller/mekanlar/` içindedir.
-2. Hepsi `tools/mekan.py` dosyasının başındaki adlarla tek klasöre konur: `<ad>.png` manzara, `z-<ad>.png` zemin, `s-<ad>-1.png` ve `s-<ad>-2.png` seyirci, `p-<ad>.png` eşya, `u-<ad>.png` uçan ya da yüzen parçalar. Manzarada balon, tekne ve kuş bulunmaz, onlar ayrı gezer.
+2. Hepsi `tools/mekan.py` dosyasının başındaki adlarla tek klasöre konur: `<ad>.png` manzara, `z-<ad>.png` zemin, `p-<ad>.png` eşya, `u-<ad>.png` uçan ya da yüzen parçalar. Manzarada balon, tekne ve kuş bulunmaz, onlar ayrı gezer.
 3. `python3 tools/mekan.py <klasör>` çalıştırılır, `js/mekan/<ad>.js` dosyalarını yazar.
 4. Yerleşim ve renk `js/mekanlar.js` içindedir. Dövüşçünün arka plandan ayrıldığına ekran görüntüsünde bakılır.
