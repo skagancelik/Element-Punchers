@@ -148,7 +148,7 @@
         const put = (p, age, s, a) => { if (i >= N) return; aP.setXYZ(i, p.x - p.vx * geri, p.y - p.vy * geri, p.z - p.vz * geri); const st = p.st || 1; aV.setXYZ(i, p.vx * st, p.vy * st, p.vz * st); const f = p.k === 2 || p.k === 5 || p.k === 7 || p.k === 8 || p.k === 3 || p.k === 6 || p.k === 9 || p.k === 4 ? 1 : a; aC.setXYZW(i, p.c[0] * f, p.c[1] * f, p.c[2] * f, a * (f === 1 ? 1 : 1)); aS.setXYZW(i, s, p.rot, p.k, age); i++; };
         // duman önce, ışıyanlar sonra
         for (const w of [0, 1]) for (const p of P) { if ((p.k === 2 || p.k === 8 || p.k === 5) === !w) { const k = Math.max(0, p.t - geri) / p.life, e = 1 - Math.pow(1 - k, 2.4); put(p, k, p.s1 == null ? p.s * (p.k === 5 ? 1 : 1 - k * 0.5) : p.s + (p.s1 - p.s) * e, p.a * (p.k === 2 ? Math.min(1, k * 7) * Math.pow(1 - k, 1.2) : Math.pow(1 - k, p.k === 5 ? 0.3 : 0.8))); } } for (const p of one) put(p, p.age, p.s, p.a);
-        G.instanceCount = i; for (const a of [aP, aV, aC, aS]) { a.needsUpdate = true; a.updateRange.offset = 0; a.updateRange.count = i * a.itemSize; }
+        G.instanceCount = i; for (const a of [aP, aV, aC, aS]) { a.needsUpdate = true; a.updateRange.offset = 0; a.clearUpdateRanges(); a.addUpdateRange(0, i * a.itemSize); }
       },
       // motor olayları
       on(s, e) {

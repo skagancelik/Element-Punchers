@@ -2,7 +2,10 @@
 // Dövüşçü hem açık hem koyu renkli olabildiği için arkaları orta tonda tutulur, haze bunu ayarlar: [renk, güç].
 (function (g) {
   const EP = (g.EP = g.EP || {}), T = g.THREE; if (!T) return;
-  const { rnd, std, glow, Kit, floor, vista, movers, birds, leaves, traffic, props, mist, points } = EP.build, PI = Math.PI;
+  const { rnd, std, glow, Kit, floor, vista, movers, birds, leaves, traffic, props, mist, points, lazyTex } = EP.build, { isik, kaya, su, agac } = EP.sahne, PI = Math.PI;
+
+  // Ağlı parçalar mekan dosyası gelince eklenir
+  const ag = (i, G, fn) => EP.mekanYukle(i).then(() => { if (!G.userData.dead) G.userData.ekle(fn(EP.mekan[i].ag)); }, () => {});
 
   EP.stages = [
     { name: 'Kapadokya', song: 2, key: '#ffe0bd', keyI: 2.9, rimA: '#ffc890', rimB: '#a9b8ff', hemi: ['#d8cfe0', '#9a7a5c', 0.9], fog: ['#c9a99c', 0.006], haze: ['#5a4a62', 0.2], grade: { tint: [1.02, 1, 0.99], lift: [0.004, 0.002, 0.005], sat: 1.12 },
@@ -20,13 +23,22 @@
       },
       env: [['#8d8088'], ['#fff0dc', 6, -3, 7, 5, 6, 4], ['#ffb27a', 6, 7, 2, -4, 5, 5], ['#aebcff', 4, -7, 3, -3, 4, 6], ['#8a6a50', 1, 0, -5, 0, 14, 14]] },
 
-    { name: 'Pamukkale', song: 0, key: '#fff0dc', keyI: 2.7, rimA: '#ffd9a6', rimB: '#8fdcff', hemi: ['#bcd6ee', '#8a969c', 0.85], fog: ['#a9b2c4', 0.006], haze: ['#35566f', 0.34], grade: { tint: [1, 1, 1.01], lift: [0.002, 0.004, 0.006], sat: 1.14 },
+    { name: 'Pamukkale', song: 0, key: '#fff0dc', keyI: 2.7, rimA: '#ffd9a6', rimB: '#8fdcff', hemi: ['#bcd6ee', '#8a969c', 0.85], fog: ['#a9b2c4', 0.006], haze: ['#5d7890', 0.14], grade: { tint: [1, 1, 1.01], lift: [0.002, 0.004, 0.006], sat: 1.14 },
+      kam: 0.55,
       build(G) {
-        const far = vista(1, { ang: 0.98, hz: 0.34, k: [0.74, 0.75, 0.78], c: '#7d9cc4', top: 0.44, wv: 0.035, gl: 0.5, sk: 0.06, sh: 0.3 }); far.userData.air = [0.55, 0.66, 0.82];
-        movers(1, far, [{ n: 3, h: 0.06, y: 0.64, sp: -0.004, air: 0.35 }, { n: 1, h: 0.075, y: 0.58, sp: 0.005, air: 0.3 }, { n: 4, h: 0.1, y: 0.62, sp: 0.0075, air: 0.16 }, { n: 0, h: 0.14, y: 0.55, sp: -0.011, air: 0.05 }, { n: 2, h: 0.19, y: 0.5, sp: 0.015, air: 0 }].map((q) => Object.assign({ x0: 0.42, x1: 1.12, bob: 0.02, sway: 0.012, near: q.h, turn: 1, face: 1, bank: 0.09, rise: -0.04 }, q)), [0.86, 0.87, 0.92]);
-        G.add(far, floor(1, { size: 5.2, amt: 0.55, z: [-13, 7], fade: [-7.2, -10.5], k: 0.66, c: '#b5b4a4', surf: 'float wt=smoothstep(.02,.13,t.b-t.r+.02*n); fRo=mix(.62,.06,wt); fRe=mix(.25,.95,wt); fH=mix(ly*.05,.0016*sin(p.x*9.+uT*1.7+4.*vn(p*2.+uT*.3)),wt); t=mix(t,t*vec3(.62,.86,.95),wt); fEm=vec3(.1,.3,.35)*wt*pow(vn(vec3(p.xz*5.,uT*.8)),5.)*.4;' }));
-        G.add(birds({ n: 5, col: '#e6e8ec', tip: '#8a929c', s: 0.2, w: 14, y: [3, 5], z: [-18, -10], r: 5 }));
-        G.add(mist('#dff2fa', 0.13, 60, 1.6, 0, 0.7, -7.2, 1.6), points(140, { w: 26, h: 6, z0: -9, z1: 2, c: '#dff6ff', k: 0.4, s: 0.018, vy: 0.22 }));
+        const I = isik({ gunY: [-0.5, 0.62, 0.55], gunR: '#ffe9c8', gunK: 1.08, gokR: '#a9c4e4', gokK: 0.36, yerR: '#ffe6c4', yerK: 0.2, sis: '#8fa9c8', sisK: 0.0042 }), rep = { s: T.RepeatWrapping, t: T.RepeatWrapping, an: 8 };
+        const far = vista(1, { R: 160, ang: 1.15, hz: 0.368, k: [0.8, 0.82, 0.86], c: '#7d9cc4', sk: 0.05, sh: 0.2 }); far.userData.air = [0.5, 0.62, 0.82];
+        movers(1, far, [{ n: 3, h: 0.05, y: 0.64, sp: -0.004, air: 0.35 }, { n: 1, h: 0.065, y: 0.58, sp: 0.005, air: 0.3 }, { n: 4, h: 0.085, y: 0.66, sp: 0.0075, air: 0.16 }, { n: 0, h: 0.12, y: 0.6, sp: -0.011, air: 0.05 }].map((q) => Object.assign({ x0: 0.3, x1: 1.12, bob: 0.02, sway: 0.012, near: q.h, turn: 1, face: 1, bank: 0.09, rise: -0.04 }, q)), [0.86, 0.87, 0.92]);
+        ag(1, G, (A) => {
+          const R = new T.Mesh(A.kaya, kaya({ isik: I, map: lazyTex(1, 'kaya', '#d0c8b8', rep), nor: lazyTex(1, 'kayaN', '#8080ff', Object.assign({ veri: 1 }, rep)), olcek: 0.42, orta: 0.62, puruz: 0.75, boya: `c=mix(vec3(.72,.69,.63),c,.62); float lk=X.w*(.75+.5*vn(vec3(W.x*1.3-W.z*.9,W.y*.35,2.))); c=mix(c*vec3(1.02,1.,.96),c*vec3(.95,.76,.52),clamp(lk,0.,1.)*.85); c=mix(c,c*vec3(.86,.93,.93),X.z*.6); yas=X.z;` }));
+          const S = new T.Mesh(A.su, su({ isik: I, far, sig: '#c4efe2', der: '#55bdb8', dalga: 2.6, boy: 0.013 })); S.renderOrder = 7; return [R, S, agac(1, lazyTex(1, 'esya', '#000000', { clear: 1, an: 4 }), { list: EP.mekan[1].agac, isik: I, renk: [0.72, 0.74, 0.72] })];
+        });
+        // ahşap dövüş platformu: ziyaretçi yolunun ucunda, havuzların üstünde kazıklara oturur
+        const k = new Kit(), tahta = std({ color: 0x6f5b49, roughness: 0.85, metalness: 0 }), koyu = std({ color: 0x4b3d32, roughness: 0.9, metalness: 0 }), ip = std({ color: 0xa08a66, roughness: 0.95, metalness: 0 });
+        G.add(far, floor(1, { size: 1.8, dik: 1, amt: 0, z: [-3.3, 7], k: 0.78, c: '#7d6a58', surf: 'fRo=.88-.3*ly; fH=ly*.03;' }));
+        k.box(tahta, 60, 0.05, 0.24, 0, 0.012, -3.24); k.box(koyu, 60, 0.3, 0.1, 0, -0.18, -3.3); for (let i = -10; i <= 10; i++) { const x = i * 2.9 + 1.45; k.cyl(tahta, 0.06, 0.068, 1.02, x, 0.5, -3.2, 0, 0, 0, 10); k.cyl(koyu, 0.066, 0.06, 0.04, x, 1.02, -3.2, 0, 0, 0, 10); k.cyl(koyu, 0.1, 0.1, 2.4, x, -1.3, -3.3, 0, 0, 0, 10); for (const y of [0.5, 0.88]) k.pipe(ip, [0, 1, 2, 3, 4].map((q) => [x + q * 0.725, y - 0.11 * Math.sin((q * PI) / 4), -3.2]), 0.016, 10); }
+        k.build(G, true);
+        G.add(birds({ n: 5, col: '#e6e8ec', tip: '#8a929c', s: 0.2, w: 14, y: [3, 5], z: [-18, -10], r: 5 }), points(100, { w: 26, h: 6, z0: -9, z1: 2, c: '#dff6ff', k: 0.4, s: 0.016, vy: 0.22 }));
       },
       env: [['#7f93ac'], ['#fff6ea', 6, -3, 7, 5, 6, 4], ['#9fdcff', 5, 7, 2, -4, 5, 5], ['#ffd0a0', 6, -7, 2.5, -3, 4, 6], ['#7fa0a8', 1.4, 0, -5, 0, 14, 14]] },
 

@@ -53,7 +53,7 @@
   const pass = (frag, u) => new T.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: u, vertexShader: 'varying vec2 u; void main(){ u=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'varying vec2 u;\n' + frag });
   V.init = function (canvas) {
     R = V.R = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.info.autoReset = true; R.outputColorSpace = T.LinearSRGBColorSpace; R.toneMapping = T.NoToneMapping;
-    scene = V.scene = new T.Scene(); cam = V.cam = new T.PerspectiveCamera(30, 16 / 9, 0.1, 200); vcam = new T.PerspectiveCamera();
+    scene = V.scene = new T.Scene(); cam = V.cam = new T.PerspectiveCamera(30, 16 / 9, 0.1, 420); vcam = new T.PerspectiveCamera();
     key = new T.DirectionalLight(0xffffff, 3); key.castShadow = true; key.shadow.mapSize.set(1536, 1536); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.05; key.shadow.radius = 3; Object.assign(key.shadow.camera, { left: -6.5, right: 6.5, top: 5, bottom: -3, near: 0.5, far: 24 }); scene.add(key, key.target); rimA = new T.DirectionalLight(0xffffff, 3); rimB = new T.DirectionalLight(0xffffff, 3); scene.add(rimA, rimA.target, rimB, rimB.target); hemi = new T.HemisphereLight(0xffffff, 0x222222, 0.5); scene.add(hemi);
     refl = new T.WebGLRenderTarget(16, 16, { type: T.HalfFloatType });
     const t = () => ({ value: null });
@@ -101,7 +101,7 @@
   V.kick = (shake, punch, ab) => { if (calm) { shake *= 0.15; punch = 0; ab = 0; } K.shake = Math.max(K.shake, shake); K.punch = Math.max(K.punch, punch || 0); K.ab = Math.max(K.ab, ab || 0); };
   function follow(s) { // yandan görünüş: iki dövüşçüyü kadrajda tutar
     const a = s.f[0], b = s.f[1], x0 = wx(a.x), x1 = wx(b.x), ya = a.y > 400 ? 0 : a.y * PX, yb = b.y > 400 ? 0 : b.y * PX, ust = (f, y) => (f.y > 0 && f.y <= 400 && f.vy > 0 ? y + Math.min(0.5, f.vy * PX * 4) : y), up = Math.max(ust(a, ya), ust(b, yb)), d = Math.abs(x0 - x1), asp = cam.aspect, vw = Math.max(d + 2.4, 4.8, V.dokun ? 1.5 * (d + 1.1) : 0), vh = Math.max(vw / asp, 2.8 + Math.max(0, up - 0.3) * 1.05), z = vh / 2 / Math.tan((28 * Math.PI) / 360), half = (vh * asp) / 2, lim = Math.max(0, (V.dokun ? 10.3 : 9.6) - half), m = clamp((x0 + x1) / 2, -lim, lim);
-    G.x = m * 0.94; G.tx = m; G.y = vh * 0.5 - 0.12; G.ty = vh * 0.5 - 0.34; // zıplayan ya da havaya savrulan dövüşçünün başı kadrajda kalır
+    G.x = m * 0.94; G.tx = m; G.y = vh * 0.5 - 0.12 + ((arena && arena.D.kam) || 0); G.ty = vh * 0.5 - 0.34; // zıplayan ya da havaya savrulan dövüşçünün başı kadrajda kalır
     G.z = z; G.fov = 28; G.tz = 0; if (asp < 1.15) { G.fov = 44; G.z = Math.max(d + 1.5, 3.7) / asp / 2 / Math.tan((22 * Math.PI) / 180); G.y = 1.6; G.ty = 0.5 + up * 0.3; } G.roll = 0; return G;
   }
   V.follow = follow;
@@ -115,7 +115,7 @@
   V.snap = (q) => { for (const n in q) if (n in K) K[n] = q[n]; K.cut = null; K.ret = 0; };
 
   function mirror() { // zemin yansıması
-    const p = cam.position; vcam.position.set(p.x, -p.y, p.z); const d = v3(0, 0, -1).applyQuaternion(cam.quaternion); const u = v3(0, 1, 0).applyQuaternion(cam.quaternion); vcam.up.set(u.x, -u.y, u.z); vcam.lookAt(p.x + d.x, -(p.y + d.y), p.z + d.z); vcam.far = 200; vcam.near = 0.1; vcam.updateMatrixWorld(); vcam.projectionMatrix.copy(cam.projectionMatrix);
+    const p = cam.position; vcam.position.set(p.x, -p.y, p.z); const d = v3(0, 0, -1).applyQuaternion(cam.quaternion); const u = v3(0, 1, 0).applyQuaternion(cam.quaternion); vcam.up.set(u.x, -u.y, u.z); vcam.lookAt(p.x + d.x, -(p.y + d.y), p.z + d.z); vcam.far = 420; vcam.near = 0.1; vcam.updateMatrixWorld(); vcam.projectionMatrix.copy(cam.projectionMatrix);
     const m = arena.ground.material.U.uRM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1); m.multiply(vcam.projectionMatrix).multiply(vcam.matrixWorldInverse);
     const pl = new T.Plane(v3(0, 1, 0), 0.0).applyMatrix4(vcam.matrixWorldInverse), cp = new T.Vector4(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant), P = vcam.projectionMatrix, q = new T.Vector4((Math.sign(cp.x) + P.elements[8]) / P.elements[0], (Math.sign(cp.y) + P.elements[9]) / P.elements[5], -1, (1 + P.elements[10]) / P.elements[14]); cp.multiplyScalar(2 / cp.dot(q)); P.elements[2] = cp.x; P.elements[6] = cp.y; P.elements[10] = cp.z + 1 - 0.003; P.elements[14] = cp.w;
     arena.ground.visible = false; const sm = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setRenderTarget(refl); R.clear(); R.render(scene, vcam); R.shadowMap.autoUpdate = sm; arena.ground.visible = true; arena.ground.material.U.uRefl.value = refl.texture;
