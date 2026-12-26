@@ -3,14 +3,14 @@
   const EP = (g.EP = g.EP || {});
   const B = EP.B;
   const LV = [
-    { react: 26, block: 0.25, act: 0.45, anti: 0.15, combo: 0.15, sup: 0.3, idle: 26, learn: 0.25, punish: 0.2 },
-    { react: 16, block: 0.55, act: 0.7, anti: 0.45, combo: 0.5, sup: 0.6, idle: 12, learn: 0.95, punish: 0.7 },
-    { react: 10, block: 0.78, act: 0.92, anti: 0.75, combo: 0.85, sup: 0.95, idle: 4, learn: 1, punish: 0.9 },
+    { react: 26, block: 0.25, act: 0.45, anti: 0.15, combo: 0.15, sup: 0.3, idle: 26, learn: 0.25, punish: 0.2, tut: 0.04, dal: 0.2 },
+    { react: 16, block: 0.55, act: 0.7, anti: 0.45, combo: 0.5, sup: 0.6, idle: 12, learn: 0.95, punish: 0.7, tut: 0.1, dal: 0.4 },
+    { react: 10, block: 0.78, act: 0.92, anti: 0.75, combo: 0.85, sup: 0.95, idle: 4, learn: 1, punish: 0.9, tut: 0.17, dal: 0.55 },
   ];
   // Her dövüşçünün sevdiği mesafe ve uzaktan yaptığı iş
   const STYLE = {
     C: { range: 230, far: 0.5, rush: 0.45 }, H: { range: 150, far: 0.3, rush: 0.7 }, O: { range: 120, far: 0.35, rush: 0.7 },
-    Cl: { range: 280, far: 0.8, rush: 0.25 }, Na: { range: 260, far: 0.55, rush: 0.5 }, Fe: { range: 110, far: 0, rush: 0.8 },
+    Cl: { range: 280, far: 0.8, rush: 0.25 }, Na: { range: 260, far: 0.55, rush: 0.5 }, Fe: { range: 110, far: 0.3, rush: 0.8 },
     He: { range: 300, far: 0.6, rush: 0.3 }, Ne: { range: 330, far: 0.55, rush: 0.3 },
   };
 
@@ -38,6 +38,9 @@
         press(m, mv[k].charge ? 6 + Math.floor(rnd() * 40) : 3);
       };
 
+      // Rakibin tepesinde ya da rakip kendi tepesindeyken: üstteki basar ya da fırlatır, alttaki yakalamaya çalışır
+      if (f.st === 'tepe') { if (f.t === 12 + Math.round(L.react * 0.6)) press(rnd() < 0.4 ? B.BOND : rnd() < 0.7 ? B.K : B.U | fw, 2); const c = q[0]; if (!c) return 0; if (--c[1] <= 0) q.shift(); return c[0]; }
+      if (o.st === 'tepe' && o.t === 6 + Math.round(L.react * 0.7) && (EP.isFree(f) || f.st === 'block')) { if (rnd() < 0.2 + L.block * 0.7) press(B.BOND, 3); else q = [[B.U | bk, 4]]; }
       // yakalanınca kurtulmayı dene
       if (f.st === 'held') { if (f.t === 4 && rnd() < L.block * 0.35) press(B.E | B.P, 3); }
       // isabet ettiyse zincirle
@@ -47,7 +50,7 @@
           const hit = o.st === 'hit' || o.st === 'launched';
           if (hit && f.bar >= 100 && rnd() < L.sup && f.id !== 'He') slot('super');
           else if (f.move.tier === 1) press(rnd() < 0.5 ? B.K : B.P, 2);
-          else if (f.move.tier === 2 || f.move.tier === 3) slot(hit ? (['Fe', 'He', 'Ne', 'Cl'].includes(f.id) ? 'sig' : 'move') : rnd() < 0.5 && mv.bond.grab ? 'bond' : 'sig');
+          else if (f.move.tier === 2 || f.move.tier === 3) slot(hit ? (['He', 'Ne', 'Cl'].includes(f.id) ? 'sig' : 'move') : rnd() < 0.5 ? 'bond' : 'sig');
         }
       }
       if (f.st !== 'attack') conf = 0;
@@ -57,7 +60,7 @@
       function punish() {
         const c = [], N = EP.kit[f.id], add = (m, go, d) => { if (!m || (!m.box && !m.proj) || m.charge && m.proj) return; const run = m.slide ? m.slide * Math.min(m.a, 9) : 0, way = m.proj ? 330 : m.box[1] * (m.special ? 1 : EP.stats[f.id].reach) + 20, t = m.s + 2 + (m.proj ? (dist - 46) / EP.projs[m.proj].vx : run ? Math.max(0, dist - way) / m.slide : 0); if (dist < way + run && t < rem) c.push([d, go]); };
         if (f.bar >= 100) add(mv.super, () => slot('super'), 200);
-        add(mv.sig, () => slot('sig'), mv.sig.proj ? 40 : 85); if (!mv.move.buff) add(mv.move, () => slot('move'), 66); if (mv.bond.grab && o.y <= 0) add(mv.bond, () => slot('bond'), 100); if (o.y > 20 && mv.anti && dist < 85) c.push([90, () => slot('anti')]);
+        add(mv.sig, () => slot('sig'), mv.sig.proj ? 40 : 69); add(mv.move, () => slot('move'), 66); if (o.y <= 0) add(mv.bond, () => slot('bond'), 100); if (o.y > 20 && mv.anti && dist < 85) c.push([90, () => slot('anti')]);
         add(N.E, () => press(B.E, 2), 74); add(N.K, () => press(B.K, 2), 60); add(N.cK, () => press(B.D | B.K, 2), 50); add(N.P, () => press(B.P, 2), 32);
         if (!c.length) return false; c.sort((x, y) => y[0] - x[0]); c[0][1](); return true;
       }
@@ -76,7 +79,7 @@
 
       // tehdit algısı, tepki gecikmesiyle
       const threat = o.st === 'attack' && o.move.box ? 'a' + o.move.slot : o.y > 40 && dist < 190 ? 'j' : '';
-      const mv0 = EP.moves[o.id].sig.proj ? 'sig' : 'bond';
+      const mv0 = 'sig';
       const pr = s.proj.filter((p) => p.o !== i && (f.x - p.x) * Math.sign(p.vx) > -44 && (Math.abs(f.x - p.x) < 190 || Math.abs((f.x - p.x) / p.vx) < 34 * know(mv0))).sort((a, b) => Math.abs(f.x - a.x) - Math.abs(f.x - b.x))[0];
       const key = threat || (pr ? 'p' + pr.k : '');
       if (key !== seen || (pr && !threat && pr !== seenP)) { seen = key; seenP = pr; wait = key ? Math.round(L.react * (0.7 + rnd() * 0.6) * (1 - 0.8 * know(threat[0] === 'a' ? o.move.slot : threat === 'j' ? 'jump' : mv0))) : 0; plan = null; }
@@ -84,18 +87,18 @@
       else if (key && !plan && (EP.isFree(f) || f.st === 'block')) {
         plan = 1; const kn = know(threat[0] === 'a' ? o.move.slot : threat === 'j' ? 'jump' : mv0), sure = Math.max(L.block, kn), gb = (threat[0] === 'a' && o.move.low ? B.D : 0) | bk;
         const reach = threat[0] === 'a' ? (o.move.box[1] || 100) + (o.move.slide ? 150 : 40) : 200;
-        if (threat === 'j' && rnd() < Math.max(L.anti, kn)) { if (mv.anti && dist < 100) slot('anti'); else { const z = rnd() * (kn > 0.4 ? 0.5 : 1); if (z < 0.5) q = [[bk, 18]]; else if (z < 0.75) slot('move'); else press(B.K, 2); } }
+        if (threat === 'j' && rnd() < Math.max(L.anti, kn)) { if (mv.anti && dist < 100) slot('anti'); else { const z = rnd() * (kn > 0.4 ? 0.5 : 1); if (z < 0.5) q = [[bk, 18]]; else press(B.K, 2); } }
         else if (threat[0] === 'a' && dist < reach) {
-          if (o.move.grab) { if (rnd() < sure) q = [[B.U | bk, 4], [0, 8]]; }
-          else if (f.id === 'Ne' && rnd() < L.block * 0.4) slot('bond');
+          if (!o.move.grab && o.move.slot !== 'super' && o.mt < o.move.s + 2 && rnd() < L.tut * (f.id === 'Ne' ? 2 : 1)) q = [[0, Math.max(1, o.move.s - o.mt - 4)], [B.TUT, 3], [0, 14]]; // vuruşu karşılar
+          else if (o.move.grab) { if (rnd() < sure) { if (o.move.slide && dist < 110 && o.mt < o.move.s && rnd() < 0.5) press(B.P, 2); else q = [[B.U | bk, 4], [0, 8]]; } }
           else if (o.move.beam && o.move.slot === 'sig') { const left = o.move.s + o.move.a - o.mt + 1; if (left > 0 && rnd() < sure) q = kn > 0.4 && left > 9 && rnd() < 0.6 ? [[B.U | fw, 4], [0, 10]] : [[B.D | bk, left], [fw, kn > 0.4 ? 24 : 14]]; } // ışının altına eğilir, sonra yaklaşır
           else if (rnd() < sure) q = [[gb, 14 + Math.floor(rnd() * 8)]];
         } else if (pr && pr.k === 'balloon' && f.y <= 0 && rnd() < Math.max(L.block * 0.6, kn)) { // balonu vurup patlatır
           const g = Math.abs(f.x - pr.x); if (g > 118) { plan = null; q = [[fw, 1]]; } else { press(B.P, 2); if (kn > 0.4) q.push([0, 11], [fw, 26]); } // tekrarlayana patlattığı gibi koşar
-        } else if (pr && kn > 0.4 && pr.k !== 'cloud' && f.id !== 'Ne') { // atış tekrarlayanın üstünden atlar, geç kaldıysa gard alır
+        } else if (pr && kn > 0.4 && pr.k !== 'cloud' && rnd() > L.tut) { // atış tekrarlayanın üstünden atlar, geç kaldıysa gard alır
           const eta = (Math.abs(f.x - pr.x) - 44) / (Math.abs(pr.vx) + EP.stats[f.id].jx); if (pr.k === 'air') { plan = null; q = [[eta > 1.5 ? fw : bk, 1]]; } else if (Math.abs(pr.vx) > 5 && dist > 120 && dist < 330 && eta > 6.5 && eta < 15) q = [[B.U | fw, 4], [0, 8]]; else { plan = null; q = [[eta > 2 ? fw : bk, 1]]; }
         } else if (pr) {
-          if (f.id === 'Ne' && rnd() < L.block * 0.5) slot('bond');
+          if (pr.k !== 'patlama' && rnd() < L.tut * (f.id === 'Ne' ? 2.4 : 1.3)) { const eta = (Math.abs(f.x - pr.x) - 44) / Math.max(1, Math.abs(pr.vx)); if (eta > 11) { plan = null; q = [[0, 2]]; } else q = [[B.TUT, 3], [0, 12]]; } // atışı geri çevirir
           else if (pr.k === 'cloud' || pr.k !== 'air' && rnd() < 0.5) { if (rnd() < sure) q = [[B.U | fw, 4], [0, 10]]; }
           else if (rnd() < sure) q = [[bk, 18]];
         }
@@ -105,9 +108,11 @@
       if (!q.length) decide();
       function decide() {
         if (rnd() > L.act) { q = [[rnd() < 0.5 ? bk : 0, 6 + Math.floor(rnd() * L.idle)]]; return; }
-        const mine = s.proj.filter((p) => p.o === i).length, full = f.id === 'Cl' ? mine > 1 : mv.sig.proj && EP.projs[mv.sig.proj].bir && mine > 0; // iki bulut varken üçüncüyü, küre ya da hortum sürerken ikincisini atmaz
+        const mine = s.proj.filter((p) => p.o === i).length, full = f.id === 'Cl' ? mine > 1 : !!mv.sig.proj && EP.projs[mv.sig.proj].bir && mine > 0; // iki bulut varken üçüncüyü, küre ya da hortum sürerken ikincisini atmaz
         const x = rnd(), standing = o.y <= 0 || (o.st === 'attack' && !o.move.air) && !['down', 'getup', 'launched'].includes(o.st);
         if (f.y > 0) {
+          if (o.y > 30 && dist < 84 && x < L.dal * 0.7) { press(B.BOND, 2); return; } // havada kapar
+          if (dist > 70 && dist < 250 && f.vy < 5 && f.y > 45 && standing && x < L.dal) { rnd() < (dist > 150 ? 0.6 : 0.25) && !full ? press(B.SIG, 2) : press(B.E, 2); return; } // çapraz atış ya da dalış
           if (f.id === 'H' && f.vy < 2 && f.y > 45 && dist > 90 && dist < 250 && standing && x < 0.4) { slot('move'); return; } // havadan dalış
           if (dist < 116 && f.vy < 3) press(rnd() < 0.6 ? B.K : B.P, 2);
           else if (f.id === 'He') { x < 0.35 && !full ? slot('sig') : x < 0.5 ? slot('move') : (q = [[dist < 200 ? bk : fw, 8]]); }
@@ -129,7 +134,7 @@
         const guarding = o.st === 'block' || EP.blocking(o, f.x);
         if (f.id === 'Fe' && dist > 90 && dist < 235 && x < 0.24) { slot('bond'); return; }
         if (dist < 78) {
-          if (mv.bond.grab && x < (guarding ? 0.5 : 0.2)) slot('bond');
+          if (x < (know('tut') > 0.3 ? 0.7 : guarding ? 0.5 : 0.2)) slot('bond');
           else if (x < 0.55) press(rnd() < 0.3 ? B.D | B.P : B.P, 2);
           else if (x < 0.72) press(rnd() < 0.4 ? B.D | B.K : B.K, 2);
           else if (x < 0.82) press(B.E, 2);
@@ -139,17 +144,16 @@
           if (x < 0.4) press(B.K, 2);
           else if (x < 0.52) press(B.D | B.K, 2);
           else if (x < 0.62) press(B.E, 2);
-          else if (x < 0.72) slot(f.id === 'Fe' || f.id === 'Na' ? 'sig' : 'move');
+          else if (x < 0.72) slot(f.id === 'Na' && rnd() < 0.5 ? 'anti' : f.id === 'He' ? 'anti' : 'move');
           else q = [[rnd() < S.rush ? fw : bk, 8]];
         } else if (dist < 240) {
-          if (x < S.rush * 0.35 && !['Ne', 'Fe', 'He'].includes(f.id)) slot(f.id === 'Na' ? 'sig' : 'move');
-          else if (x < 0.3 && f.id === 'Fe') slot('sig');
+          if (x < S.rush * 0.35 && !['Ne', 'Fe', 'He'].includes(f.id)) slot(rnd() < 0.3 && dist < 170 ? 'bond' : 'move');
+          else if (x < 0.12 && f.id === 'Fe') slot('move');
           else if (x < (o.st === 'attack' || rnd() < 0.3 ? 0.5 : 0.34)) q = [[B.U | fw, 4], [0, 12]];
-          else if (x < 0.5 + S.far * 0.35 && !full) slot(f.id === 'Na' && rnd() < 0.5 ? 'bond' : 'sig');
+          else if (x < 0.5 + S.far * 0.35 && !full) slot(f.id === 'Na' && rnd() < 0.5 ? 'move' : 'sig');
           else q = [[dist < S.range && rnd() > S.rush ? bk : fw, 10 + Math.floor(rnd() * 10)]];
         } else {
-          if (x < S.far * 0.6 && !full) slot(f.id === 'Na' ? 'bond' : 'sig');
-          else if (f.id === 'Fe' && x < 0.12 && !f.armor) slot('move');
+          if (x < S.far * 0.6 && !full) slot('sig');
           else if (f.id === 'He' && x > 0.85) slot('move');
           else if (x > 0.88) q = [[B.U | fw, 4], [0, 16]];
           else q = [[fw, 12 + Math.floor(rnd() * 14)]];

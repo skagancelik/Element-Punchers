@@ -117,6 +117,30 @@
     kaldirirken: [base, P({ px: 0, py: 0.86, pl: -4, pw: 60, cl: -16, cw: 60, hl: -18, Lx: 0.12, Ly: 0.6, Lz: -0.12, Lc: 0.4, Le: 50, Rx: 0.0, Ry: 0.6, Rz: 0.2, Rc: 0.4, Re: 50, lx: 0.3, lk: 14, rx: -0.34, rk: 14 })],
     inerken: [base, P({ py: 0.7, pl: 6, pw: 74, cl: 8, cw: 74, hl: 20, Lx: 0.3, Ly: -0.1, Lz: -0.14, Lc: 0.7, Rx: 0.3, Ry: -0.14, Rz: 0.22, Rc: 0.7, lx: 0.3, ly: 0.3, lp: 20, lk: 30, rx: 0.16, ry: 0.3, rz: 0.2, rp: 20, rk: 40 })],
   });
+  // Havadan çapraz dalışlar, havadan atış, karşılama, rakibin üstünde durma ve onların tutuşları
+  Object.assign(A, {
+    yumrukdus: [P({ Rx: -0.14, Ry: 0.34, Rz: 0.26, cw: 14, pw: 40, Lx: 0.4, Ly: 0.0 }, air), P({ py: 1.0, pl: 52, pw: 86, cl: 62, cw: 122, hl: 26, hw: 78, Lx: -0.2, Ly: 0.12, Lz: -0.26, Rx: 0.6, Ry: 0.02, Rz: 0.02, Rr: 85, Re: 40, lx: 0.12, ly: 0.7, lp: 60, lk: 16, rx: -0.6, ry: 0.96, rz: 0.1, rp: 76, rw: 80 }, air)],
+    matkap: [P({ lx: 0.12, ly: 0.62, rx: 0.06, ry: 0.58, Ly: 0.2, Ry: 0.2 }, air), P({ py: 1.06, pl: -12, pw: 60, cl: -10, cw: 60, hl: 22, Lx: 0.06, Ly: 0.0, Lz: 0.2, Lc: 0.6, Rx: 0.0, Ry: 0.0, Rz: 0.28, Rc: 0.6, Le: 60, Re: 60, lx: 0.2, ly: 0.16, lz: -0.03, lp: 80, lw: 60, lk: 0, rx: 0.17, ry: 0.13, rz: 0.05, rp: 80, rw: 60, rk: 0 }, air)],
+    pencedus: [P({ cl: -4, Lx: 0.14, Ly: 0.5, Lz: -0.18, Lc: 0.4, Rx: 0.0, Ry: 0.52, Rz: 0.26, Rc: 0.4 }, air), P({ py: 1.0, pl: 40, pw: 66, cl: 56, cw: 66, hl: 0, hw: 76, Lx: 0.56, Ly: 0.02, Lz: -0.2, Lr: 0, Lc: 0.42, Le: 70, Rx: 0.5, Ry: -0.1, Rz: 0.26, Rr: 0, Rc: 0.42, Re: 70, lx: 0.06, ly: 0.66, lp: 66, lk: 40, rx: -0.24, ry: 0.72, rz: 0.16, rp: 70, rw: 60, rk: 44 }, air)],
+    taklatopuk: [P({ py: 0.98, pl: 30, cl: 54, hl: 40, Lx: 0.22, Ly: -0.3, Rx: 0.16, Ry: -0.3, lx: 0.3, ly: 0.74, rx: 0.24, ry: 0.68 }, air), P({ py: 1.02, pl: -34, pw: 88, cl: -12, cw: 78, hl: 16, Lx: 0.02, Ly: 0.12, Lz: -0.34, Rx: -0.22, Ry: 0.1, Rz: 0.34, lx: 0.16, ly: 0.66, lp: 40, lk: 34, rx: 0.86, ry: 0.36, rz: 0.06, rp: -20, rw: 90, rk: 4 }, air)],
+    cakilma: [P({ cl: -20, pl: -8, Lx: 0.06, Ly: 0.56, Lz: -0.06, Rx: 0.0, Ry: 0.56, Rz: 0.16, Le: 60, Re: 60, hl: -6 }, air), P({ py: 1.0, pl: 34, pw: 66, cl: 66, cw: 66, hl: 24, Lx: 0.46, Ly: -0.3, Lz: -0.02, Lr: 60, Le: 50, Rx: 0.46, Ry: -0.32, Rz: 0.1, Rr: 60, Re: 50, lx: -0.3, ly: 0.62, lp: 70, rx: -0.44, ry: 0.72, rz: 0.12, rp: 72, rw: 60 }, air)],
+    suzulus: [P({ pl: -10, cl: -14, Lx: 0.4, Ly: 0.24, Rx: -0.2, Ry: 0.24, Lc: 0.1, Rc: 0.1 }, air), P({ py: 1.02, pl: 70, pw: 84, cl: 78, cw: 84, hl: 20, hw: 84, Lx: 0.1, Ly: 0.62, Lz: -0.1, Lc: 0.05, Rx: 0.08, Ry: 0.62, Rz: 0.12, Rc: 0.05, Le: 30, Re: 30, lx: -0.74, ly: 1.12, lp: 86, lw: 86, rx: -0.66, ry: 1.28, rp: 86, rw: 86, rk: 4 }, air)],
+    bicakdus: [P({ pw: 20, cw: 4, Lx: 0.1, Ly: 0.2, Lz: 0.26, Lc: 0.05, Rx: 0.2, Ry: 0.16, Rz: 0.1, Rc: 0.05 }, air), P({ py: 1.0, pl: 30, pw: 60, cl: 44, cw: 60, hl: 12, hw: 78, Lx: 0.44, Ly: -0.26, Lz: -0.34, Lr: 90, Lc: 0.02, Le: 30, Rx: 0.38, Ry: -0.34, Rz: 0.4, Rr: 90, Rc: 0.02, Re: 30, lx: 0.24, ly: 0.8, lp: 50, lk: 10, rx: -0.5, ry: 0.86, rz: 0.06, rp: 80, rw: 86 }, air)],
+    havaat: [P({ Rx: -0.2, Ry: 0.34, Rz: 0.24, Rc: 0.3, cw: 100, pw: 70, Lx: 0.36, Ly: 0.1, Lc: 0.2 }, air), P({ py: 1.0, pl: 22, pw: 82, cl: 36, cw: 112, hl: 12, hw: 76, Lx: -0.2, Ly: 0.14, Lz: -0.28, Lc: 0.3, Rx: 0.52, Ry: -0.22, Rz: 0.02, Rr: 30, Rc: 0.05, Re: 40, lx: 0.26, ly: 0.62, lk: 20, rx: -0.4, ry: 0.5, rp: 70 }, air)],
+    // Zümrüt'ün kristal kulesi, Kehribar'ın dönerek yükselişi, Manyetit'in cevheri
+    yuksel: [P({ py: 0.5, pl: 20, cl: 40, pw: 60, cw: 60, hl: 10, Lx: 0.3, Ly: -0.34, Lc: 0.2, Rx: 0.24, Ry: -0.38, Rz: 0.2, Rc: 0.1, lk: 22, rk: 22 }), P({ px: 0.02, py: 0.96, pl: -6, pw: 40, cl: -16, cw: 36, hl: -8, hw: 72, Lx: 0.34, Ly: 0.42, Lz: -0.26, Lc: 0.35, Lr: 150, Rx: -0.24, Ry: 0.42, Rz: 0.32, Rc: 0.35, Rr: 150, lx: 0.14, lz: -0.08, ly: 0.1, rx: 0.12, ry: 0.5, rz: 0.12, rp: 40, rw: 60, rk: 30 })],
+    sarmal: [P({ py: 0.7, cl: 20, pw: 20, cw: 0, Lx: 0.1, Ly: -0.1, Lz: 0.2, Lc: 0.2, Rx: 0.1, Ry: -0.1, Rc: 0.2, lk: 16, rk: 16 }), P({ py: 1.02, pl: -4, pw: 60, cl: -6, cw: 60, hl: -8, Lx: 0.5, Ly: 0.2, Lz: -0.32, Lc: 0.05, Le: 40, Rx: -0.4, Ry: 0.24, Rz: 0.44, Rc: 0.05, Re: 40, lx: 0.06, ly: 0.2, lp: 74, rx: 0.02, ry: 0.4, rp: 74, rk: 40 })],
+    cevher: [P({ px: -0.14, py: 0.7, pl: 2, pw: 10, cl: 10, cw: -30, hl: 4, Lx: -0.02, Ly: -0.1, Lz: 0.36, Lc: 0.4, Rx: -0.2, Ry: -0.12, Rz: 0.36, Rc: 0.4, Le: 60, Re: 60, lx: 0.4, lk: 18 }), P({ px: 0.26, py: 0.72, pl: 14, pw: 92, cl: 18, cw: 128, hl: 6, hw: 74, Lx: 0.3, Ly: 0.16, Lz: -0.32, Lc: 0.1, Rx: 0.58, Ry: 0.12, Rz: -0.1, Rr: 0, Rc: 0.1, Re: 60, lx: 0.6, lk: 16, rx: -0.4, ry: 0.16, rp: 44, rw: 70 })],
+    // karşılama: ön el gelen vuruşu dıştan alır, arka el dirseğe girer
+    karsila: [P({ px: -0.04, py: 0.78, Lx: 0.2, Ly: -0.02, Lc: 0.1, Rx: 0.2, Ry: -0.1, Rc: 0.1 }), P({ px: 0.0, py: 0.72, pl: 2, pw: 34, cl: 6, cw: 30, hl: 4, hw: 76, Lx: 0.5, Ly: 0.26, Lz: 0.1, Lr: 100, Lc: 0.05, Le: 40, Rx: 0.3, Ry: -0.16, Rz: 0.2, Rr: -30, Rc: 0.05, Re: 40, lx: 0.4, lk: 14, rx: -0.4, ry: 0.1, rp: 20, rw: 20, rk: 14 })],
+    savurma: [base, P({ px: -0.02, py: 0.62, pl: 16, pw: 20, cl: 30, cw: -10, hl: 10, hw: 20, Lx: 0.1, Ly: -0.36, Lz: 0.3, Lc: 0.5, Rx: -0.44, Ry: -0.2, Rz: 0.26, Rc: 0.5, Re: 40, lx: 0.44, lk: 22, rx: -0.4, rk: 20, ry: 0.11, rp: 14 })],
+    denge: [P({}, crouch), P({ px: 0, py: 0.52, pl: 16, pw: 60, cl: 26, cw: 54, hl: 24, hw: 74, Lx: 0.4, Ly: 0.08, Lz: -0.4, Lc: 0.15, Le: 40, Rx: -0.2, Ry: 0.1, Rz: 0.5, Rc: 0.15, Re: 40, lx: 0.1, ly: 0.09, lz: -0.09, lp: 0, lk: 40, rx: -0.1, ry: 0.09, rz: 0.12, rp: 4, rk: 44 })],
+    fitilkoy: [base, P({ px: 0.16, py: 0.76, pl: 16, pw: 76, cl: 24, cw: 100, hl: 6, Lx: 0.36, Ly: 0.12, Lz: -0.12, Lc: 0.6, Rx: 0.5, Ry: -0.12, Rz: 0.06, Rc: 0.3, Re: 50, lx: 0.44, rx: -0.34, rp: 34 })],
+    geriuc: [base, P({ px: -0.06, py: 0.92, pl: -14, pw: 60, cl: 4, cw: 46, hl: 14, Lx: 0.3, Ly: 0.24, Lz: -0.02, Lr: 60, Rx: 0.24, Ry: 0.2, Rz: 0.16, Rr: 60, lx: 0.3, ly: 0.4, lp: 10, rx: 0.02, ry: 0.36, rp: 40 })],
+    aynaat: [base, P({ px: 0.2, py: 0.74, pl: 12, pw: 60, cl: 16, cw: 60, hl: 4, Lx: 0.56, Ly: 0.2, Lz: -0.18, Lr: 0, Lc: 0.02, Le: 40, Rx: 0.56, Ry: 0.04, Rz: 0.2, Rr: 0, Rc: 0.02, Re: 40, lx: 0.52, rx: -0.4, ry: 0.13, rp: 30 })],
+    parmak: [base, P({ py: 0.9, pl: -4, pw: 60, cl: -8, cw: 80, hl: 0, hw: 76, Lx: -0.18, Ly: -0.36, Lz: -0.2, Lc: 0.4, Le: 70, Rx: 0.5, Ry: -0.1, Rz: 0.1, Rr: -30, Rc: 0.5, Re: 30, lx: 0.22, rx: -0.2, ry: 0.1, rp: 12 })],
+    makasla: [base, P({ py: 0.9, pl: -30, pw: 84, cl: 8, cw: 80, hl: 20, Lx: -0.1, Ly: 0.3, Lz: -0.34, Lc: 0.1, Rx: -0.24, Ry: 0.3, Rz: 0.34, Rc: 0.1, lx: 0.5, ly: 0.36, lz: -0.16, lp: 40, rx: 0.5, ry: 0.34, rz: 0.16, rp: 40, rk: 20, lk: 20 })],
+  });
   const fall = P({ py: 1.0, pl: 60, pw: 80, cl: 70, cw: 108, hl: 40, hw: 80, Lx: -0.3, Ly: 0.2, Lz: -0.26, Rx: 0.36, Ry: -0.48, Rz: 0.02, lx: -0.5, ly: 1.2, lp: 60, rx: -0.3, ry: 1.0, rp: 60 });
 
   const N = {
@@ -177,7 +201,7 @@
     const id = f.id, t = r.t, st = f.st, i0 = idle(id, t), hang = ST[id].hang || 0;
     if (r.show) return r.show === 'idle' ? i0 : N[r.show] ? breathe(P({}, N[r.show]), t) : i0;
     switch (st) {
-      case 'idle': return r.intro > 0 ? mix(i0, breathe(P({}, N.tall), t), ease(cl(r.intro))) : i0;
+      case 'idle': if (r.yuk) { i0.py -= 0.05; i0.cl += 10; i0.hl += 16; i0.lk += 10; i0.rk += 10; i0.Ly += 0.12; i0.Ry += 0.1; return i0; } return r.intro > 0 ? mix(i0, breathe(P({}, N.tall), t), ease(cl(r.intro))) : i0;
       case 'walk': {
         const Y = ST[id].y, fw = f.vx * f.face > 0, run = Math.abs(f.vx) > 5.8, a = run ? 0.25 : Y && Y.a, ph = r.dist / (run ? 0.9 : Y ? Y.n : 1); if (hang) { i0.pl += fw ? 12 : -8; i0.cl += fw ? 14 : -8; i0.rx -= fw ? 0.14 : -0.1; i0.lx -= fw ? 0.06 : -0.06; return i0; }
         const [x, h] = walkFoot(fw ? ph : -ph, a), [y, j] = walkFoot((fw ? ph : -ph) + 0.5, a), w = S(ph * PI * 2); i0.lx += x; i0.ly += h * (run ? 0.16 : 0.07 * Y.k); i0.lp += h * 18; i0.rx += y; i0.ry += j * (run ? 0.2 : 0.08 * Y.k); i0.rp += j * 26; i0.py += Math.abs(w) * Y.z - 0.02;
@@ -187,6 +211,7 @@
       case 'charge': { const c = P({}, A.charge[0]), z = f.charge / 50; c.py -= z * 0.06; c.px += S(t * 2.3) * 0.008 * (1 + z); c.Rx -= z * 0.1; c.cw -= z * 10; return c; }
       case 'attack': return attack(f, t);
       case 'grab': return grabbing(f, t);
+      case 'tepe': { const c = P({}, A.denge[1]), w = S(t * 0.16); c.ct += w * 5; c.Ly += w * 0.08; c.Ry -= w * 0.08; c.px += w * 0.015; c.py -= 0.1 * (1 - cl(f.t / 8)); return c; }
       case 'lock': { const n = Math.floor(f.t / 8), k = cl((f.t % 8) / 3), q = [A.jab, A.cross, A.kick, A.jab, A.upper, A.cross][n % 6]; return mix(q[0], q[1], out(k)); }
       case 'hit': case 'broken': {
         if (st === 'broken') { const c = P({}, N.dizzy); c.cl += S(t * 0.09) * 9; c.ct += S(t * 0.07) * 12; c.ht += S(t * 0.07 + 1) * 16; c.px += S(t * 0.07) * 0.05; return c; }
@@ -220,7 +245,8 @@
   const ES = { punch: ['jab', 'cross'], palm: ['palm', 'cross'], hizli: ['seri', 'seri2'], hook: ['hook', 'hook2'], back: ['back', 'kiris'], tokmak: ['tokmak', 'cross'], mizrak: ['mizrak', 'mizrak2'], pence: ['pence', 'pence2'], itme: ['itme', 'itme2'] }; // art arda yumrukta eller sırayla vurur
   EP.vurusPozu = (f) => { const e = ES[f.move.pose]; return e ? e[f.chain & 1 || f.nth & 1 ? 1 : 0] : f.move.pose; };
   // Bütün gövdenin dönüşü, derece: y kendi çevresinde, z takla (artı öne). a ile b kareleri arasında döner, vuruş anında yüzü yine rakiptedir
-  const don = (n, a, b, k) => k * ease(cl((n - a) / (b - a))), bir = (n, m) => ({ y: don(n, 0, m.s + 1, 360) }), DON = {
+  const don = (n, a, b, k) => k * ease(cl((n - a) / (b - a))), bir = (n, m) => ({ y: don(n, 0, m.s + 1, 360) }), bir2 = (n, m) => ({ z: don(n, 0, m.s + 1, 360) }), DON = {
+    matkap: (n) => ({ y: n * 44, z: 24 }), bicakdus: bir, taklatopuk: bir2, sarmal: (n) => ({ y: n * 34 }), cevher: bir, suzulus: () => ({}),
     dirsek: bir, geri: bir, topuk: bir, hortum: bir, ciftsav: (n, m) => ({ y: don(n, 0, m.s + 2, 360) }), firil: (n, m) => ({ y: don(n, 0, m.s + 1, 360) + don(n, m.s + 3, m.s + m.a + 12, 360) }),
     kasirga: (n, m) => ({ y: don(n, 0, m.s + 1, 360) + don(n, m.s + 2, m.s + 10, 360) }), takla: (n, m) => ({ z: -don(n, m.s * 0.7, m.s + m.a + 9, 360) }), burgu: (n, m) => ({ z: don(n, m.s, m.s + m.a + m.r * 0.6, 360) }),
     topukdus: (n, m) => ({ z: don(n, 0, m.s + 1, 360) }), amuda: (n, m) => ({ z: don(n, 0, m.s, 180) + don(n, m.s + m.a, m.s + m.a + m.r * 0.8, 180) }), ucan: (n, m, f) => ({ z: f.y > 20 ? 26 : 0 }),
@@ -243,10 +269,12 @@
     tasi: [[0, 'grab'], [0.2, 'kucak'], [0.36, 'tasirken'], [0.86, 'tasirken'], [1, 'ucanyumruk']], cevir: [[0, 'grab'], [0.22, 'cevirirken'], [1, 'cevirirken']],
     bogaz: [[0, 'grab'], [0.28, 'bogarken'], [0.86, 'bogarken'], [1, 'pence']], bas: [[0, 'magnet'], [0.24, 'grab'], [0.29, 'knee'], [0.38, 'kucak'], [0.6, 'kaldirirken'], [0.84, 'kaldirirken'], [1, 'balyoz']],
     ucur: [[0, 'grab'], [0.12, 'kucak'], [0.3, 'kucak'], [0.66, 'inerken'], [1, 'inerken']],
+    fitil: [[0, 'grab'], [0.16, 'kucak'], [0.3, 'fitilkoy'], [0.55, 'fitilkoy'], [0.66, 'geriuc'], [1, 'geriuc']], ayna: [[0, 'grab'], [0.2, 'kucak'], [0.36, 'aynaat'], [0.5, 'isaret'], [0.8, 'isaret'], [1, 'parmak']],
+    havakap: [[0, 'grab'], [0.35, 'tasirken'], [0.7, 'tasirken'], [1, 'cakilma']], ayak: [[0, 'kaldirirken'], [0.4, 'kaldirirken'], [1, 'balyoz']], makasla: [[0, 'denge'], [0.3, 'makasla'], [1, 'makasla']], aiki: [[0, 'karsila'], [0.4, 'savurma'], [1, 'savurma']],
   };
   function grabbing(f, t) {
     const G = f.move.grab, p = f.gp || 0, Y = TUT[G.poz]; let k = 1; while (k < Y.length - 1 && p > Y[k][0]) k++;
-    const c = mix(A[Y[k - 1][1]][1], A[Y[k][1]][1], ease(cl((p - Y[k - 1][0]) / (Y[k][0] - Y[k - 1][0])))); if (G.cevir) c.don = { tur: f.tur }; if (G.poz === 'bogaz') c.Ry += S(t * 1.3) * 0.012; return c;
+    const c = mix(A[Y[k - 1][1]][1], A[Y[k][1]][1], ease(cl((p - Y[k - 1][0]) / (Y[k][0] - Y[k - 1][0])))); if (G.cevir) c.don = { tur: f.tur }; if (G.poz === 'aiki') c.don = { y: -180 * ease(cl(p / 0.6)) }; if (G.poz === 'makasla') c.don = { z: 360 * ease(cl((p - 0.15) / 0.8)) }; if (G.poz === 'havakap') c.don = { z: 360 * ease(cl((p - 0.2) / 0.6)) }; if (G.poz === 'bogaz') c.Ry += S(t * 1.3) * 0.012; return c;
   }
   EP.POSE_KEYS = K; EP.mixPose = mix; EP.poses = Object.assign({ stance: base }, N); EP.attackPoses = A;
 })(globalThis);

@@ -1,6 +1,6 @@
 # Gem Punchers
 
-Çalışma adıdır, kesinleşmedi. Değerli taşların ve minerallerin dövüştüğü, Street Fighter tarzı dövüş oyunu. Sahne üç boyutlu, dövüş yandan görünür. Sekiz dövüşçü, dört mekan (Kapadokya, Pamukkale, İstanbul Boğazı, Efes), bilgisayara karşı, turnuva, iki kişilik mod, görevli antrenman modu ve bilgisayarın iki tarafı da oynattığı Demo modu var.
+Değerli taşların ve minerallerin dövüştüğü, Street Fighter tarzı dövüş oyunu. Sahne üç boyutlu, dövüş yandan görünür. Sekiz dövüşçü, dört mekan (Kapadokya, Pamukkale, İstanbul Boğazı, Efes), bilgisayara karşı, turnuva, iki kişilik mod, görevli antrenman modu ve bilgisayarın iki tarafı da oynattığı Demo modu var.
 
 ## Oynamak
 
@@ -10,10 +10,11 @@
 |---|---|---|---|
 | Hareket | Ok tuşları | W A S D | Ok tuşları |
 | Yumruk, Tekme, Taş | Q, W, E | R, T, Y | I, O, P |
-| Atış ya da ana saldırı | A | F | J |
-| Tutuş ya da ikinci özel | S | G | K |
-| Dövüşçüye özel hareket | D | H | L |
-| Hava savar (Zümrüt, Pirit ve Kehribar'da yok) | Z | V | N |
+| Atış | A | F | J |
+| Tutup fırlatma | S | G | K |
+| Hikaye hareketi | D | H | L |
+| Yükselen vuruş | Z | V | N |
+| Karşılama: vuruşu ve atışı başka yöne çevirir | C | C | U |
 | Süper, bar doluyken | X ya da Boşluk | B ya da Boşluk | M |
 | Durdur | Esc ya da P | Esc | Esc |
 
@@ -21,7 +22,9 @@ Masaüstünde tuşlar dövüş sırasında köşede görünür ve fareyle de bas
 
 Alçak vuruşlar (çelme, alçaktan kayma) eğilerek, havadan gelenler ayakta gard alınarak durdurulur.
 
-Oyun kolunda özel hareketler iki tuşla da çıkar: Yumruk + Tekme atış, Taş + Yumruk tutuş, Taş + Tekme özel hareket, Aşağı + Yumruk + Tekme hava savar.
+Zıplarken de tuşlar çalışır: atış çapraz iner, Taş Vuruşu çapraz dalar, tutuş havadaki rakibi kapar. Rakibin tam üstüne inersen omuzlarında durursun: vurursan basıp sıçrar, tutuşa basarsan fırlatırsın. Altta kalan da tutuşla üstündekini yakalar.
+
+Oyun kolunda özel hareketler iki tuşla da çıkar: Yumruk + Tekme atış, Taş + Yumruk tutuş, Taş + Tekme özel hareket, Aşağı + Yumruk + Tekme yükselen vuruş. Karşılama sağ tetikte.
 
 ## Geliştirmek
 
