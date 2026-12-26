@@ -10,12 +10,12 @@ def keystore = new Properties()
 if (keystoreFile.exists()) { keystoreFile.withInputStream { keystore.load(it) } }
 
 android {
-    namespace = "com.mentornity.elementpunchers"
+    namespace = "com.plademy.elementpunchers"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.mentornity.elementpunchers"
+        applicationId "com.plademy.elementpunchers"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
+        versionCode = (System.getenv('SURUM_NO') ?: '1').toInteger()
         versionName "1.0.0"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

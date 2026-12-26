@@ -20,11 +20,15 @@ npx cap open android
 
 `npm run deneme` aynı uygulamayı kendi kendine maç başlatan ekle hazırlar, mağazaya gönderilmez. `Mobil uygulama` iş akışı (GitHub Actions) her değişiklikte iki uygulamayı derler, sanal telefonlarda açar ve ekran görüntülerini saklar.
 
-## Yeni sürüm
+## Mağazaya göndermek
 
-Sürüm iki yerde yazar: `android/app/build.gradle` (`versionCode`, `versionName`) ve Xcode'da App hedefi (`CURRENT_PROJECT_VERSION`, `MARKETING_VERSION`). Her yüklemede `versionCode` ve `CURRENT_PROJECT_VERSION` bir artar.
+Uygulama Plademy Oy hesaplarından çıkar. Kimliği `com.plademy.elementpunchers`, mağazaya ilk yüklemeden sonra değiştirilemez.
 
-- **iOS:** Xcode'da App hedefi, Signing & Capabilities altında takım seçilir. Product > Archive, sonra Distribute App > App Store Connect.
-- **Android:** yükleme anahtarı bir kez üretilir ve depo dışında saklanır (`keytool -genkeypair -v -keystore yukleme.jks -alias yukleme -keyalg RSA -keysize 4096 -validity 10000`). `android/keystore.properties` içine `storeFile`, `storePassword`, `keyAlias`, `keyPassword` yazılır. `cd android && ./gradlew bundleRelease` paketi `app/build/outputs/bundle/release/` içine koyar.
+`Mağazaya gönder` iş akışı (`yayin.yml`) iki uygulamayı imzalar, iOS'u TestFlight'a, Android'i iç test kanalına taslak olarak yükler. Herkese açmaz: inceleme ve yayın düğmesine mağaza panelinde basılır. Yalnızca `mobil-v1.0.0` gibi bir etiket gönderilince ya da elle başlatılınca çalışır. Yükleme numarası kendiliğinden artar. Görünen sürüm `android/app/build.gradle` (`versionName`) ve Xcode projesinde (`MARKETING_VERSION`) yazar.
 
-Uygulama kimliği `com.mentornity.elementpunchers`. Mağazaya ilk yüklemeden sonra değiştirilemez.
+Bir kez yapılacaklar:
+
+1. **App Store Connect:** Users and Access > Integrations > Team Keys altında Admin yetkili anahtar. `.p8` dosyası yalnızca bir kez indirilir.
+2. **Google Cloud:** Google Play Android Developer API açılır, bir hizmet hesabı ve JSON anahtarı üretilir. **Play Console:** Users and permissions altında bu hesabın e-postası davet edilir, uygulamayı test kanallarına gönderme yetkisi verilir.
+3. **Uygulama kayıtları:** Apple Developer > Identifiers altında `com.plademy.elementpunchers` kaydedilir, sonra App Store Connect ve Play Console içinde "Element Punchers" uygulaması elle açılır.
+4. Bir Mac'te `bash mobil/anahtar.sh`: Android yükleme anahtarını üretir, hepsini deponun GitHub gizli değerlerine yazar. `gh` ister. Üretilen `~/element-punchers-yukleme.p12` ve parolası parola yöneticisine konur, depoya konmaz.

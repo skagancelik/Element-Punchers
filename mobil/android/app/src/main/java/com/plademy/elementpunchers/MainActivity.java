@@ -1,4 +1,4 @@
-package com.mentornity.elementpunchers;
+package com.plademy.elementpunchers;
 
 import android.os.Bundle;
 import android.view.WindowManager;

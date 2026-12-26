@@ -1,7 +1,7 @@
 #!/bin/bash
 # Deneme uygulamasını açık sanal telefona kurar, ekran görüntüsü alır, hata ararken geri tuşunu da dener.
 set -eu
-ID=com.mentornity.elementpunchers; mkdir -p ekran; adb() { timeout 40 "$(type -P adb)" "$@"; }
+ID=com.plademy.elementpunchers; mkdir -p ekran; adb() { timeout 40 "$(type -P adb)" "$@"; }
 # Ekran kartı olmayan makinede çizim yavaştır, küçük ekran denemeyi hızlandırır
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell wm size 412x915; adb shell wm density 160

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Derlenmiş deneme uygulamasını sanal cihazda açar, ekran görüntüsü alır: bash dene-ios.sh iPhone|iPad
 set -uo pipefail
-ID=com.mentornity.elementpunchers; KIND=$1; APP=build/Build/Products/Debug-iphonesimulator/App.app; LOG=$PWD/ekran/$KIND.log; mkdir -p ekran
+ID=com.plademy.elementpunchers; KIND=$1; APP=build/Build/Products/Debug-iphonesimulator/App.app; LOG=$PWD/ekran/$KIND.log; mkdir -p ekran
 say() { echo "$(date +%T) $*"; }
 # Takılan komut bütün denemeyi durdurmasın: ilk sayı saniye olarak süre sınırı
 lim() { perl -e 'alarm shift; exec @ARGV' "$@"; }
