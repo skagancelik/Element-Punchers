@@ -5,7 +5,7 @@
   const calm = g.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), up = (s) => s.toLocaleUpperCase('tr'), out3 = (k) => 1 - Math.pow(1 - cl(k), 3);
 
   // --- kayıt ---
-  let save = { lv: 1, snd: true, mus: true, keys: true, q: 1 };
+  let save = { lv: 1, snd: true, mus: true, keys: true, q: 1, vol: { m: 1, e: 1, s: 1 }, ders: {} };
   try { save = Object.assign(save, JSON.parse(localStorage.getItem('element-punchers') || '{}')); } catch (e) { /* kayıt yoksa varsayılan */ }
   const store = () => { try { localStorage.setItem('element-punchers', JSON.stringify(save)); } catch (e) { /* gizli pencerede olmayabilir */ } };
 
@@ -40,13 +40,14 @@
     l |= click[0]; r |= click[1]; return two ? [l | pads(0) | touch, r | pads(1)] : [l | pads(0) | touch, 0];
   }
   // dokunmatik: parmağın yakınındaki her tuş basılır, iki tuşun arasına dokununca ikisi birden çıkar
-  const pad = $('pad'), fingers = new Map(), coarse = g.matchMedia && matchMedia('(pointer: coarse)').matches;
+  const pad = $('pad'), fingers = new Map(), coarse = (V.dokun = !!(g.matchMedia && matchMedia('(pointer: coarse)').matches));
   game.classList.toggle('touch', coarse);
   function padUpdate(lift) {
     touch = 0; const hit = new Set(), L = [...pad.querySelectorAll('i')].map((el) => ({ el, q: el.getBoundingClientRect(), duo: el.parentNode.id === 'duo' }));
     for (const f of fingers.values()) {
-      const d = L.find(({ q, duo }) => duo && f.x > q.left - 3 && f.x < q.right + 3 && f.y > q.top - 3 && f.y < q.bottom + 3); if (d) { hit.add(d.el); continue; }
-      for (const { el, q, duo } of L) if (!duo && Math.hypot(f.x - q.left - q.width / 2, f.y - q.top - q.height / 2) < (el.dataset.b === '128' ? 30 : 42)) hit.add(el);
+      const D = L.map((k) => ({ ...k, d: Math.hypot(f.x - k.q.left - k.q.width / 2, f.y - k.q.top - k.q.height / 2) })).sort((a, b) => a.d - b.d), n = D[0]; if (!n || n.d > 46) continue;
+      if (n.duo || n.el.dataset.b === '128') { hit.add(n.el); continue; } // özel hareket ve süper tek başına basılır
+      for (const k of D) if (!k.duo && k.el.dataset.b !== '128' && k.d < 42) hit.add(k.el);
     }
     for (const { el } of L) { const on = hit.has(el); el.classList.toggle('on', on); if (on) touch |= +el.dataset.b; }
     if (!lift) tap[0] |= touch; // iki kare arasına sığan kısa dokunuşlar kaybolmasın
@@ -80,7 +81,7 @@
   function lightKeys(m) { for (const el of keys.querySelectorAll('i')) { const b = +el.dataset.b, i = +el.dataset.p; el.classList.toggle('on', (m[i] & b) === b); if (b === B.S) el.classList.toggle('full', s.f[i].bar >= 100); } }
 
   pad.addEventListener('contextmenu', (e) => e.preventDefault());
-  const showPad = () => { pad.hidden = !coarse || state.kind === 'demo'; $('duo').innerHTML = pairs(0).map(([n, b]) => `<i data-b="${b}">${n}</i>`).join(''); };
+  const showPad = () => { pad.hidden = !coarse || state.kind === 'demo'; $('duo').innerHTML = pairs(0).map(([n, b], i) => `<i data-b="${b}" style="--x:${i}"><span>${n}</span></i>`).join(''); };
   const full = $('fullBtn'); full.hidden = !coarse || !document.fullscreenEnabled; full.onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p) p.catch(() => (full.hidden = true)); };
 
   // --- ekranlar ---
@@ -102,24 +103,30 @@
   function go(id) {
     switch (id) {
       case 'title': wipe(openTitle); break;
-      case 'cpu': case 'cup': case 'two': state.kind = id; wipe(openSelect); break;
+      case 'cpu': case 'cup': case 'two': case 'train': state.kind = id; wipe(openSelect); break;
       case 'demo': state.kind = id; wipe(nextDemo); break;
       case 'select': wipe(openSelect); break;
       case 'help': renderHelp(); open('help'); break;
+      case 'sound': renderSound(); open('sound'); break;
       case 'moves': renderMoves(state.sel[0]); open('moves'); break;
       case 'back': show(trail.pop() || 'title'); break;
-      case 'resume': state.paused = false; show(''); showPad(); buildKeys(); tap = [0, 0]; last = performance.now(); break;
+      case 'resume': state.paused = false; show(''); $('ant').hidden = state.kind !== 'train'; showPad(); buildKeys(); tap = [0, 0]; last = performance.now(); break;
       case 'restart': wipe(state.kind === 'demo' ? nextDemo : startFight); break;
     }
   }
   document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; EP.audio.init(); EP.audio.play(b.classList.contains('main') ? 'ok' : b.dataset.el ? 'pick' : 'ui'); if (b.dataset.go) go(b.dataset.go); });
   document.addEventListener('pointerover', (e) => { const b = e.target.closest && e.target.closest('button'); if (b && b !== document.activeElement && e.pointerType === 'mouse' && !b.closest('#tools')) EP.audio.play('ui'); });
-  function pause() { state.paused = true; down.clear(); fingers.clear(); padUpdate(true); releaseKeys(); keys.hidden = pad.hidden = true; trail = []; $('againBtn').textContent = state.kind === 'demo' ? 'Sıradaki maç' : 'Baştan başla'; open('pause'); }
+  function pause() { state.paused = true; down.clear(); fingers.clear(); padUpdate(true); releaseKeys(); keys.hidden = pad.hidden = true; trail = []; $('ant').hidden = true; $('againBtn').textContent = state.kind === 'demo' ? 'Sıradaki maç' : 'Baştan başla'; open('pause'); }
   $('pauseBtn').onclick = () => (state.paused ? go('resume') : pause());
-  function toggles() { $('sndBtn').setAttribute('aria-pressed', save.snd); $('musBtn').setAttribute('aria-pressed', save.mus); $('keysBtn').setAttribute('aria-pressed', save.keys); EP.audio.setOn(save.snd); EP.audio.music = save.mus; }
+  function toggles() { $('sndBtn').setAttribute('aria-pressed', save.snd); $('musBtn').setAttribute('aria-pressed', save.mus); $('keysBtn').setAttribute('aria-pressed', save.keys); EP.audio.setOn(save.snd); EP.audio.music = save.mus; Object.assign(EP.audio.vol, save.vol); }
   $('sndBtn').onclick = () => { save.snd = !save.snd; toggles(); store(); }; $('musBtn').onclick = () => { save.mus = !save.mus; toggles(); store(); };
   $('keysBtn').onclick = () => { save.keys = !save.keys; toggles(); store(); buildKeys(); $('keysBtn').blur(); };
-  const leaveFight = () => { keys.hidden = $('keysBtn').hidden = true; releaseKeys(); trail = []; state.paused = false; game.classList.remove('fight'); pad.hidden = true; $('pauseBtn').hidden = true; V.superBy = null; V.fx.clear(); EP.audio.song('menu'); };
+  // ses düzeyleri: her kaydırmada o türden kısa bir örnek çalar
+  const SES = [['m', 'Müzik'], ['e', 'Vuruş ve efektler'], ['s', 'Dövüşçülerin sesi']];
+  function renderSound() { $('soundBody').innerHTML = SES.map(([k, n]) => `<label><span>${n}</span><input type="range" min="0" max="100" step="5" data-vol="${k}" value="${Math.round(save.vol[k] * 100)}"><output>${Math.round(save.vol[k] * 100)}</output></label>`).join(''); }
+  $('soundBody').addEventListener('input', (e) => { const k = e.target.dataset.vol; if (!k) return; save.vol[k] = EP.audio.vol[k] = e.target.value / 100; e.target.nextElementSibling.textContent = e.target.value; store(); });
+  $('soundBody').addEventListener('change', (e) => { const k = e.target.dataset.vol; if (k === 'e') EP.audio.play('jab', 0); else if (k === 's') EP.audio.sample(state.sel[0]); });
+  const leaveFight = () => { $('ant').hidden = true; keys.hidden = $('keysBtn').hidden = true; releaseKeys(); trail = []; state.paused = false; game.classList.remove('fight'); pad.hidden = true; $('pauseBtn').hidden = true; V.superBy = null; V.fx.clear(); EP.audio.song('menu'); };
 
   // --- menülerdeki dövüşçüler ---
   const doll = (id, i, x) => ({ id, i, x: 620 + x / PX, y: 0, vx: 0, vy: 0, face: i ? -1 : 1, st: 'idle', t: 0, bar: 70, stored: 0, move: null, charge: 0, float: 0, hideE: false });
@@ -150,18 +157,18 @@
   function openSelect() { leaveFight(); state.mode = 'select'; state.turn = 0; state.cup = null; V.setArena(state.stage); show('select'); renderSelect(); V.snap(selShot()); const b = $('grid').querySelector(`[data-el="${state.sel[0]}"]`); if (b && !coarse) b.focus({ preventScroll: true }); }
   const selShot = () => { const a = cv.clientWidth / Math.max(1, cv.clientHeight), z = a > 1.15 ? 5.2 : 8.6, w = S(state.t * 0.006) * 0.16; return { x: w, y: 1.12, z, tx: 0, ty: a > 1.15 ? 0.62 : 0.15, tz: 0, fov: 30, roll: 0 }; };
   function card(i) {
-    const id = state.sel[i], alt = i && id === state.sel[0], I = EP.info[id], who = state.kind === 'two' ? `${i + 1}. oyuncu` : i ? 'Rakip' : 'Sen';
+    const id = state.sel[i], alt = i && id === state.sel[0], I = EP.info[id], who = state.kind === 'two' ? `${i + 1}. oyuncu` : i ? (state.kind === 'train' ? 'Eş' : 'Rakip') : 'Sen';
     if (i && state.kind === 'cup') return `<span class="who">Turnuva</span><h3>Yedi rakip</h3><p class="ttl">Tek kupa</p><p>Kalan yedi elementi sırayla yen. Her rakip bir öncekinden ustadır.</p>`;
-    return `<span class="who">${who}</span><h3>${alt ? I.alt.name : I.name}</h3><p class="ttl">${I.title}</p><dl>${['Hız', 'Güç', 'Menzil', 'Dayanıklılık'].map((n, k) => `<dt>${n}</dt><dd style="--v:${I.pw[k]}"><i></i></dd>`).join('')}</dl><p>${I.style}. ${I.weak}.</p><button data-mv="${id}">Hamleleri</button>`;
+    return `<span class="who">${who}</span><h3>${alt ? I.alt.name : I.name}</h3><p class="ttl">${I.title}</p><dl>${['Hız', 'Güç', 'Menzil', 'Gard'].map((n, k) => `<dt>${n}</dt><dd style="--v:${I.pw[k]}"><i></i></dd>`).join('')}</dl><p>${I.style}. ${I.weak}.</p><button data-mv="${id}">Hamleleri</button>`;
   }
   function renderSelect() {
     const two = state.kind === 'two', cup = state.kind === 'cup', w = wide(), gap = w ? Math.min(0.98, 0.58 * cv.clientWidth / Math.max(1, cv.clientHeight)) : 0.86;
     $('selTitle').textContent = cup ? 'Dövüşçünü seç' : two ? `${state.turn + 1}. oyuncu seçiyor` : state.turn ? 'Rakibini seç' : 'Dövüşçünü seç'; cast(state.sel[0], state.sel[1], gap); if (cup) { V.actors[1].visible(false); dolls[1].hideE = true; } accent(state.sel[0]); game.style.setProperty('--c2', cup ? '#ffffff' : EP.cast[state.sel[1]].glow);
     for (const i of [0, 1]) $('card' + i).innerHTML = card(i);
     for (const b of $('grid').children) { b.classList.toggle('p0', b.dataset.el === state.sel[0]); b.classList.toggle('p1', !cup && b.dataset.el === state.sel[1]); }
-    $('opts').innerHTML = two || cup ? '' : ['Kolay', 'Normal', 'Zor'].map((n, i) => `<button class="opt" data-lv="${i}" aria-pressed="${save.lv === i}">${n}</button>`).join('');
+    $('opts').innerHTML = two || cup || state.kind === 'train' ? '' : ['Kolay', 'Normal', 'Zor'].map((n, i) => `<button class="opt" data-lv="${i}" aria-pressed="${save.lv === i}">${n}</button>`).join('');
     $('stages').innerHTML = cup ? '' : EP.stages.map((s, i) => `<button class="opt" data-st="${i}" aria-pressed="${state.stage === i}">${s.name}</button>`).join('');
-    $('startBtn').textContent = cup ? 'Turnuvaya başla' : 'Dövüş';
+    $('startBtn').textContent = cup ? 'Turnuvaya başla' : state.kind === 'train' ? 'Antrenmana başla' : 'Dövüş';
   }
   $('select').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -186,7 +193,7 @@
       <div><h3>Tek başına</h3><dl>${row('Yürü, zıpla, eğil', ['←', '→', '↑', '↓'])}${row('Yumruk, Tekme, Element', ['Q', 'W', 'E'])}${row('Atış ya da ana saldırı', ['A'])}${row('Bağ hamlesi', ['S'])}${row('Özel hareket', ['D'])}${row('Hava savar', ['Z'])}${row('Süper', ['X', 'Boşluk'])}</dl><p class="note">Dövüşte T tuşu ekrandaki tuşları açıp kapatır, onlara fareyle de basabilirsin. Oyun kolu da takabilirsin.</p></div>
       <div><h3>İki kişi</h3><dl>${row('1. yürü, zıpla, eğil', ['A', 'D', 'W', 'S'])}${row('1. normal vuruşlar', ['R', 'T', 'Y'])}${row('1. özel hareketler', ['F', 'G', 'H', 'V'])}${row('1. süper', ['B', 'Boşluk'])}${row('2. yürü, zıpla, eğil', ['←', '→', '↑', '↓'])}${row('2. normal vuruşlar', ['I', 'O', 'P'])}${row('2. özel hareketler', ['J', 'K', 'L', 'N'])}${row('2. süper', ['M'])}</dl></div>`;
     $('helpBody').innerHTML = `<div class="cols">${cols}
-      <div><h3>Ayakta kalmak için</h3><ul><li>Gard almak için rakipten uzağa doğru bas.</li><li>Tutma gardı deler. Tutulduğun an Bağ hamlesine basarsan kurtulursun.</li><li>Element Vuruşu yavaştır ama gardı çabuk kırar.</li><li>Vurdukça ve darbe yedikçe alttaki süper barı dolar. Dolunca bir kez kullanabileceğin en güçlü hamlen hazırdır: ${coarse ? 'Süper düğmesine' : 'X tuşuna'} bas.</li></ul></div></div>`;
+      <div><h3>Ayakta kalmak için</h3><ul><li>Gard almak için rakipten uzağa doğru bas.</li><li>Tutma gardı deler. Tutulduğun an Bağ hamlesine basarsan kurtulursun.</li><li>Çelme gibi alçak vuruşlar yalnızca eğilerek, havadan gelenler yalnızca ayakta durdurulur.</li><li>Element Vuruşu yavaştır ama gardı çabuk kırar.</li><li>Vurdukça ve darbe yedikçe alttaki süper barı dolar. Dolunca bir kez kullanabileceğin en güçlü hamlen hazırdır: ${coarse ? 'Süper düğmesine' : 'X tuşuna'} bas.</li></ul></div></div>`;
   }
 
   // --- dövüş ---
@@ -199,10 +206,43 @@
   function startFight() {
     let lv = save.lv; if (state.kind === 'demo') lv = 1 + (demo.n % 2);
     if (state.kind === 'cup') { state.sel[1] = state.cup.r[state.cup.n]; lv = [0, 0, 1, 1, 1, 2, 2][state.cup.n]; state.stage = state.cup.n % EP.stages.length; }
-    s = state.s = EP.create(state.sel[0], state.sel[1]); ai = state.kind === 'two' ? null : EP.makeAI(1, lv, (Math.random() * 1e9) | 0); ai0 = state.kind === 'demo' ? EP.makeAI(0, lv, (Math.random() * 1e9) | 0) : null;
+    s = state.s = EP.create(state.sel[0], state.sel[1]); ai = state.kind === 'two' ? null : state.kind === 'train' ? esAI() : EP.makeAI(1, lv, (Math.random() * 1e9) | 0); ai0 = state.kind === 'demo' ? EP.makeAI(0, lv, (Math.random() * 1e9) | 0) : null;
     V.setArena(state.stage); V.fx.clear(); V.setActors([{ id: state.sel[0] }, { id: state.sel[1], alt: state.sel[0] === state.sel[1] }]); combo = [null, null]; fin = null; ghost = [EP.HP, EP.HP]; tap = [0, 0]; down.clear(); tags = [];
     state.mode = 'fight'; state.paused = false; trail = []; show(''); game.classList.add('fight'); $('pauseBtn').hidden = false; showPad(); buildKeys(); if (document.activeElement) document.activeElement.blur();
-    big = null; EP.audio.song(EP.stages[state.stage].song); V.derle(); roundIntro(true); acc = 0; last = performance.now();
+    antBasla(); big = null; EP.audio.song(EP.stages[state.stage].song); V.derle(); roundIntro(true); acc = 0; last = performance.now();
+  }
+  // --- antrenman: karşıdaki eşin ne yapacağını oyuncu seçer, süper hep hazırdır, can kombodan sonra dolar ---
+  const ES = [['dur', 'Durur'], ['gard', 'Gard alır'], ['zipla', 'Zıplar'], ['dovus', 'Dövüşür']], ant = { es: 'dur', son: 0, en: [0, 0], n: 0, h: 0, bit: new Set(), zip: 0 };
+  function esAI() {
+    const z = EP.makeAI(1, 1, (Math.random() * 1e9) | 0);
+    return (s) => { const f = s.f[1], o = s.f[0], uzak = o.x >= f.x ? B.L : B.R; if (ant.es === 'dovus') return z(s); if (ant.es === 'gard') return o.st === 'attack' || f.st === 'block' || s.proj.some((p) => p.o === 0) ? uzak | (o.st === 'attack' && o.move.low ? B.D : 0) : 0; if (ant.es === 'zipla') return ++ant.zip % 70 < 4 ? B.U | (Math.abs(o.x - f.x) > 90 ? (uzak === B.L ? B.R : B.L) : 0) : 0; return 0; };
+  }
+  // Görevler dövüşçünün kendi hamlelerinden kurulur: [anahtar, metin, koşul]
+  function gorevler() {
+    const id = state.sel[0], M = EP.moves[id], tus = (b) => (coarse ? '' : ` (${SOLO[0].acts[ACTS.indexOf(b)]})`), L = [], vur = (k) => (e) => e.type === 'hit' && e.i === 0 && e.m.slot === k;
+    const atis = M.sig.proj ? (e) => e.type === 'hit' && e.i === 0 && e.m.slot === 'proj' : vur('sig'); L.push(['sig', `${M.sig.n}${tus(B.SIG)} ile vur`, atis]);
+    L.push(['zincir', `Üst üste üç vuruş: Yumruk, Yumruk, Tekme`, (e) => e.type === 'hit' && e.i === 0 && e.combo >= 3]);
+    if (M.bond.counter) L.push(['bond', `${M.bond.n}${tus(B.BOND)} ile bir vuruşu em, eş dövüşürken dene`, (e) => e.type === 'absorb' && e.i === 0]); else L.push(['bond', `${M.bond.n}${tus(B.BOND)}${M.bond.grab ? ': yakala, gard alan eşi de tutar' : ' ile vur'}`, M.bond.proj ? (e) => e.type === 'hit' && e.i === 0 && e.m.slot === 'proj' : vur('bond')]);
+    L.push(['alcak', `Gard alan eşin gardını Element Vuruşu${tus(B.E)} ile kır`, (e) => e.type === 'break' && e.i === 1]);
+    if (M.anti) L.push(['anti', `Zıplayan eşi ${M.anti.n}${tus(B.ANTI)} ile düşür`, (e) => e.type === 'hit' && e.i === 0 && e.m.slot === 'anti' && e.hava]); else L.push(['hava', 'Zıplarken Tekme ile vur', (e) => e.type === 'hit' && e.i === 0 && e.m.slot === 'aK']);
+    L.push(['super', `${M.super.n}${tus(B.S)}: süperini kullan`, (e) => e.type === 'super' && e.i === 0]); return L;
+  }
+  function antBasla() { const v = state.kind === 'train'; $('ant').hidden = !v; if (!v) return; Object.assign(ant, { g: 100, son: 0, en: [0, 0], n: 0, h: 0, bit: new Set(save.ders[state.sel[0]] || []), L: gorevler() }); antCiz(); }
+  function antCiz() {
+    const L = ant.L, ilk = L.findIndex((q) => !ant.bit.has(q[0])); $('antEs').innerHTML = ES.map(([k, n]) => `<button class="opt" data-es="${k}" aria-pressed="${ant.es === k}">${n}</button>`).join('');
+    $('antGorev').innerHTML = ilk < 0 ? `<li class="on">${EP.info[state.sel[0]].name} görevlerinin hepsi tamam</li>` : L.map(([k, n], i) => `<li class="${ant.bit.has(k) ? 'tamam' : i === ilk ? 'on' : ''}">${n}</li>`).join(''); antSay();
+  }
+  const antSay = () => { $('antSay').innerHTML = `Son vuruş <b>${ant.son}</b> En iyi dizi, ${ant.en[0]} vuruş <b>${ant.en[1]}</b>`; };
+  $('antEs').onclick = (e) => { const b = e.target.closest('[data-es]'); if (b) { ant.es = b.dataset.es; antCiz(); if (document.activeElement) document.activeElement.blur(); } };
+  function antTick() {
+    s.time = 99 * 60; const [f, d] = s.f; if (s.phase !== 'fight') return; let yeni = false;
+    if (ant.es === 'gard' && d.st !== 'broken' && ant.g < d.guard && s.frame > 5) d.guard = ant.g; ant.g = d.st === 'broken' ? 100 : d.guard; // gard alan eşin gardı kendiliğinden dolmaz, kırma çalışılabilsin
+    if (f.st !== 'attack' && f.st !== 'charge') f.bar = 100; for (const q of s.f) { if (q.hp < 400) q.hp = 400; if (['idle', 'walk', 'crouch', 'block'].includes(q.st) && !combo[1 - q.i]) q.hp = Math.min(EP.HP, q.hp + 12); }
+    for (const e of s.ev) {
+      if (e.type === 'hit' && e.i === 0) { ant.n = e.combo > 1 ? ant.n + 1 : 1; ant.h = e.combo > 1 ? ant.h + e.dmg : e.dmg; ant.son = e.dmg; if (ant.h > ant.en[1]) ant.en = [ant.n, ant.h]; e.hava = ant.y > 8; antSay(); }
+      for (const [k, , ok] of ant.L) if (!ant.bit.has(k) && ok(e)) { ant.bit.add(k); yeni = true; }
+    }
+    ant.y = d.y; if (yeni) { save.ders[state.sel[0]] = [...ant.bit]; store(); EP.audio.play('pick'); antCiz(); }
   }
   const label = (i) => { const id = s.f[i].id, I = EP.info[id]; return i && id === s.f[0].id ? I.alt : { name: I.name, sym: id }; };
   // Raunt açılışı: önce iki dövüşçünün yakın planı, sonra dövüş kadrajı
@@ -217,15 +257,17 @@
     const W = s.winner < 0 ? null : s.f[s.winner], L = s.f[s.winner < 0 ? 1 : 1 - s.winner], m = L.face, far = wide() ? 1 : 1.7, turn = 86;
     V.cut((t) => {
       if (W && t >= turn) { const k = out3((t - turn) / 62), x = wx(W.x) - (fin && wide() ? 1.05 : 0), up = fin && !wide() ? 0.75 : 0; return { x: x + W.face * (1.9 - k * 0.7), y: 0.62 + k * 0.2, z: (3.7 - k * 0.3) * far, tx: x, ty: 0.98 + up + (fin && wide() ? 0.16 : 0), tz: 0, fov: 31, roll: -0.04 * W.face, k: t === turn ? 1 : 0.4 }; }
-      const k = out3(t / 60), y = Math.min(2.4, Math.max(0, L.y) * PX), x = wx(L.x); return { x: x + m * (1.3 - k * 0.6), y: 1.25 + y * 0.6, z: (3.9 + k * 0.5) * far, tx: x + m * 0.2, ty: 0.12 + y * 0.8, tz: 0, fov: 31, roll: m * 0.06 * (1 - k), k: t < 1 ? 1 : 0.4 };
+      const k = out3(t / 60), y = Math.min(2.4, Math.max(0, L.y) * PX), x = wx(L.x); return { x: x + m * (1.3 - k * 0.6), y: 1.25 + y * 0.7, z: (3.9 + k * 0.5 + y * 0.35) * far, tx: x + m * 0.2, ty: 0.12 + y, tz: 0, fov: 31, roll: m * 0.06 * (1 - k), k: t < 1 ? 1 : 0.4 };
     }, life);
   }
-  function winShot() { const W = s.f[s.winner], x0 = wx(W.x), m = W.face; V.cut((t) => { const k = out3(t / 150), w = wide() ? 1 : 1.75, a = 0.5 - k * 0.35 + S(t * 0.008) * 0.08; return { x: x0 + m * S(a) * 3.5 * w - (w > 1 ? 0 : 0.55), y: 0.72 + k * 0.4, z: C(a) * 3.5 * w, tx: x0 - (w > 1 ? 0 : 0.6), ty: 1.2 - (w - 1) * 0.4, tz: 0, fov: 31, roll: -0.03 * m, k: t < 1 ? 1 : 0.4 }; }, 1e9); }
+  function winShot() { const W = s.f[s.winner], x0 = wx(W.x), m = W.face, kol = W.id === 'O' ? 0.17 : 0; // Oksijen yumruğunu kaldırır, kadraj ona yer bırakır
+    V.cut((t) => { const k = out3(t / 150), w = (wide() ? 1 : 1.75) * (1 + kol), a = 0.5 - k * 0.35 + S(t * 0.008) * 0.08; return { x: x0 + m * S(a) * 3.5 * w - (wide() ? 0.55 : 0), y: 0.72 + k * 0.4, z: C(a) * 3.5 * w, tx: x0 - (wide() ? 0.6 : 0), ty: 1.2 + kol * 0.7 - (wide() ? 0 : 0.3), tz: 0, fov: 31, roll: -0.03 * m, k: t < 1 ? 1 : 0.4 }; }, 1e9); }
 
   const shout = (t, o) => (big = Object.assign({ s: t, t: 0, life: 60, size: 118, col: '#ffffff', y: 0.42 }, o));
   function tick() {
     const [a, b] = inputs(state.kind === 'two'), frozen = s.stop > 0; [a, b].forEach((v, i) => { if (v & B.S && !(s.f[i].prev & B.S) && s.f[i].bar < 100 && s.phase === 'fight') deny[i] = 45; }); if (!keys.hidden) lightKeys([a, b]); if (!pad.hidden) pad.querySelector('.s').classList.toggle('full', s.f[0].bar >= 100); EP.step(s, EP.debug.auto ? EP.debug.auto(s) : ai0 ? ai0(s) : a, ai ? ai(s) : b); if (!frozen) V.superBy = null;
     if (s.phase === 'intro') for (const q of V.actors) q.r.intro = cl(1 - (s.pt - 62) / 30);
+    if (state.kind === 'train') antTick();
     for (const e of s.ev) {
       V.fx.on(s, e); EP.audio.onEvent(s, e);
       if (e.type === 'hit') { if (e.combo > 1) { const c = combo[e.i]; combo[e.i] = { n: e.combo, d: (e.combo > 2 && c ? c.d : c && c.last ? c.last : 0) + e.dmg, t: 80 }; } else combo[e.i] = { n: 1, d: e.dmg, last: e.dmg, t: 40 }; }
@@ -286,7 +328,7 @@
     else if (!full) T('SÜPER', X(34), ty, 18, '#aeb6c8', al, 800);
     else { const z = 1 + (calm ? 0 : S(t * 0.2) * 0.04), a = me ? 34 : 0; if (me) { const kp = H.plane({ px: 48, py: ty - 8, yaw: 0.2, pitch: -0.5, vy: ty + 30, mir: i }), dn = t % 40 < 8 ? 2 : 8; H.slab(kp, q4(34, ty - 21, 27, 25, 0), dn, dn + 4, ['#ffffff', '#e4e8f2', '#c6ccda'], '#8b93a8', { glow: G }); const p = kp(47.5, ty - 1.5, dn); cx.font = 'normal 800 21px "Barlow Condensed","Arial Narrow",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#05060b'; cx.fillText(hands()[i].acts[7], p[0], p[1]); } cx.save(); cx.translate(X(34 + a), ty); cx.scale(z, z); T(me ? up(EP.moves[f.id].super.n) : 'SÜPER HAZIR', 0, 0, 25, t % 30 < 15 ? '#ffffff' : G, al, 900); cx.restore(); }
     // kombo sayacı
-    const q = combo[i]; if (q && q.n > 1) { const z = 1 + Math.max(0, q.t - 70) * 0.05, a = cl(q.t / 10); cx.save(); cx.globalAlpha = a; cx.translate(X(40), keys.hidden ? 184 : 312); cx.transform(1, -0.05 * m, 0, 1, 0, 0); cx.scale(z, z); const nw = T(String(q.n), 0, 0, 96, '#ffffff', al, 900, { rx: 0.22, ry: -0.42 * m, d: 1.2 }) + 14; T('VURUŞ', m * nw, -28, 34, G, al, 900, { rx: 0.22, ry: -0.42 * m }); T(q.d + ' hasar', m * nw, 0, 22, '#ffffff', al, 800, { rx: 0.22, ry: -0.42 * m }); cx.restore(); }
+    const q = combo[i]; if (q && q.n > 1) { const z = 1 + Math.max(0, q.t - 70) * 0.05, a = cl(q.t / 10); cx.save(); cx.globalAlpha = a; cx.translate(X(40), keys.hidden ? 184 : s.round > 1 ? 262 : 312); cx.transform(1, -0.05 * m, 0, 1, 0, 0); cx.scale(z, z); const nw = T(String(q.n), 0, 0, 96, '#ffffff', al, 900, { rx: 0.22, ry: -0.42 * m, d: 1.2 }) + 14; T('VURUŞ', m * nw, -28, 34, G, al, 900, { rx: 0.22, ry: -0.42 * m }); T(q.d + ' hasar', m * nw, 0, 22, '#ffffff', al, 800, { rx: 0.22, ry: -0.42 * m }); cx.restore(); }
   }
   function nameTag(q) { // açılıştaki isim şeridi
     const k = q.t - q.a; if (k < 0) return; const f = s.f[q.i], I = EP.info[f.id], L = label(q.i), G = EP.cast[f.id].glow, e = out3(k / 12), o = cl((q.b - q.t) / 6), i = q.i, x = i ? VW - 60 + (1 - e) * 500 : 60 - (1 - e) * 500, al = i ? 'right' : 'left'; cx.save(); cx.globalAlpha = o; const y = VH * 0.74, z = Math.min(150, VW * 0.15); T(L.sym, i ? VW - 40 : 40, y - z * 0.62, 36, G, al, 800); T(up(L.name), x, y + z * 0.22, z, '#ffffff', al, 900, { rx: 0.26, ry: (i ? 1 : -1) * (0.34 + (1 - e) * 1.1 - k * 0.0012), d: 1.25 }); T(q.win ? 'Kazandı' : I.title, x, y + z * 0.36 + 36, 30, '#ffffff', al, 700); cx.restore();
@@ -305,7 +347,7 @@
     L.forEach((q, i) => { const r = q.getBoundingClientRect(); if (!r.width) return; const c = getComputedStyle(q), z = parseFloat(c.fontSize), e = calm ? 1 : out3((state.t - heads.t - i * 7) / 26), a = cl((state.t - heads.t - i * 7) / 8), t = state.t * 0.012 + i * 0.5; cx.save(); cx.globalAlpha = a; T(up(q.textContent), (r.left - b.left) * k - (1 - e) * 160, (r.top - b.top + r.height * 0.5 + z * 0.35) * k, z * k, i ? hot : '#ffffff', 'left', 900, { rx: 0.2 + (calm ? 0 : S(t * 0.8) * 0.06), ry: 0.3 + (1 - e) * 1.3 + (calm ? 0 : S(t) * 0.09), d: 1.3 }); cx.restore(); });
   }
   function gauges() {
-    const cine = tags.length > 0 || (s.over && s.phase === 'ko' && s.pt > 60); keys.classList.toggle('off', cine);
+    const cine = tags.length > 0 || (s.over && s.phase === 'ko' && s.pt > 60), film = cine || s.phase === 'ko'; if (film !== gauges.f) game.classList.toggle('film', (gauges.f = film)); keys.classList.toggle('off', film); keys.classList.toggle('mini', s.round > 1); // son sahnelerde ekranda düğme kalmaz, ikinci rauntta tuş paneli küçülür
     if (!cine) { side(0); side(1); const sec = Math.ceil(s.time / 60); { const tp = H.plane({ px: VW / 2, py: 44, yaw: calm ? 0 : S(state.t * 0.015) * 0.12, pitch: 0.42, vy: 100 }), a = VW / 2; H.slab(tp, [[a - 30, 10], [a + 30, 10], [a + 43, 42], [a + 26, 76], [a - 26, 76], [a - 43, 42]], 0, 20, STEEL, '#2b3040', { drop: 14, rim: sec <= 10 ? '#ff3b2f' : 'rgba(255,255,255,.7)', rw: 2 }); } T(String(sec), VW / 2 - 2, 63, 55, sec <= 10 ? '#ff3b2f' : '#ffffff', 'center', 900, { rx: -0.26, ry: calm ? 0 : S(state.t * 0.015) * 0.2 }); } else { const h = 40; cx.fillStyle = '#030408'; cx.fillRect(0, 0, VW, h); cx.fillRect(0, VH - h, VW, h); }
     if (!keys.hidden) { keys.classList.toggle('thin', V.actors.some((a, i) => { const p = a.head.clone().project(V.cam), x = ((p.x + 1) / 2) * innerWidth, y = ((1 - p.y) / 2) * innerHeight - 24 * hudScale(); return y < 205 * hudScale() && (x < 410 * hudScale() || (state.kind === 'two' && x > innerWidth - 410 * hudScale())); })); } // panel dövüşçünün başını örtmesin
     if (state.kind === 'demo' && !cine) { const r = $('pauseBtn').getBoundingClientRect(), y = r.width && r.top < innerHeight / 2 ? Math.max(112, (r.bottom / innerHeight) * VH + 28) : 112; T('DEMO', VW / 2 - 2, y, 22, state.t % 90 < 60 ? '#ffb31a' : '#ffffff', 'center', 800); }
@@ -314,7 +356,7 @@
   }
 
   // --- döngü ---
-  let cizim = 0, son = ''; const drawFight = () => { V.draw(state.t / 60); if (cizim++ % GRADES[grade].uk === 0 || EP.debug.hold) hud(); };
+  let cizim = 0, son = ''; const drawFight = (k) => { V.draw(state.t / 60, k); if (cizim++ % GRADES[grade].uk === 0 || EP.debug.hold) hud(); };
   function menuTick() {
     state.t++; for (const f of dolls) { f.t++; if (f.st === 'win' && f.t > 110 && state.mode === 'select') { f.st = 'idle'; f.t = 0; } }
     if (state.mode === 'title') { const q = titleShot(); titleT++; V.menu(dolls, q, 1); } else V.menu(dolls, selShot(), 0.08);
@@ -333,11 +375,11 @@
     hiz.ok = m < 18.5 ? hiz.ok + sum : 0; if (hiz.up && hiz.ok > 8000) hiz.up = 0; if (grade > 0 && hiz.ok > hiz.wait) { setGrade(grade - 1); hiz.up = 1; }
   }
   function frame(now) {
-    requestAnimationFrame(frame); const raw = now - last, dt = Math.min(80, raw); last = now; if (state.mode === 'load' || perde || EP.debug.hold) return;
+    requestAnimationFrame(frame); const raw = now - last, dt = Math.min(80, raw); last = now; let slow = 1; if (state.mode === 'load' || perde || EP.debug.hold) return;
     if (!busy && !document.hidden) pace(raw);
-    if (state.mode === 'fight') { if (state.paused) return; const slow = s.phase === 'ko' && s.pt < 30 ? 0.3 : 1; acc += dt * slow; let n = 0; while (acc >= 1000 / 60 && n++ < 5 && state.mode === 'fight') { acc -= 1000 / 60; state.t++; tick(); } if (n >= 5) acc = 0; }
+    if (state.mode === 'fight') { if (state.paused) return; slow = s.phase === 'ko' && s.pt < 30 ? 0.3 : 1; acc += dt * slow; let n = 0; while (acc >= 1000 / 60 && n++ < 5 && state.mode === 'fight') { acc -= 1000 / 60; state.t++; tick(); } if (n >= 5) acc = 0; }
     else { acc += dt; let n = 0; while (acc >= 1000 / 60 && n++ < 5) { acc -= 1000 / 60; if (state.mode === 'result') { state.t++; EP.step(s, 0, 0); s.ev.length = 0; V.tick(s, false); } else menuTick(); } if (n >= 5) acc = 0; }
-    const k = [state.t, state.mode, innerWidth, innerHeight, grade].join(); if (k === son) return; son = k; drawFight(); // 120 Hz ekranda aynı kare iki kez çizilmez
+    const ara = slow < 1 && !calm ? Math.min(1, acc * 0.06) : 1, k = [state.t, state.mode, innerWidth, innerHeight, grade, ara.toFixed(2)].join(); if (k === son) return; son = k; drawFight(ara); // 120 Hz ekranda aynı kare iki kez çizilmez
   }
   // testler ve ekran görüntüleri için elle ilerletme
   EP.debug = { start(a, b, kind, st) { state.sel = [a, b]; state.kind = kind || 'two'; state.stage = st || 0; EP.debug.hold = true; startFight(); return s; }, step(n) { for (let i = 0; i < n && state.mode === 'fight'; i++) { state.t++; tick(); } drawFight(); }, menu(n) { EP.debug.hold = true; for (let i = 0; i < n; i++) menuTick(); drawFight(); }, open: { title: openTitle, select: openSelect }, tick, draw: drawFight, go, get port() { return port; } };

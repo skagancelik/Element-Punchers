@@ -72,7 +72,7 @@
       if (!air || m.airOk) return m;
       return null;
     }
-    const N = EP.normals, low = f.inp & B.D;
+    const N = EP.kit[f.id], low = f.inp & B.D;
     if (e && !f.used.E) return air ? N.aK : N.E;
     if (k && !f.used.K) return air ? N.aK : low ? N.cK : N.K;
     if (p && !f.used.P) return air ? N.aP : low ? N.cP : N.P;
@@ -261,7 +261,7 @@
     const scale = o.throw ? 1 : Math.max(0.4, Math.pow(0.86, d.combo));
     dmg *= EP.stats[a.id].dmg * scale * (a.squeak ? 0.78 : 1) * (a.ozone ? 1.28 : 1) * (d.fluid ? 0.55 : 1) * (a.stored > 5 && !m.stored ? 1 + a.stored / 400 : 1);
     dmg = Math.max(1, Math.round(dmg));
-    d.hp -= dmg; d.flash = 6; d.combo++;
+    d.hp -= dmg; d.flash = 6; d.agir = m.slot === 'super' ? 1 : dmg > 70 ? 0.8 : dmg > 42 ? 0.45 : 0.15; d.combo++; // agir: darbenin ağırlığı, yalnızca görüntü okur
     if (m.slot !== 'super') {
       const G = GROUP[a.id];
       gain(a, dmg * (G === 'share' ? 0.1 : G === 'noble' ? 0.075 : 0.085) + (G === 'share' && d.combo > 1 ? 2 : 0));
@@ -292,6 +292,9 @@
     return !!(f.inp & back) && !(f.inp & fwd);
   }
   EP.blocking = blocking;
+  // Alçak vuruş ayakta, havadan gelen vuruş eğilerek durdurulamaz
+  const lowGuard = (f) => !!(f.inp & B.D);
+  const guards = (f, ax, m) => blocking(f, ax) && !(m.low && !lowGuard(f)) && !(m.air && lowGuard(f));
 
   // Bir vuruşun sonucu
   function strike(s, a, d, m, o) {
@@ -304,9 +307,9 @@
       return 'absorb';
     }
     if (m.beam && d.ozone) { ev(s, 'ozoneblock', { i: d.i, x: d.x, y: d.y + 60 }); return 'absorb'; }
-    if (blocking(d, a.x)) {
+    if (guards(d, a.x, m)) {
       d.guard -= (o.gd || 0) * EP.stats[d.id].guard;
-      d.st = 'block'; d.t = 0; d.stun = o.bs; d.vx = dir * o.kb * 0.8;
+      d.st = 'block'; d.t = 0; d.low = lowGuard(d); d.stun = o.bs; d.vx = dir * o.kb * 0.8;
       if (m.special || o.proj) { d.hp = Math.max(1, d.hp - Math.round(o.dmg * 0.1)); }
       gain(a, 2); gain(d, GROUP[d.id] === 'noble' ? 3 : 1.5);
       if (!o.proj) a.vx = a.y > 0 ? a.vx : -dir * 2;
@@ -323,7 +326,7 @@
     }
     const was = d.y > 0;
     hurt(s, a, d, m, o.dmg, o);
-    s.stop = Math.max(s.stop, o.dmg > 70 ? 10 : 6);
+    s.stop = Math.max(s.stop, m.slot === 'super' ? 14 : o.dmg > 70 ? 12 : o.dmg > 42 ? 7 : 4); // darbe ağırlaştıkça duraklama uzar
     if (d.hp <= 0) { s.stop = 16; return 'hit'; }
     d.move = null; d.float = 0; d.face = -dir || d.face;
     const kb = dir * o.kb * EP.stats[d.id].weight;
@@ -396,6 +399,7 @@
         if (q.o === p.o || q.life <= 0 || p.k === 'cloud' || q.k === 'cloud') continue;
         if (overlap(box, [q.x - q.w / 2, q.x + q.w / 2, q.y - q.h / 2, q.y + q.h / 2])) { p.life = q.life = 0; ev(s, 'clash', { x: (p.x + q.x) / 2, y: p.y }); }
       }
+      if (p.life > 0 && p.k === 'balloon' && o.st === 'attack' && o.move.box && !o.move.grab && !o.move.beam && o.mt > o.move.s && o.mt <= o.move.s + o.move.a && overlap(box, hitbox(o, o.move))) { p.life = 0; ev(s, 'clash', { x: p.x, y: p.y }); } // balon vurulunca patlar
       if (p.life <= 0 || p.cd > 0 || invuln(o) || o.st === 'launched' || !overlap(box, hurtbox(o))) continue;
       const m = { slot: 'proj', el: d.el, special: 1, dmg: p.dmg };
       const r = strike(s, a, o, m, { proj: 1, dir: p.k === 'cloud' ? (o.x >= p.x ? 1 : -1) : Math.sign(p.vx) || 1, dmg: p.dmg, gd: d.gd, hs: d.hs, bs: d.bs, kb: d.kb, x: o.x, y: clamp(p.y, 20, 300), debuff: d.debuff, el: d.el });

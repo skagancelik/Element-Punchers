@@ -4,7 +4,7 @@
   EP.order = ['H', 'He', 'C', 'O', 'Ne', 'Na', 'Cl', 'Fe'];
 
   // val: dış kabuktaki elektron sayısı, dövüşçünün çevresinde döner (Demir için 4s kabuğu: 2)
-  // pw: seçim ekranındaki hız, güç, menzil, dayanıklılık göstergeleri. alt: iki oyuncu aynı dövüşçüyü seçerse izotopu
+  // pw: seçim ekranındaki hız, güç, menzil ve gard göstergeleri. alt: iki oyuncu aynı dövüşçüyü seçerse izotopu
   EP.info = {
     H: { name: 'Hidrojen', z: 1, mass: '1,008', val: 1, title: 'Hayalet', style: 'Hızlı, vur kaç', line: 'Gördüğünde vurmuştur.', weak: 'En uzağa o savrulur', pw: [5, 3, 3, 1], win: 'Yavaştın.', alt: { name: 'Döteryum', sym: '²H' } },
     He: { name: 'Helyum', z: 2, mass: '4,003', val: 2, title: 'Göksel Keşiş', style: 'Havadan oynar', line: 'Kimseye bağlanmaz, kimseye boyun eğmez.', weak: 'Vuruşları hafif, uçuşu sınırlı', pw: [4, 2, 3, 2], win: 'Yerçekimi seninle kalsın.', alt: { name: 'Helyum-3', sym: '³He' } },

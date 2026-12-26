@@ -83,3 +83,21 @@ test('her eşleşmenin tepkime kaydı ve her hamlenin metni var', () => {
   for (const a of ids) { for (const b of ids) assert.ok(EP.pair(a, b), a + b); for (const k in EP.moves[a]) assert.equal(EP.moveText[a][k].length, 2, a + k); }
   for (const k in EP.compounds) { const c = EP.compounds[k]; assert.ok(c.f && c.n); assert.ok(!EP.noReaction.includes(k)); }
 });
+
+test('alçak vuruş eğilerek, hava vuruşu ayakta durdurulur', () => {
+  const son = (a, d, air) => { const s = fight('C', 'O', 70), L = []; if (air) { s.f[0].y = 60; s.f[0].vy = -1; } run(s, 26, tapAt(a), d, L); return L.find((e) => e.type === 'hit' || e.type === 'block').type; };
+  assert.equal(son(B.D | B.K, B.R), 'hit'); assert.equal(son(B.D | B.K, B.R | B.D), 'block');
+  assert.equal(son(B.K, B.R), 'block'); assert.equal(son(B.K, B.R, 1), 'block'); assert.equal(son(B.K, B.R | B.D, 1), 'hit');
+});
+
+test('aynı tuşa basıp durmak zor rakibi yenmez', () => {
+  for (const [id, k] of [['O', B.P], ['Na', B.MOVE], ['Fe', B.K], ['Ne', B.SIG]]) {
+    let win = 0, n = 0; for (const o of ids) if (o !== id) for (const sd of [3, 17, 41]) {
+      const s = EP.create(id, o), ai = EP.makeAI(1, 2, sd); let i = 0; while (s.phase !== 'ko' && i++ < 5000) { const far = Math.abs(s.f[0].x - s.f[1].x) > 80; EP.step(s, (far ? (s.f[0].x < s.f[1].x ? B.R : B.L) : 0) | (i % 6 < 3 ? k : 0), ai(s)); } win += s.winner === 0; n++;
+    } assert.ok(win / n < 0.45, `${id}: ${win}/${n}`);
+  }
+});
+
+test('art arda yumruk sonsuz zincir kurmaz', () => {
+  for (const id of ids) { const p = EP.kit[id].P; assert.ok(p.hs - (p.a - 1 + p.r) < p.s + 1, id); }
+});
