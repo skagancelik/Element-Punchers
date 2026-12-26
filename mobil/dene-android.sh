@@ -10,10 +10,11 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -c
 "$(type -P adb)" logcat > ekran/android.log 2>/dev/null & # sanal telefon kapansa da günlük kalsın
 trap 'kill %1 2>/dev/null || true' EXIT
 adb shell am start -W -n $ID/.MainActivity; sleep 3; shot 0-acilis
-ok=''; for _ in $(seq 60); do sleep 3; if grep -q 'DENEME hazır' ekran/android.log; then ok=1; break; fi; done
-shot 1-menu || true; sleep 28; shot 2-mac || true; sleep 30; shot 3-mac || true
-adb shell input keyevent 4 || true; sleep 4; shot 4-geri || true
+wait_for() { for _ in $(seq "$2"); do grep -q "DENEME $1" ekran/android.log && return 0; sleep 1; done; echo "beklenen gelmedi: $1"; return 1; }
+ok=1; if wait_for 'dur menu' 180; then sleep 1; shot 1-menu || true; else ok=''; fi
+if [ -n "$ok" ] && wait_for 'dur mac' 180; then sleep 1; shot 2-mac || true; else ok=''; fi
+if [ -n "$ok" ]; then wait_for bitti 60 || ok=''; adb shell input keyevent 4 || true; sleep 4; shot 3-geri || true; fi
 grep -E 'Capacitor/Console|chromium|AndroidRuntime|DEBUG  |lowmemorykiller|am_kill' ekran/android.log | grep -v updateRange | tail -40 || true
-[ -n "$ok" ] || { echo 'Oyun açılmadı'; exit 1; }
+[ -n "$ok" ] || { echo 'Deneme tamamlanmadı'; exit 1; }
 adb shell pidof $ID >/dev/null || { echo 'Uygulama kapandı'; exit 1; }
 if grep -E 'FATAL EXCEPTION|Uncaught|DENEME HATA' ekran/android.log; then exit 1; fi

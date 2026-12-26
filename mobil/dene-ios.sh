@@ -7,13 +7,14 @@ say() { echo "$(date +%T) $*"; }
 lim() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 shot() { say "görüntü $1"; lim 60 xcrun simctl io "$U" screenshot "ekran/$KIND-$1.png"; }
 U=$(xcrun simctl list devices available | grep "$KIND" | grep -oE '[0-9A-F-]{36}' | head -1); say "$KIND $U"
-lim 300 xcrun simctl bootstatus "$U" -b | tail -2; say 'açıldı'
+lim 300 xcrun simctl bootstatus "$U" -b ; say 'açıldı'
 lim 90 xcrun simctl install "$U" "$APP" || exit 1; say 'kuruldu'
 : > "$LOG"; lim 90 xcrun simctl launch --stdout="$LOG" --stderr="$LOG" "$U" $ID || exit 1; sleep 4; shot 0-acilis
-ok=''; for _ in $(seq 40); do sleep 3; if grep -q 'DENEME hazır' "$LOG"; then ok=1; break; fi; done
-shot 1-menu; sleep 28; shot 2-mac; sleep 25; shot 3-mac
+wait_for() { for _ in $(seq "$2"); do grep -q "DENEME $1" "$LOG" && return 0; sleep 1; done; say "beklenen gelmedi: $1"; return 1; }
+ok=1; if wait_for 'dur menu' 120; then sleep 1; shot 1-menu; else ok=''; fi
+if [ -n "$ok" ] && wait_for 'dur mac' 150; then sleep 1; shot 2-mac; else ok=''; fi
 grep -vE 'updateRange' "$LOG" | cut -c1-300 | tail -40
-[ -n "$ok" ] || { echo 'Oyun açılmadı'; exit 1; }
+[ -n "$ok" ] || { echo 'Deneme tamamlanmadı'; exit 1; }
 lim 30 xcrun simctl spawn "$U" launchctl list | grep $ID >/dev/null || { echo 'Uygulama kapandı'; exit 1; }
 if grep -E 'DENEME HATA|⚡️.*rror' "$LOG"; then exit 1; fi
 lim 60 xcrun simctl shutdown "$U"; exit 0
