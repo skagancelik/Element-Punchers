@@ -54,9 +54,15 @@ jobs:
       - name: Gerçek cihaz için derle (imzasız)
         run: npm run hazirla && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
         shell: bash -eo pipefail {0}
+      - name: Sanal cihaz için derle
+        run: npm run deneme && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build build | tail -5
+        shell: bash -eo pipefail {0}
       - name: Sanal iPhone'da aç
-        timeout-minutes: 20
-        run: npm run deneme && bash dene-ios.sh
+        timeout-minutes: 12
+        run: bash dene-ios.sh iPhone
+      - name: Sanal iPad'de aç
+        timeout-minutes: 12
+        run: bash dene-ios.sh iPad
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ios, path: mobil/ekran/ }
