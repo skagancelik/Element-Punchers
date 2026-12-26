@@ -39,7 +39,7 @@ h1 span+span{color:var(--c);margin-left:.34em;transition:color .4s}
 nav{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
 #title nav button,#pause nav button{font-size:clamp(22px,3.9vh,36px);padding:.34em 1.1em .34em .8em;min-height:46px;min-width:min(11.5em,80vw);text-align:left;transition:transform .16s cubic-bezier(.2,.9,.3,1)}
 #title nav button:hover,#title nav button:focus-visible,#pause nav button:hover,#pause nav button:focus-visible{transform:translateX(16px)}
-#title nav button{animation:slide .5s cubic-bezier(.1,.9,.2,1) both}#title nav button:nth-child(1){animation-delay:.22s}#title nav button:nth-child(2){animation-delay:.28s}#title nav button:nth-child(3){animation-delay:.34s}#title nav button:nth-child(4){animation-delay:.4s}#title nav button:nth-child(5){animation-delay:.46s}
+#title nav button{animation:slide .5s cubic-bezier(.1,.9,.2,1) both}#title nav button:nth-child(1){animation-delay:.22s}#title nav button:nth-child(2){animation-delay:.28s}#title nav button:nth-child(3){animation-delay:.34s}#title nav button:nth-child(4){animation-delay:.4s}#title nav button:nth-child(5){animation-delay:.46s}#title nav button:nth-child(6){animation-delay:.52s}
 
 @keyframes slide{from{opacity:0;transform:translateX(-90px)}}
 @keyframes rise{from{opacity:0;transform:translateY(60px)}}
@@ -112,8 +112,21 @@ kbd.y{border-color:var(--hot)}kbd.t{border-color:#5ab8ff}kbd.e{border-color:#46e
 #keys .y{--e:var(--hot)}#keys .t{--e:#5ab8ff}#keys .e{--e:#46e6a0}#keys .s{--e:var(--red)}#keys .s.full{background:linear-gradient(180deg,#ff9a86,#ff3b2f 50%,#c41d14)}
 #keys i:hover{filter:brightness(1.35)}#keys i.on{background:linear-gradient(180deg,#fff,#d5dbe8);color:#05060b;text-shadow:none;transform:translateY(.34em);box-shadow:inset 0 .12em 0 #fff,0 .1em 0 var(--e),0 .16em 0 #0a0c13}#keys i.on b{color:#05060b}
 
+#keys .act small{transition:opacity .3s}#keys.mini{font-size:calc(var(--hs,1)*7.2px)}#keys.mini:hover{font-size:calc(var(--hs,1)*10px)}
+/* yakın çekim ve bitiş sahnesinde düğme kalmaz */
+#tools,#pad,#ant{transition:opacity .2s}#game.film.fight #tools,#game.film #pad,#game.film #ant{opacity:0;pointer-events:none}#game.film.fight #tools button{opacity:0;pointer-events:none}#game.fight #volBtn{display:none}
+
+/* antrenman paneli ve ses düzeyi */
+#ant{position:absolute;z-index:3;right:clamp(14px,3vw,40px);top:calc(var(--hs,1)*104px);width:min(310px,44vw);display:flex;flex-direction:column;gap:9px;align-items:flex-end;text-align:right;text-shadow:0 0 2px #000,0 1px 3px #000,0 0 10px rgba(0,0,0,.9)}
+#antEs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}#antEs button.opt{font-size:16px;min-height:34px;padding:5px 11px}#antSay{font-size:18px;font-weight:600}#antSay b{font:italic 900 26px/1 var(--f);color:var(--c);margin:0 0 0 5px}#antSay b:first-child{margin-right:12px}
+#antGorev{list-style:none;margin:0;padding:0;font-size:18px;font-weight:600;line-height:1.2;display:flex;flex-direction:column;gap:5px}#antGorev li{opacity:.88}#antGorev .on{opacity:1;color:var(--c)}#antGorev .tamam{opacity:.45;text-decoration:line-through}
+#game.touch #antGorev li:not(.on){display:none}#game.touch #ant{top:calc(var(--hs,1)*82px + 48px)}#game.touch #antEs button.opt{min-height:40px}
+#soundBody{display:flex;flex-direction:column;gap:26px;padding-top:20px;max-width:720px}#soundBody label{display:grid;grid-template-columns:minmax(0,240px) 1fr 3ch;gap:20px;align-items:center;font-size:24px}#soundBody input{width:100%;height:44px;accent-color:var(--c);touch-action:none}#soundBody output{text-align:right;font-variant-numeric:tabular-nums}
+
 /* telefon ve tablet: dokunmatik tuşlar hep görünür */
-#duo{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:264px;right:14px}#pad #duo i{position:static;width:auto;height:38px;border-radius:0;transform:skewX(-10deg);font-size:15px;border-width:0 0 3px;border-color:var(--c);background:linear-gradient(180deg,rgba(74,82,104,.85),rgba(18,21,31,.85));text-align:center;padding:0 4px;overflow:hidden}#pad #duo i:nth-child(3):last-child{grid-column:span 2}#pad #duo i.on{background:#fff}
+/* sağ başparmağın altında iki sıra: altta normal vuruşlar ve süper, üstte özel hareketler. Dövüşün ortası açık kalır */
+#pad .acts{width:calc(var(--u)*4.32);height:calc(var(--u)*2.2)}#pad .acts i{top:calc(var(--u)*1.12 + (var(--x) - 1.5)*(var(--x) - 1.5)*3px)}
+#pad #duo i{top:calc((var(--x) - 1.5)*(var(--x) - 1.5)*3px);border-color:var(--c);font-size:12px;line-height:.95;text-align:center;overflow:hidden}#duo span{width:min-content;max-width:54px}
 #pad .s.full{background:var(--red);box-shadow:0 0 18px var(--red)}
 #game.touch.fight #tools{bottom:auto;top:calc(var(--hs,1)*82px)}#game.touch.fight #tools button{min-height:40px;opacity:.85}#game.touch.fight #fullBtn{display:none}#game.touch [data-go=two]{display:none}
 .thumbs{display:flex;flex-direction:column;gap:12px;font-weight:500;padding:0;list-style:none}
@@ -135,11 +148,9 @@ kbd.y{border-color:var(--hot)}kbd.t{border-color:#5ab8ff}kbd.e{border-color:#46e
 #grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));height:27vh}
 .card{bottom:calc(27vh + 172px);width:43vw}.card h3{font-size:10vw}.card>p:not(.ttl),.card dl{display:none}.setup{bottom:calc(27vh + 16px);width:100%;gap:7px}#startBtn{font-size:32px}#select header{padding-top:66px;gap:12px}#select h2{font-size:8.6vw;white-space:nowrap}
 .sheet header{padding:50px 0 0}.mv{grid-template-columns:1fr}#result{justify-content:flex-end;background:linear-gradient(0deg,rgba(4,5,10,.88),transparent 70%)}}
-@media(max-width:430px){#pad>div{--u:47px}#pad i{width:50px;height:50px;font-size:13px}.stick{left:10px}.acts{right:10px}}
+@media(max-width:430px){#pad>div{--u:46px}#pad i{width:48px;height:48px;font-size:12px}#pad #duo i{font-size:11px}.stick{left:8px}.acts{right:4px}}
 @media(max-height:560px) and (min-aspect-ratio:115/100){.card dl,.card>p:not(.ttl){display:none}.setup{gap:6px;bottom:calc(min(25vh,15vw) + 14px)}button.opt{font-size:16px;min-height:34px;padding:5px 11px}.card{bottom:calc(min(25vh,15vw) + 14px)}#select header{padding:10px 14px}#title{gap:2.4vh}#title nav{gap:5px}#title nav button{min-height:38px;padding-block:.2em}#pause h2{font-size:15vh}.dim{gap:12px}}
-@media(max-aspect-ratio:115/100){#pad>#duo{bottom:calc(194px + env(safe-area-inset-bottom,0px))}#pad{height:330px}}
-@media(min-aspect-ratio:115/100){#pad>#duo{right:calc(222px + env(safe-area-inset-right,0px));bottom:calc(40px + env(safe-area-inset-bottom,0px));width:min(264px,calc(100vw - 440px))}}
 @media(max-width:400px) and (max-aspect-ratio:115/100){#select button.opt{font-size:16px;padding:6px 10px;min-height:38px}.setup #stages{flex-wrap:nowrap;gap:6px}.card{bottom:calc(27vh + 158px)}}
-@media(max-width:350px){#pad>div{--u:40px}#pad .stick i,#pad .acts i{width:44px;height:44px;font-size:12px}#pad>#duo{bottom:calc(172px + env(safe-area-inset-bottom,0px));width:248px}.card .ttl{font-size:20px}.card button.opt,.card button{font-size:15px}}
+@media(max-width:350px){#pad>div{--u:40px}#pad .stick i,#pad .acts i{width:42px;height:42px;font-size:11px}#pad #duo i{font-size:10px}.card .ttl{font-size:20px}.card button.opt,.card button{font-size:15px}}
 @media(max-height:430px) and (min-aspect-ratio:115/100){h1{font-size:19vh}#title{gap:3vh;padding-block:2vh}#pad>div{--u:52px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}

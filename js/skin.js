@@ -56,6 +56,9 @@
   // İki tonlu ışık: gelen ışığın miktarı basamaklanır, renk ortamdan hafifçe alınır
   const TOON = `
     { vec3 li=reflectedLight.directDiffuse/diffuseColor.rgb; float l=max(li.r,max(li.g,li.b)); float ao=smoothstep(.2,.75,vAO); float lit=smoothstep(.30,.42,l*mix(.55,1.,ao)); float hi=smoothstep(1.25,1.45,l);
+      #ifndef LOOSE
+      lit=max(lit,.8*(1.-smoothstep(.12,.2,length((vP-vec3(0.,.9,.06))*vec3(1.,.8,1.))))); // kasıkta keskin gölge lekesi oluşmasın
+      #endif
       vec3 tint=mix(vec3(1.),li/max(l,1e-3),.16); float fc=step(.5,vPart)*step(vPart,1.5); vec3 sh=mix(vec3(.50,.45,.62),reflectedLight.indirectDiffuse/diffuseColor.rgb/max(1e-3,max(max(reflectedLight.indirectDiffuse.r/diffuseColor.r,reflectedLight.indirectDiffuse.g/diffuseColor.g),reflectedLight.indirectDiffuse.b/diffuseColor.b))*.62,.4)*mix(.72,1.,ao);
       sh*=pow(max(diffuseColor.rgb,.004)/max(.004,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))),vec3(.45)); if(vPart>4.5&&vPart<5.5) sh=mix(sh,vec3(.8),.3); sh=mix(sh,vec3(.86,.72,.72),fc*.8); lit=mix(lit,max(lit,.45),fc); vec3 V=normalize(vViewPosition); float nv=saturate(dot(normal,V)); float up=.4+.6*saturate(inverseTransformDirection(normal,viewMatrix).y*.5+.6);
       outgoingLight=diffuseColor.rgb*mix(sh,tint*(1.+.08*hi),lit); outgoingLight+=reflectedLight.directSpecular*cMe*.5;

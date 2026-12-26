@@ -20,7 +20,7 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 
 - `js/moves.js`: bütün hamle, atış ve gövde sayıları. Denge ayarı burada yapılır.
 - `js/engine.js`: kurallar. DOM, `Math.random` ve saat kullanmaz. Aynı girdiler aynı maçı verir. Görüntü ve ses için `s.ev` olaylarını üretir.
-- `js/ai.js`: bilgisayar rakip. Yalnızca tuş maskesi döndürür, duruma dokunmaz.
+- `js/ai.js`: bilgisayar rakip. Rakibin son yedi hareketini aklında tutar (`mem`, `know`), tekrarlananı bekler ve boşluğunu cezalandırır (`learn`, `punish` düzeye göre). Yalnızca tuş maskesi döndürür, duruma dokunmaz.
 - `js/data.js`: dövüşçü metinleri, bileşikler, hamle açıklamaları.
 - `js/mesh.js`: uzaklık alanından ağ üretir. `js/body.js`: insan gövdesi ve eller. `js/head.js`: baş. Profil, yüz genişliği, burun ve dudak eğrileri nokta nokta oradadır. `js/pose.js`: pozlar ve hareketler. `js/rig.js`: iskelet, ters kinematik, kumaş şeritler.
 - `js/cast.js`: sekiz dövüşçünün oranları, saçı, kıyafeti ve renkleri. Kıyafet dosyanın başındaki terzi yardımcılarıyla (`top`, `sleeve`, `pants`, `belt`, `collar`), saç `scalp` üstüne `lock` perçemleriyle (`sweep`, `band`, `nape`, `brow`, `tuft`) kurulur. `wrist`, `twin`, `fist`, `mist` üstünde taşıdığı elementi açar.
@@ -34,7 +34,7 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 - `js/gosterge.js`: üç boyutlu gösterge takımı. `plane` levha düzlemi, `slab` kalın levha, `text` yazıyı `yazi.js`e verir. Yerleşim `main.js` içindeki `side` işlevinde.
 - `js/view.js`: sahne, kamera, dövüşçü canlandırması ve son görüntü işlemleri (parlama, alan derinliği, renk). Dövüşte arka plan nettir, alan derinliği yalnızca yakın çekimde açılır. Kalite kademeleri `main.js` içindeki `GRADES`: önce yansıma, gölge, parlama ve gösterge ucuzlar, çözünürlük en son düşer ve makine rahatlayınca geri yükselir. `EP.glsl` içindeki gürültü `uNz` dokusundan okunur, onu kullanan her malzemeye `uNz: EP.nz` verilir.
 - `js/vfx.js`: vuruş, element ve süper efektleri. `js/audio.js`: müzik ve ses. Kayıtlar `ses/` içinde, eksik kalanı kodla üretilir. Dövüşçü sesleri `ses/dovuscu-<simge>.mp3` (Gemini ses modeliyle üretildi), bölümlerin yeri `VOX` tablosunda. `GEAR` kıyafetin hışırtısını ve adım ağırlığını belirler.
-- `js/main.js`: ekranlar, girdi, kayıt, döngü, kamera çekimleri, Demo modu (`nextDemo`), ekrandaki tıklanabilir tuşlar (`buildKeys`), dokunmatik tuşlar (`padUpdate`, telefonda hep görünür) ve göstergeler. Göstergeler `#ui`, sahne `#gl` tuvaline çizilir.
+- `js/main.js`: ekranlar, girdi, kayıt, döngü, kamera çekimleri, Demo modu (`nextDemo`), ekrandaki tıklanabilir tuşlar (`buildKeys`), dokunmatik tuşlar (`padUpdate`, telefonda hep görünür) ve göstergeler. Göstergeler `#ui`, sahne `#gl` tuvaline çizilir. Antrenman modu `state.kind === 'train'`: eşin davranışı `esAI`, görevler `gorevler`, sayaç ve can doldurma `antTick`. Yakın çekim ve bitişte `#game.film` sınıfı bütün düğmeleri gizler. Nakavt ağır çekiminde `V.draw(t, k)` iki oyun karesinin arasını çizer. Ses düzeyleri `save.vol` (müzik, efekt, dövüşçü).
 
 Tuşlar: üst sıra normal vuruşlar, altındaki sıralar tek tuşla özel hareketler (`main.js` içinde `SOLO` ve `DUO`). Motor özel hareketi `B.SIG`, `B.BOND`, `B.MOVE`, `B.ANTI` bitlerinden okur, iki tuşlu yol yapay zeka ve oyun kolu için durur.
 
@@ -44,7 +44,9 @@ Birim: `EP.PX = 1/70` motor pikselini metreye çevirir, `EP.wx(px)` sahnedeki ya
 
 ## Hamle alanları
 
-`s`, `a`, `r` hazırlık, etkin ve toparlanma kareleri (saniyede 60). `gd` gard hasarı, `hs` ve `bs` sersemleme kareleri, `kb` itme, `up` havaya kaldırma, `inv` dokunulmaz kareler, `arm` zırhlı kareler, `box` vuruş kutusu [ön başlangıç, ön bitiş, alt, üst].
+`s`, `a`, `r` hazırlık, etkin ve toparlanma kareleri (saniyede 60). `gd` gard hasarı, `hs` ve `bs` sersemleme kareleri, `kb` itme, `up` havaya kaldırma, `inv` dokunulmaz kareler, `arm` zırhlı kareler, `box` vuruş kutusu [ön başlangıç, ön bitiş, alt, üst]. `low` alçak vuruş, yalnızca eğilerek durdurulur; `air` hava vuruşu, yalnızca ayakta durdurulur.
+
+Normal vuruşlar `normals` içinde ortaktır, dövüşçünün farkı `own` tablosundadır ve ikisi `EP.kit[id]` içinde birleşir. İsabet üstünlüğü (`hs - (a - 1 + r)`) hazırlıktan büyük olursa sonsuz zincir çıkar, test bunu denetler. Duruş ve yürüyüş farkı `pose.js` içindeki `ST` tablosunda.
 
 ## Yeni dövüşçü eklemek
 

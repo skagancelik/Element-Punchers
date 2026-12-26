@@ -28,6 +28,8 @@
     const now = (o) => one.push(Object.assign({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, s: 0.1, rot: 0, a: 1, k: 0, c: [1, 1, 1], age: 0 }, o));
     const mul = (c, k) => { c = rgb(c); return [c[0] * k, c[1] * k, c[2] * k]; };
     const sparks = (x, y, z, n, c, sp, o) => { for (let i = 0; i < n; i++) { const a = R(0, TAU), v = R(0.25, 1) * sp; add(Object.assign({ k: 1, x, y, z, vx: C(a) * v, vy: S(a) * v + sp * 0.2, vz: R(-0.5, 0.5) * v, g: 0.0035, dr: 0.93, s: R(0.02, 0.045), life: R(14, 34), c: mul(Array.isArray(c) && typeof c[0] === 'string' ? c[i % c.length] : c, 3), st: 1.4, floor: 1 }, o)); } };
+    // Darbenin yönünde açılan keskin kıvılcımlar
+    const yarik = (x, y, d, n, c, sp, big) => { for (let i = 0; i < n; i++) { const a = R(-0.62, 0.62) + (i % 5 === 0 ? PI + R(-0.4, 0.4) : 0), v = R(0.35, 1) * sp * (i % 5 ? 1 : 0.5); add({ k: 1, x, y, z: 0.25, vx: d * C(a) * v, vy: S(a) * v + 0.012, vz: R(-0.3, 0.5) * v, g: 0.0028, dr: 0.9, s: R(0.016, 0.03) + 0.014 * big, st: 2.4, life: R(9, 16) + 10 * big, c: mul(c[i % c.length], 3), floor: 1 }); } };
     const smoke = (x, y, z, n, c, s, o) => { for (let i = 0; i < n; i++) add(Object.assign({ k: 2, x: x + R(-1, 1) * s * 0.5, y: y + R(-0.3, 0.5) * s * 0.5, z: z + R(-0.3, 0.3), vx: R(-1, 1) * 0.02, vy: R(0.002, 0.018), s: s * R(0.35, 0.6), s1: s * R(0.9, 1.5), life: R(30, 60), a: 0.4, c: rgb(c), vr: R(-0.02, 0.02), dr: 0.95 }, o)); };
     const shards = (x, y, z, n, c, sp, o) => { for (let i = 0; i < n; i++) { const a = R(0.1, PI - 0.1), v = R(0.4, 1) * sp; add(Object.assign({ k: 5, x, y, z, vx: C(a) * v, vy: S(a) * v, vz: R(-0.4, 0.6) * v, g: 0.006, dr: 0.985, s: R(0.025, 0.07), life: R(40, 80), c: rgb(c), vr: R(-0.4, 0.4), floor: 1 }, o)); } };
     const ring = (x, y, z, c, s0, s1, life, o) => add(Object.assign({ k: 3, x, y, z, s: s0, s1, life, c: mul(c, 2), dr: 1 }, o)), gring = (x, c, s1, life, k) => add({ k: 6, x, y: 0.03, z: 0, s: 0.2, s1, life, c: mul(c, k || 2.4), dr: 1 });
@@ -92,7 +94,7 @@
       let tr = null, w = 0.09, bk = 0, bv = false;
       if (f.st === 'attack') {
         const m = f.move, q = f.mt - m.s, on = q > 0 && q <= m.a, pre = cl(f.mt / m.s), fade = q > m.a ? cl(1 - (q - m.a) / 9) : 1, fi = a.fist[1], key = m.pose;
-        if (q > -3 && q <= m.a + 2 && m.box) { tr = ['kick', 'akick', 'sweep', 'slide'].includes(key) ? a.toe[1] : key === 'cpunch' || (key === 'punch' && !(f.chain & 1 || f.nth & 1)) ? a.fist[0] : key === 'head' ? a.head : fi; w = m.tier > 2 ? 0.17 : m.tier > 1 ? 0.13 : 0.08; }
+        if (q > -3 && q <= m.a + 2 && m.box) { const el = EP.vurusPozu(f); tr = ['kick', 'akick', 'sweep', 'slide', 'front', 'high', 'knee'].includes(key) ? a.toe[1] : ['cpunch', 'jab', 'palm', 'back'].includes(el) ? a.fist[0] : key === 'head' ? a.head : fi; w = m.tier > 2 ? 0.17 : m.tier > 1 ? 0.13 : 0.08; }
         if (m.special && on && q % 3 === 1 && !['cast', 'beam'].includes(key)) a.ghost(15);
         switch (m.fx) {
           case 'burst': if (q <= 0) now({ ...pt(fi), s: 0.15 + pre * 0.35, c: mul(GC, 0.5 + pre) }); else if (on) { now({ ...pt(fi), s: 0.65, c: mul(GC, 1.2) }); if (q === 1) { ring(fi.x, fi.y, 0.2, GC, 0.1, 0.8, 14); sparks(fi.x, fi.y, 0.2, 14, GC, 0.13); } } break;
@@ -130,29 +132,33 @@
     function fire(x, y, z, n, s, vx, vy) { for (let i = 0; i < n; i++) add({ k: 0, x: x + R(-0.4, 0.4) * s, y: y + R(-0.4, 0.4) * s, z: z + R(-0.2, 0.2), vx: (vx || 0) + R(-0.01, 0.01), vy: (vy || 0.02) + R(0, 0.03), s: s * R(0.5, 1), s1: s * 0.08, life: R(9, 20), c: mul(i % 3 === 0 ? '#ffd27a' : '#ff5a14', 1.1), dr: 0.95 }); if (Math.random() < 0.5) sparks(x, y, z, 1, '#ff9a3a', 0.05, { g: -0.001 }); }
 
     let T0 = 0; const calm = () => V.calm;
+    function parcalar() { for (const p of P) { p.t++; p.x += p.vx; p.y += p.vy; p.z += p.vz; p.vy -= p.g; p.vx *= p.dr; p.vy *= p.dr; p.vz *= p.dr; p.rot += p.vr; if (p.floor && p.y < 0.03 && p.vy < 0) { p.y = 0.03; p.vy *= -0.35; p.vx *= 0.7; p.vr *= 0.5; } } P = P.filter((p) => p.t < p.life); }
     const fx = {
       shells, add, now, sparks, smoke, shards, ring, gring, light, fire, bolt,
       clear() { P = []; one = []; for (const [, m] of pm) scene.remove(m); pm = new Map(); for (const m of beams) m.visible = false; sun.visible = water.visible = false; for (const q of trails) { q.p.length = 0; q.k = 0; q.m.visible = false; } for (const l of lights) l.intensity = 0; },
-      tick(s) {
+      tick(s, don) {
+        if (don) { parcalar(); return; } // vuruş duraklamasında yalnızca kıvılcımlar ağır ağır yürür
         T0++; one = []; for (const b of bolts) b.visible = false; bi = 0; for (const l of lights.slice(0, 2)) l.intensity *= 0.78; sun.visible = false; if (water.userData.on) { water.userData.on *= 0.9; if (water.userData.on < 0.02) { water.visible = false; water.userData.on = 0; } }
-        for (const p of P) { p.t++; p.x += p.vx; p.y += p.vy; p.z += p.vz; p.vy -= p.g; p.vx *= p.dr; p.vy *= p.dr; p.vz *= p.dr; p.rot += p.vr; if (p.floor && p.y < 0.03 && p.vy < 0) { p.y = 0.03; p.vy *= -0.35; p.vx *= 0.7; p.vr *= 0.5; } } P = P.filter((p) => p.t < p.life);
+        parcalar();
         if (s) { for (const f of s.f) if (V.actors[f.i]) fighterFx(s, f, V.actors[f.i], T0); projectiles(s, T0); for (const q of s.fires) if (T0 % 2 === 0) fire(wx(q.x), 0.14, 0.05, 2, 0.26 * Math.min(1, q.life / 40)); }
       },
       draw(time) {
+        const geri = V.geri || 0; // ağır çekimde iki kare arası
         M.uniforms.uT.value = time; sun.material.uniforms.uT.value = time; water.material.uniforms.uT.value = time; water.material.uniforms.h.value = (water.userData.on || 0) * 0.55; for (const b of beams) b.material.uniforms.uT.value = time; let i = 0;
-        const put = (p, age, s, a) => { if (i >= N) return; aP.setXYZ(i, p.x, p.y, p.z); const st = p.st || 1; aV.setXYZ(i, p.vx * st, p.vy * st, p.vz * st); const f = p.k === 2 || p.k === 5 || p.k === 7 || p.k === 8 || p.k === 3 || p.k === 6 || p.k === 9 || p.k === 4 ? 1 : a; aC.setXYZW(i, p.c[0] * f, p.c[1] * f, p.c[2] * f, a * (f === 1 ? 1 : 1)); aS.setXYZW(i, s, p.rot, p.k, age); i++; };
+        const put = (p, age, s, a) => { if (i >= N) return; aP.setXYZ(i, p.x - p.vx * geri, p.y - p.vy * geri, p.z - p.vz * geri); const st = p.st || 1; aV.setXYZ(i, p.vx * st, p.vy * st, p.vz * st); const f = p.k === 2 || p.k === 5 || p.k === 7 || p.k === 8 || p.k === 3 || p.k === 6 || p.k === 9 || p.k === 4 ? 1 : a; aC.setXYZW(i, p.c[0] * f, p.c[1] * f, p.c[2] * f, a * (f === 1 ? 1 : 1)); aS.setXYZW(i, s, p.rot, p.k, age); i++; };
         // duman önce, ışıyanlar sonra
-        for (const w of [0, 1]) for (const p of P) { if ((p.k === 2 || p.k === 8 || p.k === 5) === !w) { const k = p.t / p.life, e = 1 - Math.pow(1 - k, 2.4); put(p, k, p.s1 == null ? p.s * (p.k === 5 ? 1 : 1 - k * 0.5) : p.s + (p.s1 - p.s) * e, p.a * (p.k === 2 ? Math.min(1, k * 7) * Math.pow(1 - k, 1.2) : Math.pow(1 - k, p.k === 5 ? 0.3 : 0.8))); } } for (const p of one) put(p, p.age, p.s, p.a);
+        for (const w of [0, 1]) for (const p of P) { if ((p.k === 2 || p.k === 8 || p.k === 5) === !w) { const k = Math.max(0, p.t - geri) / p.life, e = 1 - Math.pow(1 - k, 2.4); put(p, k, p.s1 == null ? p.s * (p.k === 5 ? 1 : 1 - k * 0.5) : p.s + (p.s1 - p.s) * e, p.a * (p.k === 2 ? Math.min(1, k * 7) * Math.pow(1 - k, 1.2) : Math.pow(1 - k, p.k === 5 ? 0.3 : 0.8))); } } for (const p of one) put(p, p.age, p.s, p.a);
         G.instanceCount = i; for (const a of [aP, aV, aC, aS]) { a.needsUpdate = true; a.updateRange.offset = 0; a.updateRange.count = i * a.itemSize; }
       },
       // motor olayları
       on(s, e) {
         const f = s.f[e.i], a = V.actors[e.i], x = f ? wx(f.x) : 0, y = f ? f.y * PX : 0, GC = a ? '#' + a.glow.getHexString() : '#ffffff', ex = e.x != null ? wx(e.x) : x, ey = e.y != null ? e.y * PX : y + 1;
         switch (e.type) {
-          case 'hit': { const sup = e.m.slot === 'super', hv = e.heavy || sup, big = hv ? 1 : e.m.tier > 1 ? 0.65 : 0.42, d = V.actors[e.d]; d.r.low = ey - d.root.position.y < 0.85; if (e.m.slot === 'proj' && e.dmg < 20) { smoke(ex, ey, 0.2, 2, '#b6d62a', 0.4, { a: 0.3 }); break; }
-            add({ k: 4, x: ex, y: ey, z: 0.35, s: 0.5 * big + 0.18, s1: 1.15 * big + 0.2, life: 8, c: mul(e.m.el || e.m.special ? GC : '#ffd9a0', 1.3) }); add({ k: 0, x: ex, y: ey, z: 0.35, s: 0.7 * big + 0.2, s1: 1.6 * big, life: 10, c: mul(GC, 0.9) }); ring(ex, ey, 0.3, e.m.special ? GC : '#ffffff', 0.12, 1.5 * big + 0.2, 13); sparks(ex, ey, 0.2, Math.round(10 + 34 * big), [GC, '#ffffff', '#ffd27a'], 0.09 + 0.13 * big);
+          case 'hit': { const sup = e.m.slot === 'super', hv = e.heavy || sup, big = sup ? 1.3 : hv ? 1 : e.dmg > 42 ? 0.55 : 0.26, d = V.actors[e.d]; d.r.low = ey - d.root.position.y < 0.85; if (e.m.slot === 'proj' && e.dmg < 20) { smoke(ex, ey, 0.2, 2, '#b6d62a', 0.4, { a: 0.3 }); break; }
+            add({ k: 4, x: ex, y: ey, z: 0.35, s: 0.5 * big + 0.1, s1: 1.15 * big + 0.1, life: 8, c: mul(e.m.el || e.m.special ? GC : '#ffd9a0', 1.3) }); if (big > 0.5) { add({ k: 0, x: ex, y: ey, z: 0.35, s: 0.6 * big, s1: 1.4 * big, life: 10, c: mul(GC, 0.55 * big) }); ring(ex, ey, 0.3, e.m.special ? GC : '#ffffff', 0.12, 1.25 * big, 12); }
+            yarik(ex, ey, f.face, Math.round(5 + 22 * big), [GC, '#ffffff', '#ffd27a'], 0.1 + 0.15 * big, big); if (hv) sparks(ex, ey, 0.2, Math.round(14 * big), [GC, '#ffffff'], 0.2); // hafif vuruş küçük ve keskin, ağır vuruş dalgalı ve geniş
             const D = f.face, dc = d.D.glow; for (let i = 0; i < 6 * big + 2; i++) add({ k: 7, x: ex, y: ey, z: 0.2, vx: D * R(0.02, 0.12), vy: R(0.01, 0.09), g: 0.005, s: R(0.015, 0.04), life: 30, c: mul(d.id === 'Fe' || d.id === 'Na' ? '#c9ced8' : '#e8f4ff', 0.9), a: 0.6, floor: 1 }); if (d.id === 'Fe' || d.id === 'Ne') shards(ex, ey, 0.2, 3 + 8 * big, d.id === 'Fe' ? '#8a5a3a' : '#2a2338', 0.09); if (d.id === 'C') shards(ex, ey, 0.2, 3 + 7 * big, '#1c2028', 0.09); void dc;
-            if (a.id === 'O' && d.id === 'Fe' && e.m.el) smoke(ex, ey, 0.2, 4, '#9a4a1e', 0.5); light(ex, ey, 1, GC, 12 + 34 * big); V.kick(sup ? 9 : hv ? 6 : e.m.tier > 1 ? 2.6 : 1.1, sup ? 1 : hv ? 0.8 : e.m.tier > 1 ? 0.25 : 0, sup ? 1 : hv ? 0.6 : 0); if (hv) { V.focus(ex, ey, GC); V.shot.rb = calm() ? 0 : sup ? 0.09 : 0.05; gring(ex, GC, 1.8, 18, 1.2); } break; }
+            if (a.id === 'O' && d.id === 'Fe' && e.m.el) smoke(ex, ey, 0.2, 4, '#9a4a1e', 0.5); light(ex, ey, 1, GC, 4 + 42 * big * big); V.kick(sup ? 10 : hv ? 6.5 : big > 0.5 ? 2.4 : 0.7, sup ? 1 : hv ? 0.8 : big > 0.5 ? 0.25 : 0, sup ? 1 : hv ? 0.6 : 0); if (hv) { V.focus(ex, ey, GC); V.shot.rb = calm() ? 0 : sup ? 0.09 : 0.05; gring(ex, GC, 1.8, 18, 1.2); } break; }
           case 'block': add({ k: 9, x: ex, y: ey, z: 0.35, s: 0.38, s1: 0.6, life: 11, c: mul('#8fd6ff', 1.3) }); sparks(ex, ey, 0.3, 9, '#bfe8ff', 0.08); V.kick(0.8); break;
           case 'armor': ring(ex, ey, 0.3, '#ff8a2e', 0.2, 1.2, 14); sparks(ex, ey, 0.3, 26, ['#ff8a2e', '#ffd27a'], 0.14); V.kick(2.5); break;
           case 'absorb': case 'ozoneblock': { const c = e.type === 'absorb' ? '#ff5a24' : '#8fb6ff'; ring(ex, ey, 0.4, c, 1.8, 0.1, 18); add({ k: 0, x: ex, y: ey, z: 0.4, s: 1.4, s1: 0.2, life: 18, c: mul(c, 1.4) }); light(ex, ey, 1, c, 40); V.kick(2); break; }

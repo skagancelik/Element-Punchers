@@ -19,7 +19,7 @@
   const GEAR = { C: { m: 0.25, k: 0.8, a: 1, t: 2600 }, H: { m: 0.35, k: 0.5, a: 0.55, t: 3900 }, O: { m: 0.45, k: 0.9, a: 0.75, t: 3300 }, Cl: { m: 0.2, k: 1.2, a: 1.05, t: 2300 }, Na: { m: 0.7, k: 0.5, a: 1.15, t: 1900 }, Fe: { m: 1.2, k: 0.5, a: 1.7, t: 1350 }, He: { m: 0.4, k: 1.2, a: 0.45, t: 4300 }, Ne: { m: 0.55, k: 0.4, a: 0.85, t: 3000 } };
   const SONGS = { menu: 'ses/menu.mp3', 0: 'ses/lab.mp3', 1: 'ses/neon.mp3', 2: 'ses/tuz.mp3' }, R = (a, b) => a + Math.random() * (b - a);
   let ac = null, out, wet, nb; const buf = {}, tags = {};
-  const A = (EP.audio = { on: true, music: true });
+  const A = (EP.audio = { on: true, music: true, vol: { m: 1, e: 1, s: 1 } }); // vol: müzik, efekt ve dövüşçü sesi düzeyleri
 
   A.init = function () {
     if (ac) { if (ac.state !== 'running') { const p = ac.resume(); if (p) p.catch(() => {}); } return; }
@@ -35,12 +35,12 @@
 
   // --- kayıt çalma ve üretilen katmanlar ---
   function smp(n, vol, o) {
-    if (!ac || !A.on) return; o = o || {}; const rate = (o.rate || 1) * R(0.95, 1.05);
+    if (!ac || !A.on) return; o = o || {}; vol *= SRC[n].includes('dovuscu') ? A.vol.s : A.vol.e; const rate = (o.rate || 1) * R(0.95, 1.05);
     if (buf[n]) { const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = buf[n]; s.playbackRate.value = rate; v.gain.value = vol; let q = v; if (ac.createStereoPanner) { q = ac.createStereoPanner(); q.pan.value = Math.max(-0.7, Math.min(0.7, o.pan || 0)); v.connect(q); } s.connect(v); q.connect(out); if (o.wet !== 0) q.connect(wet); if (o.dur) s.start(ac.currentTime + (o.at || 0), o.from, o.dur); else s.start(ac.currentTime + (o.at || 0)); if (o.keep) o.keep.v = v; if (o.cut) { v.gain.setValueAtTime(vol, ac.currentTime + o.cut * 0.6); v.gain.linearRampToValueAtTime(0, ac.currentTime + o.cut); s.stop(ac.currentTime + o.cut + 0.02); } }
     else if (tags[n]) { const t = tags[n].cloneNode(); t.volume = Math.min(1, vol); t.playbackRate = rate; if (o.dur) { t.currentTime = o.from; setTimeout(() => t.pause(), o.dur * 1000 / rate); } const p = t.play(); if (p) p.catch(() => {}); }
   }
-  function tone(f0, f1, dur, type, vol, at, w) { if (!ac || !A.on) return; const t = ac.currentTime + (at || 0), o = ac.createOscillator(), q = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(18, f1), t + dur); q.gain.setValueAtTime(0.0001, t); q.gain.linearRampToValueAtTime(vol, t + 0.004); q.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(q).connect(out); if (w) q.connect(wet); o.start(t); o.stop(t + dur + 0.02); }
-  function noise(dur, f0, f1, vol, type, at, Q) { if (!ac || !A.on) return; const t = ac.currentTime + (at || 0), s = ac.createBufferSource(), fl = ac.createBiquadFilter(), q = ac.createGain(); s.buffer = nb; s.loop = true; fl.type = type || 'lowpass'; fl.Q.value = Q || 0.7; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur); q.gain.setValueAtTime(vol, t); q.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl).connect(q).connect(out); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02); }
+  function tone(f0, f1, dur, type, vol, at, w) { if (!ac || !A.on) return; const t = ac.currentTime + (at || 0), o = ac.createOscillator(), q = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(18, f1), t + dur); q.gain.setValueAtTime(0.0001, t); q.gain.linearRampToValueAtTime(vol * A.vol.e + 0.0001, t + 0.004); q.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(q).connect(out); if (w) q.connect(wet); o.start(t); o.stop(t + dur + 0.02); }
+  function noise(dur, f0, f1, vol, type, at, Q) { if (!ac || !A.on) return; const t = ac.currentTime + (at || 0), s = ac.createBufferSource(), fl = ac.createBiquadFilter(), q = ac.createGain(); s.buffer = nb; s.loop = true; fl.type = type || 'lowpass'; fl.Q.value = Q || 0.7; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur); q.gain.setValueAtTime(vol * A.vol.e + 0.0001, t); q.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl).connect(q).connect(out); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02); }
   const sub = (v, f, d) => tone(f || 95, 30, d || 0.32, 'sine', v);
   const L = {
     jab: (p) => { smp('yumruk' + (1 + Math.floor(Math.random() * 4)), 0.8, { pan: p }); sub(0.35, 140, 0.12); },
@@ -69,6 +69,7 @@
   }
   function rustle(id, v, p) { const G = GEAR[id]; noise(0.13, 1500, 3200, 0.07 * G.k * v, 'bandpass', 0, 0.8); if (G.m > 0.3) for (const [k, d] of [[1, 0], [1.47, 0.03], [2.1, 0.055]]) tone(G.t * k * R(0.94, 1.06), G.t * k * 0.97, 0.07, 'triangle', 0.022 * G.m * v, d); }
   function footfall(id, v) { const G = GEAR[id]; noise(0.06, 520, 110, 0.15 * G.a * v); tone(105 - G.a * 18, 40, 0.07, 'sine', 0.13 * G.a * v); if (G.m > 0.6) tone(G.t * R(0.9, 1.1), G.t * 0.9, 0.05, 'triangle', 0.016 * G.m * v); }
+  A.sample = (id) => { say[0].end = 0; voice(0, { id }, 'a', 0.6, 0, 1); }; // ses düzeyi ekranındaki örnek
   // Motorun olay üretmediği hareketler: yürüyüş adımı, çömelme, doğrulma ve ayağa kalkma
   A.moves = function (s, frozen) {
     if (!ac || !A.on || frozen || s.phase !== 'fight') return;
@@ -92,7 +93,7 @@
     if (!on) { for (const q of [cur, ...old]) if (q && !q.t.paused) q.t.pause(); return; }
     if (cur && cur.k !== want) { old.push(cur); cur = null; } if (!cur && want != null && ac) cur = start(want); if (!cur) return; if (cur.t.paused && !cur.t.ended && cur.t.currentTime > 0) { const p = cur.t.play(); if (p) p.catch(() => {}); }
     if (cur.t.duration && cur.t.currentTime > cur.t.duration - 2.6) { old.push(cur); cur = start(want); cur.v = 0.5; }
-    cur.v = Math.min(1, cur.v + 0.05); ayar(cur, VOL * cur.v * dk); old = old.filter((q) => { q.v -= 0.035; if (q.v <= 0) { q.t.pause(); q.t.removeAttribute('src'); if (q.d) q.d.disconnect(); return false; } ayar(q, VOL * q.v * dk); return true; });
+    cur.v = Math.min(1, cur.v + 0.05); ayar(cur, VOL * A.vol.m * cur.v * dk); old = old.filter((q) => { q.v -= 0.035; if (q.v <= 0) { q.t.pause(); q.t.removeAttribute('src'); if (q.d) q.d.disconnect(); return false; } ayar(q, VOL * A.vol.m * q.v * dk); return true; });
   }
   A.song = (k) => { want = k; if (!timer) timer = setInterval(mix, 50); };
 
