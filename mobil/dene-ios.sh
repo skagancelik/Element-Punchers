@@ -17,7 +17,7 @@ lim 300 xcrun simctl bootstatus "$U" -b ; say 'açıldı'
 # Yeni açılan sanal cihaz birkaç dakika kendi işleriyle uğraşır ve uygulama açılamaz. Yük düşene kadar, en çok 5 dakika bekle
 for _ in $(seq 30); do y=$(sysctl -n vm.loadavg | awk '{print int($2)}'); [ "$y" -lt 6 ] && break; sleep 10; done; say "yük $y"
 lim 360 xcrun simctl install "$U" "$APP" || exit 1; say 'kuruldu'
-: > "$LOG"; lim 180 xcrun simctl launch --stdout="$LOG" --stderr="$LOG" "$U" $ID || exit 1; sleep 4; shot 0-acilis
+: > "$LOG"; lim 480 xcrun simctl launch --stdout="$LOG" --stderr="$LOG" "$U" $ID || exit 1; sleep 4; shot 0-acilis
 wait_for() { for _ in $(seq "$2"); do grep -q "DENEME $1" "$LOG" && return 0; sleep 1; done; say "beklenen gelmedi: $1"; return 1; }
 ok=1; if wait_for 'dur menu' 360; then sleep 6; shot 1-menu; else ok=''; fi
 if [ -n "$ok" ] && wait_for 'dur mac' 240; then sleep 1; shot 2-mac; else ok=''; fi
