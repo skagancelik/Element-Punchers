@@ -90,7 +90,8 @@
   const open = (id) => { trail.push(show.cur); show(id); const b = $(id).querySelector('button.main, button'); if (b && !coarse) b.focus({ preventScroll: true }); };
   // Çapraz perde: ekran değişirken kapanır, iş bitince açılır
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), paint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  async function wipe(fn) { if (busy) return; busy = true; const w = $('wipe'); EP.audio.play('whiffBig'); w.className = 'in'; await wait(calm ? 60 : 340); await paint(); try { fn(); } finally { await paint(); await paint(); w.className = 'out'; busy = false; } await wait(420); if (!busy) w.className = ''; }
+  let perde = false; // perde kapalıyken sahne çizilmez, bütün güç yüklemeye kalır
+  async function wipe(fn) { if (busy) return; busy = true; const w = $('wipe'); EP.audio.play('whiffBig'); w.className = 'in'; await wait(calm ? 60 : 340); perde = true; if (fn !== openTitle) { const im = setTimeout(() => w.classList.add('bekle'), 500); await EP.hepsi; await Promise.race([EP.mekanYukle(fn === startFight ? state.stage : 0).catch(() => {}), wait(12000)]); clearTimeout(im); } perde = false; await paint(); try { fn(); } finally { await paint(); await paint(); w.className = 'out'; busy = false; } await wait(420); if (!busy) w.className = ''; }
   function arrows(e) {
     const L = [...$(show.cur).querySelectorAll('button')].filter((b) => b.offsetParent), a = document.activeElement; if (!L.length) return; e.preventDefault();
     if (!L.includes(a)) { L[0].focus(); return; }
@@ -133,7 +134,8 @@
     (k) => ({ x: 0.3 + k * 0.45, y: 1.36, z: 2.15, tx: -0.02, ty: 1.4, tz: 0, fov: 30, roll: -0.04 }),
   ];
   function openTitle() { leaveFight(); state.mode = 'title'; V.setArena(2); nextPair(0); show('title'); if (!coarse) $('title').querySelector('.main').focus({ preventScroll: true }); }
-  function nextPair(n) { pairN = n % PAIRS.length; const [a, b] = PAIRS[pairN]; cast(a, b, 0.82); titleT = 0; accent(a); }
+  function nextPair(n) { pairN = n % PAIRS.length; if (!EP.ready) pairN = 0; // ötekiler daha yükleniyor
+    const [a, b] = PAIRS[pairN]; cast(a, b, 0.82); titleT = 0; accent(a); }
   let hot = '#ff3b2f'; const accent = (id) => { hot = EP.cast[id].glow; game.style.setProperty('--c', hot); };
   function titleShot() {
     const L = 330, n = Math.floor(titleT / L), k = (titleT % L) / L; if (n > 2) { nextPair(pairN + 1); V.flash(0.5, '#ffffff'); return titleShot(); }
@@ -200,7 +202,7 @@
     s = state.s = EP.create(state.sel[0], state.sel[1]); ai = state.kind === 'two' ? null : EP.makeAI(1, lv, (Math.random() * 1e9) | 0); ai0 = state.kind === 'demo' ? EP.makeAI(0, lv, (Math.random() * 1e9) | 0) : null;
     V.setArena(state.stage); V.fx.clear(); V.setActors([{ id: state.sel[0] }, { id: state.sel[1], alt: state.sel[0] === state.sel[1] }]); combo = [null, null]; fin = null; ghost = [EP.HP, EP.HP]; tap = [0, 0]; down.clear(); tags = [];
     state.mode = 'fight'; state.paused = false; trail = []; show(''); game.classList.add('fight'); $('pauseBtn').hidden = false; showPad(); buildKeys(); if (document.activeElement) document.activeElement.blur();
-    big = null; EP.audio.song(EP.stages[state.stage].song); roundIntro(true); acc = 0; last = performance.now();
+    big = null; EP.audio.song(EP.stages[state.stage].song); V.derle(); roundIntro(true); acc = 0; last = performance.now();
   }
   const label = (i) => { const id = s.f[i].id, I = EP.info[id]; return i && id === s.f[0].id ? I.alt : { name: I.name, sym: id }; };
   // Raunt açılışı: önce iki dövüşçünün yakın planı, sonra dövüş kadrajı
@@ -255,7 +257,7 @@
 
   // --- göstergeler: 2B üst katman, 540 birim yükseklikte çizilir ---
   let VW = 960, VH = 540, sc = 1; const hudScale = () => fit.k || 1;
-  function fit() { const w = ui.clientWidth, h = ui.clientHeight, pr = Math.min(2, g.devicePixelRatio || 1); sc = Math.min(h / 540, w / (w < h ? 620 : 900)); VW = w / sc; VH = h / sc; if (fit.k !== sc) { fit.k = sc; game.style.setProperty('--hs', sc); } sc *= pr; const W = Math.round(w * pr), H = Math.round(h * pr); if (ui.width !== W || ui.height !== H) { ui.width = W; ui.height = H; } }
+  function fit() { const w = ui.clientWidth, h = ui.clientHeight, pr = Math.min(GRADES[grade].ui, g.devicePixelRatio || 1); sc = Math.min(h / 540, w / (w < h ? 620 : 900)); VW = w / sc; VH = h / sc; if (fit.k !== sc) { fit.k = sc; game.style.setProperty('--hs', sc); } sc *= pr; const W = Math.round(w * pr), H = Math.round(h * pr); if (ui.width !== W || ui.height !== H) { ui.width = W; ui.height = H; } }
   const mix2 = (c) => { const n = parseInt(c.slice(1), 16), f = (v) => Math.round(v * 0.62).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); };
   const H = EP.makeHud(cx), Y = (H.yazi = EP.makeYazi($('yazi'))), T = H.text, mix = H.mix; if (Y) game.classList.add('yazi3'); const STEEL = ['#4a5266', '#1b1f2b', '#0d1019'], cut = {}, was = [EP.HP, EP.HP], kick = [0, 0], deny = [0, 0];
   // Bir oyuncunun göstergeleri. Sol taraf için ölçülür, sağ taraf izdüşümde aynalanır
@@ -312,16 +314,18 @@
   }
 
   // --- döngü ---
-  const drawFight = () => { V.draw(state.t / 60); hud(); };
+  let cizim = 0, son = ''; const drawFight = () => { V.draw(state.t / 60); if (cizim++ % GRADES[grade].uk === 0 || EP.debug.hold) hud(); };
   function menuTick() {
     state.t++; for (const f of dolls) { f.t++; if (f.st === 'win' && f.t > 110 && state.mode === 'select') { f.st = 'idle'; f.t = 0; } }
     if (state.mode === 'title') { const q = titleShot(); titleT++; V.menu(dolls, q, 1); } else V.menu(dolls, selShot(), 0.08);
   }
   // Kare hızına göre kalite: önce yansıma ve kenar yumuşatma hafifler, çözünürlük en son ve ekranın kendi noktasının altına pek inmeden düşer. Makine rahatlayınca geri yükselir
-  const GRADES = [[1, false], [1, true], [0.85, true], [0.72, true], [0.6, true], [0.5, true]].filter(([q], i) => i < 2 || q * V_pr() >= 0.84), hiz = { L: [], at: 0, rest: 0, ok: 0, wait: 12000, up: 0 };
+  // ui: göstergelerin çözünürlük sınırı, uk: kaç karede bir çizildikleri. Ötekiler view.js içinde
+  const D0 = { q: 1, ms: 4, ay: 1, ab: 1, gol: 1536, gk: 1, bl: 1, yak: 1, ui: 2, uk: 1 }, D1 = { ...D0, ms: 2, ay: 2, gol: 1024, bl: 2, ui: 1.5 }, D2 = { ...D1, ab: 2, gk: 2, yak: 0, ui: 1.25, uk: 2 };
+  const GRADES = [D0, D1, D2, { ...D2, q: 0.85 }, { ...D2, q: 0.72 }, { ...D2, q: 0.6, ui: 1 }, { ...D2, q: 0.5, ui: 1 }].filter(({ q }) => q * V_pr() >= 0.7), hiz = { L: [], at: 0, rest: 0, ok: 0, wait: 12000, up: 0 };
   function V_pr() { return Math.min(g.devicePixelRatio || 1, 2); }
-  let grade = Math.min(GRADES.length - 1, save.hiz ?? (coarse ? 2 : 0));
-  const setGrade = (n) => { grade = Math.max(0, Math.min(GRADES.length - 1, n)); V.setQuality(...GRADES[grade]); hiz.L = []; hiz.rest = 1500; hiz.ok = 0; save.hiz = grade; store(); };
+  let grade = Math.min(GRADES.length - 1, save.kalite ?? (coarse ? 2 : 0));
+  const setGrade = (n) => { grade = Math.max(0, Math.min(GRADES.length - 1, n)); V.setQuality(GRADES[grade]); hiz.L = []; hiz.rest = 1500; hiz.ok = 0; save.kalite = grade; store(); };
   function pace(dt) {
     const key = state.mode + state.stage; if (hiz.key !== key) { hiz.key = key; hiz.rest = 2500; hiz.L = []; } if (dt > 250) return; if (hiz.rest > 0) { hiz.rest -= dt; return; }
     hiz.L.push(dt); if (hiz.L.length < 60) return; const L = hiz.L.sort((x, y) => x - y), m = L[30], sum = L.reduce((x, y) => x + y, 0); hiz.L = []; // ortanca, tek tük takılma kaliteyi düşürmez
@@ -329,11 +333,11 @@
     hiz.ok = m < 18.5 ? hiz.ok + sum : 0; if (hiz.up && hiz.ok > 8000) hiz.up = 0; if (grade > 0 && hiz.ok > hiz.wait) { setGrade(grade - 1); hiz.up = 1; }
   }
   function frame(now) {
-    requestAnimationFrame(frame); const raw = now - last, dt = Math.min(80, raw); last = now; if (state.mode === 'load' || EP.debug.hold) return;
+    requestAnimationFrame(frame); const raw = now - last, dt = Math.min(80, raw); last = now; if (state.mode === 'load' || perde || EP.debug.hold) return;
     if (!busy && !document.hidden) pace(raw);
     if (state.mode === 'fight') { if (state.paused) return; const slow = s.phase === 'ko' && s.pt < 30 ? 0.3 : 1; acc += dt * slow; let n = 0; while (acc >= 1000 / 60 && n++ < 5 && state.mode === 'fight') { acc -= 1000 / 60; state.t++; tick(); } if (n >= 5) acc = 0; }
     else { acc += dt; let n = 0; while (acc >= 1000 / 60 && n++ < 5) { acc -= 1000 / 60; if (state.mode === 'result') { state.t++; EP.step(s, 0, 0); s.ev.length = 0; V.tick(s, false); } else menuTick(); } if (n >= 5) acc = 0; }
-    drawFight();
+    const k = [state.t, state.mode, innerWidth, innerHeight, grade].join(); if (k === son) return; son = k; drawFight(); // 120 Hz ekranda aynı kare iki kez çizilmez
   }
   // testler ve ekran görüntüleri için elle ilerletme
   EP.debug = { start(a, b, kind, st) { state.sel = [a, b]; state.kind = kind || 'two'; state.stage = st || 0; EP.debug.hold = true; startFight(); return s; }, step(n) { for (let i = 0; i < n && state.mode === 'fight'; i++) { state.t++; tick(); } drawFight(); }, menu(n) { EP.debug.hold = true; for (let i = 0; i < n; i++) menuTick(); drawFight(); }, open: { title: openTitle, select: openSelect }, tick, draw: drawFight, go, get port() { return port; } };
@@ -347,9 +351,12 @@
     toggles(); const bar = $('loadBar'), sym = $('loadSym');
     try { V.init($('gl')); } catch (e) { $('loadMsg').textContent = 'Bu tarayıcıda 3B çizim (WebGL) açılamadı. Güncel Chrome, Safari, Edge ya da Firefox ile dener misin?'; return; }
     setGrade(grade); try { await Promise.race([Promise.all([document.fonts.load('italic 900 40px "Barlow Condensed"'), document.fonts.load('italic 700 40px "Barlow Condensed"')]), wait(2500)]); } catch (e) { /* yazı tipi gelmezse yedeği kullanılır */ }
-    await paint(); try { await Promise.race([EP.mekanYukle(2), wait(20000)]); } catch (e) { /* resim gelmezse mekan düz renk kalır */ } V.setArena(2);
-    for (const [n, id] of EP.order.entries()) { sym.textContent = id; bar.style.transform = `scaleX(${(n + 0.5) / 8})`; await paint(); EP.buildCast(id); await Promise.all([EP.sheetTex(id).ready, EP.sheetTex(id + '_yuz').ready]); const c = $('grid').querySelector(`[data-el="${id}"] canvas`); await portrait(c, id); port[id] = c; }
-    bar.style.transform = 'scaleX(1)'; await paint(); EP.audio.song('menu'); openTitle(); EP.ready = true; EP.mekanlar = (async () => { for (const i of [0, 3, 1]) { await wait(300); await EP.mekanYukle(i).catch(() => {}); } })(); requestAnimationFrame(frame);
+    // önce açılıştaki iki dövüşçü ve portreler, sonra oyun açılır. Ötekiler arkada yüklenir, seçim ve dövüş onları bekler
+    await paint(); let n = 0; const adim = (p) => p.then(() => { bar.style.transform = `scaleX(${++n / 11})`; }), ilk = PAIRS[0]; sym.textContent = ilk[0];
+    await Promise.all([adim(Promise.race([EP.mekanYukle(2), wait(20000)]).catch(() => {})), ...ilk.map((id) => adim(EP.dovuscuYukle(id))), ...EP.order.map((id) => { const c = (port[id] = $('grid').querySelector(`[data-el="${id}"] canvas`)); return adim(portrait(c, id)); })]);
+    V.setArena(2); await paint(); EP.audio.song('menu'); openTitle(); V.derle(); requestAnimationFrame(frame);
+    EP.hepsi = (async () => { const L = EP.order.filter((id) => !ilk.includes(id)); while (L.length) { await Promise.all(L.splice(0, 3).map(EP.dovuscuYukle)); await wait(30); } })(); await EP.hepsi; EP.ready = true;
+    EP.mekanlar = (async () => { for (const i of [0, 3, 1]) { await wait(300); await EP.mekanYukle(i).catch(() => {}); } })();
   }
   boot();
 })(globalThis);

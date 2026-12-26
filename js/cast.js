@@ -132,11 +132,10 @@
   for (const id in D) D[id].id = id;
   EP.cast = D;
 
-  const cache = {};
-  // Dövüşçünün ağı bir kez kurulur ve saklanır
-  EP.buildCast = function (id) {
-    if (cache[id]) return cache[id]; const d = D[id], big = id === 'Fe', L = [M.piece(A.hands({ s: big ? 1.18 : d.f ? 0.96 : 1.14 }), { cell: 0.0042, part: PT.hand, soft: 0.004 })];
+  // Dövüşçünün tam sık ağı. Oyunda hazırı kullanılır (js/govde), burası onu üretir ve hazırı açılamayan tarayıcıda yedektir
+  EP.kurCast = function (id) {
+    const d = D[id], big = id === 'Fe', L = [M.piece(A.hands({ s: big ? 1.18 : d.f ? 0.96 : 1.14 }), { cell: 0.0042, part: PT.hand, soft: 0.004 })];
     for (const [part, cell, list] of d.build()) L.push(M.piece(list, { cell, part: PT[part], soft: part === 'body' || part === 'cloth' || part === 'trim' ? 0.014 : 0.008 }));
-    const geo = M.merge(g.THREE, L); return (cache[id] = { geo, mid: M.thin(g.THREE, geo, 2), low: M.thin(g.THREE, geo, 4.5), n: L.reduce((q, x) => q + x.ao.length, 0) });
+    return M.merge(g.THREE, L);
   };
 })(globalThis);
