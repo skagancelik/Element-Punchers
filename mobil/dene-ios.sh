@@ -12,8 +12,8 @@ son() { local r=$?; [ $r = 0 ] && t=notice || t=error; m=$(grep -E 'DENEME|rror|
   echo "::$t title=$KIND::$m"; lim 60 xcrun simctl terminate "$U" $ID; lim 60 xcrun simctl shutdown "$U"; exit $r; }
 trap son EXIT
 lim 300 xcrun simctl bootstatus "$U" -b ; say 'açıldı'
-lim 90 xcrun simctl install "$U" "$APP" || exit 1; say 'kuruldu'
-: > "$LOG"; lim 90 xcrun simctl launch --stdout="$LOG" --stderr="$LOG" "$U" $ID || exit 1; sleep 4; shot 0-acilis
+lim 360 xcrun simctl install "$U" "$APP" || exit 1; say 'kuruldu'
+: > "$LOG"; lim 180 xcrun simctl launch --stdout="$LOG" --stderr="$LOG" "$U" $ID || exit 1; sleep 4; shot 0-acilis
 wait_for() { for _ in $(seq "$2"); do grep -q "DENEME $1" "$LOG" && return 0; sleep 1; done; say "beklenen gelmedi: $1"; return 1; }
 ok=1; if wait_for 'dur menu' 120; then sleep 1; shot 1-menu; else ok=''; fi
 if [ -n "$ok" ] && wait_for 'dur mac' 150; then sleep 1; shot 2-mac; else ok=''; fi

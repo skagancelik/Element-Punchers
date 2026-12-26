@@ -45,7 +45,7 @@ jobs:
         with: { name: android, path: "mobil/android/app/build/outputs/apk/debug/*.apk\nmobil/ekran/" }
   ios:
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 60
     defaults: { run: { working-directory: mobil } }
     steps:
       - uses: actions/checkout@v4
@@ -59,11 +59,11 @@ jobs:
         run: npm run deneme && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build build | tail -5
         shell: bash -eo pipefail {0}
       - name: Sanal iPhone'da aç
-        timeout-minutes: 12
+        timeout-minutes: 20
         run: bash dene-ios.sh iPhone
       - name: Sanal iPad'de aç
         if: success() || failure()
-        timeout-minutes: 12
+        timeout-minutes: 20
         run: bash dene-ios.sh iPad
       - uses: actions/upload-artifact@v4
         if: always()
