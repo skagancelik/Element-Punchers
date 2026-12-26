@@ -68,6 +68,13 @@
     kneel: P({ px: 0, py: 0.44, pl: 6, pw: 44, cl: 34, cw: 34, hl: 50, hw: 50, Lx: 0.3, Ly: -0.4, Lz: -0.1, Lc: 0.4, Rx: 0.06, Ry: -0.36, Rz: 0.26, Rc: 0.4, lx: 0.3, lk: 14, rx: -0.36, ry: 0.12, rz: 0.1, rp: 80, rw: 50 }),
     dizzy: P({ py: 0.8, pl: 4, cl: 28, hl: 40, ht: 10, Lx: 0.28, Ly: -0.36, Lz: -0.06, Lc: 0.4, Rx: 0.1, Ry: -0.4, Rz: 0.22, Rc: 0.4, lk: 16, rk: 20 }),
     held: P({ py: 0.98, pl: -6, cl: -10, cw: 50, hl: -22, hw: 60, Lx: 0.22, Ly: 0.2, Lz: -0.02, Lc: 0.5, Rx: 0.2, Ry: 0.2, Rz: 0.1, Rc: 0.5, Le: 60, Re: 60, lx: 0.12, ly: 0.2, lp: 55, rx: -0.14, ry: 0.26, rp: 60 }),
+    // maç sonu: oturan doğrulur, diz çöken elini uzatır, ayaktaki eğilip kaldırır, tokuşturur ya da selam verir
+    otur: P({ px: -0.12, py: 0.17, pl: -34, pw: 50, cl: -6, cw: 46, hl: 18, hw: 56, Lx: -0.2, Ly: -0.4, Lz: -0.3, Lc: 0.15, Le: 40, Rx: 0.16, Ry: -0.2, Rz: 0.24, Rc: 0.5, Re: 40, lx: 0.5, ly: 0.085, lp: 0, lk: 12, rx: 0.4, ry: 0.085, rz: 0.16, rp: 0, rw: 60, rk: 20 }),
+    uzat: P({ px: 0.0, py: 0.46, pl: 4, pw: 50, cl: 14, cw: 52, hl: -10, hw: 74, Lx: 0.18, Ly: -0.4, Lz: -0.06, Lc: 0.4, Rx: 0.42, Ry: 0.12, Rz: 0.14, Rr: 60, Rc: 0.35, Re: 40, lx: 0.24, lk: 14, rx: -0.34, ry: 0.12, rz: 0.1, rp: 80, rw: 50 }),
+    kaldir: P({ px: 0.02, py: 0.8, pl: 20, pw: 54, cl: 32, cw: 58, hl: 30, hw: 72, Lx: -0.04, Ly: -0.4, Lz: -0.16, Lc: 0.5, Le: 36, Rx: 0.42, Ry: -0.2, Rz: 0.14, Rr: 60, Rc: 0.35, Re: 40, lx: 0.24, lz: -0.08, lw: 70, rx: -0.3, ry: 0.11, rz: 0.08, rp: 14, rw: 40 }),
+    dostca: P({ cl: 1, hl: 4, hw: 70, cw: 50, pw: 44, Rx: 0.4, Ry: 0.0, Rz: 0.14, Rr: 60, Rc: 0.35, Re: 40, lw: 66, rw: 30 }, tall),
+    tokus: P({ px: 0.03, cl: 7, hl: 6, hw: 72, cw: 58, pw: 48, Rx: 0.44, Ry: 0.06, Rz: 0.12, Rr: 88, Rc: 1, Re: 34, lx: 0.2, lw: 66, rw: 30 }, tall),
+    selam: P({ cl: 8, hl: 24, hw: 66, cw: 46, pw: 42, Rx: 0.1, Ry: 0.0, Rz: 0.17, Rr: 80, Rc: 1, Re: 56, lw: 66, rw: 30 }, tall),
     // kazanma duruşları: ciddi, gülmeyen
     armsCross: P({ cl: -6, hl: 2, hw: 34, cw: 16, pw: 18, Lx: 0.0, Ly: -0.03, Lz: 0.25, Lr: 60, Le: 40, Rx: 0.08, Ry: -0.07, Rz: 0.28, Rr: 60, Re: 40 }, tall),
     fistUp: P({ cl: -8, hl: -6, hw: 44, Rx: 0.0, Ry: 0.62, Rz: 0.12, Rr: 0, Re: 20 }, tall),
@@ -132,10 +139,23 @@
         const n = f.t, c = mix(lying, yikik, ease(cl((n - 4) / 20))), z = S(cl(n / 13) * PI) * 0.15 + S(cl((n - 13) / 9) * PI) * 0.045, kol = 1 - Math.pow(cl((n - 8) / 20), 3), diz = 1 - Math.pow(cl((n - 10) / 26), 2.4); c.py += z; c.Ly += 0.44 * kol; c.Ry += 0.3 * kol; c.ly += z + 0.2 * (1 - cl(n / 14)); c.ry += z + 0.26 * diz; c.rk -= 50 * diz; c.hl += 12 * S(cl((n - 6) / 16) * PI); c.cl += S(t * 0.03) * 0.5; return c; }
       case 'getup': { const k = cl(f.t / 14); return k < 0.6 ? mix(lying, crouch, ease(k / 0.6)) : mix(crouch, i0, ease((k - 0.6) / 0.4)); }
       case 'win': return mix(i0, breathe(P({}, N[ST[id].win]), t), ease(cl(f.t / 22)));
+      case 'dost': return dostane(f, t, r);
       case 'sad': return mix(i0, breathe(P({}, N.kneel), t), ease(cl(f.t / 30)));
     }
     return i0;
   };
+  // Maç sonunun duruşu. tut: elin gideceği ortak nokta (x sahne pikseli, y ve z metre, u bileğin noktadan geri payı, k gücü), eller view.js içinde orada buluşur
+  function dostane(f, t, r) {
+    const D = EP.DOST, n = f.dt || 0, g = (a, b) => ease(cl((n - a) / (b - a))), dur = (q) => breathe(P({}, N[q]), t), ayak = dur('dostca'); ayak.Rx = -0.2; ayak.Ry = -0.44; if (f.son) return ayak; let c;
+    if (f.rol) { // yenilen: doğrulur, diz çöker, tutunup kalkar
+      const b = f.rol === 2 ? -46 : f.yer ? 0 : -60, u = (a, z) => g(b + a, b + z); c = f.yer ? mix(mix(yikik, N.otur, u(4, 26)), f.rol === 2 || f.tek ? N.kneel : N.uzat, u(26, 48)) : mix(N.kneel, f.tek ? N.kneel : N.uzat, g(20, 44));
+      if (f.rol === 2) c = mix(c, ayak, u(40, 62)); else c = mix(c, f.tek ? ayak : N.dostca, g(f.tek ? 52 : D.TUT + 6, D.KALK));
+    } else { c = N.tall; if (Math.abs(f.vx) > 0.4) c = mix(ayak, EP.poseOf(Object.assign({}, f, { st: 'walk' }), r), cl(Math.min(n, D.YURU - n) / 6)); else c = ayak; }
+    if (f.tek) return mix(c, dur('selam'), g(94, 114));
+    if (f.rol !== 1) c = mix(mix(c, N.kaldir, g(D.YURU - 4, D.TUT - 2)), N.dostca, g(D.TUT + 6, D.KALK));
+    const geri = P({ Rx: 0.16, Ry: -0.06, Rz: 0.2, Rc: 1, Rr: 88, cw: 38 }, N.dostca), v = g(D.KALK + 4, D.KALK + 18), w = g(D.TOK - 9, D.TOK); c = mix(mix(c, geri, v), dur('tokus'), w); c.cl -= 3 * S(cl((n - D.TOK) / 9) * PI); c.hl += 8 * S(cl((n - D.TOK - 12) / 22) * PI); // tokuşma sekmesi ve kısa baş selamı
+    const k1 = g(D.TUT - 12, D.TUT) * (1 - v), kk = g(D.TUT + 6, D.KALK); c.tut = k1 > w ? { x: f.tut, y: 0.86 + 0.24 * kk + 0.03 * S(cl((n - D.KALK + 8) / 10) * PI * 2), z: 0.16, u: 0.055, k: k1 } : { x: f.tut, y: 1.2, z: 0.14, u: 0.118 + 0.02 * S(cl((n - D.TOK) / 9) * PI), k: w }; return c;
+  }
   function breathe(b, t) { const r = S(t * 0.06); b.cl -= r * 1.5; b.py += r * 0.004; b.Ly += r * 0.008; b.Ry += r * 0.008; return b; }
   const ES = { punch: ['jab', 'cross'], palm: ['palm', 'cross'], hook: ['jab', 'hook'], back: ['back', 'cross'], cross: ['cross', 'jab'] }; // art arda yumrukta eller sırayla vurur
   EP.vurusPozu = (f) => { const e = ES[f.move.pose]; return e ? e[f.chain & 1 || f.nth & 1 ? 1 : 0] : f.move.pose; };

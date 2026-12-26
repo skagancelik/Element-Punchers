@@ -50,6 +50,7 @@
     block: (p) => smp('blok', 0.6, { pan: p, cut: 0.4 }), whiff: (p) => smp(Math.random() < 0.5 ? 'savur1' : 'savur2', 0.32, { pan: p, wet: 0 }), whiffBig: (p) => smp('savur1', 0.6, { pan: p, rate: 0.72 }),
     step: () => noise(0.05, 420, 120, 0.14), land: () => { noise(0.1, 600, 90, 0.4); sub(0.25, 90, 0.12); }, slam: (p) => { smp('yere', 0.95, { pan: p }); sub(0.9, 75, 0.4); },
     shoot: (p) => smp('atis', 0.65, { pan: p, cut: 1 }), gas: (p) => smp('gaz', 0.6, { pan: p }), fire: (p) => smp('alev', 0.75, { pan: p }), zap: (p) => smp('simsek', 0.55, { pan: p }), ors: (p) => { smp('ors', 0.75, { pan: p }); sub(0.6, 85, 0.4); }, glass: (p) => smp('kirik', 0.75, { pan: p }), wave: (p) => smp('dalga', 0.95, { pan: p }),
+    tokus: (p) => { smp('yumruk2', 0.55, { pan: p, rate: 0.9 }); smp('blok', 0.35, { pan: p, rate: 0.8, cut: 0.25 }); sub(0.4, 105, 0.16); }, // maç sonunda dostça tokuşan yumruklar
     boom: (p) => { smp('patlama', 1.1, { pan: p }); sub(1.1, 70, 1.1); }, beam: (big) => { const d = big ? 1.1 : 0.42; tone(big ? 210 : 420, big ? 70 : 160, d, 'sawtooth', big ? 0.4 : 0.22, 0, 1); tone(big ? 213 : 431, big ? 68 : 150, d, 'square', big ? 0.24 : 0.12, 0, 1); noise(d, 5200, 900, big ? 0.5 : 0.24, 'bandpass', 0, 1.2); smp('simsek', big ? 0.7 : 0.3, { rate: 0.75 }); if (big) sub(1, 90, 1.1); },
     super: () => { smp('super', 0.85, { wet: 0, cut: 1.2 }); sub(1, 60, 0.9); duck(0.25, 0.9); }, ambient: () => {},
     grab: (p) => { smp('blok', 0.5, { pan: p, rate: 1.4, cut: 0.2 }); smp('savur2', 0.4, { pan: p, rate: 0.8 }); }, power: () => { tone(110, 440, 0.45, 'sawtooth', 0.16, 0, 1); tone(165, 660, 0.45, 'triangle', 0.25, 0, 1); noise(0.4, 500, 5000, 0.16, 'bandpass'); },
@@ -110,7 +111,7 @@
       case 'grab': A.play('grab', p); break; case 'absorb': case 'ozoneblock': A.play('zap', p); A.play('power'); break; case 'buff': case 'steal': A.play('power'); break;
       case 'debuff': A.play(e.k === 'squeak' ? 'squeak' : 'gas', p); break; case 'super': A.play('super'); break; case 'break': A.play('glass', p); A.play('heavy', p); break; case 'clash': A.play('ors', p); A.play('heavy', p); break; case 'escape': A.play('mid', p); A.play('whiffBig', p); break; case 'blink': A.play('zap', p); break; case 'release': A.play('fire', p); break;
       case 'active': { const x = e.m.fx; if (x === 'flood') { A.play('wave', p); A.play('boom', p); } else if (x === 'fusion' || x === 'meteor') { A.play('boom', p); A.play('fire', p); } else if (x === 'bleach') { A.play('gas', p); A.play('wave', p); } else if (x === 'ozone') { A.play('power'); A.play('zap', p); } else if (e.m.beam || x === 'pillar') A.play('beam', x === 'bigbeam'); else if (x === 'pop' || x === 'rocket' || x === 'burst') A.play('fire', p); else if (x === 'anvil') A.play('whiffBig', p); else if (x === 'magnet') A.play('power'); else if (e.m.box) A.play(e.m.tier > 1 ? 'whiffBig' : 'whiff', p); break; }
-      case 'go': A.play('go'); break; case 'ko': A.play('ko'); if (!e.time) for (const i of [0, 1]) if (e.w !== i) voice(i, s.f[i], 'k', 0.9, 0); break;
+      case 'go': A.play('go'); break; case 'dost': rustle(s.f[0].id, 1, p); rustle(s.f[1].id, 1, p); if (e.k === 'tok') A.play('tokus', p); break; case 'ko': A.play('ko'); if (!e.time) for (const i of [0, 1]) if (e.w !== i) voice(i, s.f[i], 'k', 0.9, 0); break;
     }
   };
 })(globalThis);
