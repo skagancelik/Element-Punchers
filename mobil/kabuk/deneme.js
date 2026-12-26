@@ -9,7 +9,7 @@
   }
   async function stop(name) { const D = g.EP.debug; D.hold = true; await nap(400); D.draw(); log('dur', name); await nap(12000); D.hold = false; }
   async function start() {
-    while (!g.EP || !g.EP.ready) await nap(200); log('hazır'); const EP = g.EP, V = EP.view; let n = 0; const draw = V.draw; V.draw = (t) => { n++; draw(t); };
+    while (!g.EP || !g.EP.ready) await nap(200); log('hazır'); const EP = g.EP, V = EP.view; let n = 0; const draw = V.draw; V.draw = (...a) => { n++; draw(...a); };
     setInterval(() => log('nabız', { kare: n, ekran: EP.state.mode, evre: (EP.state.s || {}).phase, saniye: Math.round(performance.now() / 1000) }), 2000);
     await nap(4000); const gl = V.R.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
     log('ekran kartı', gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), { kenarYumusatma: V.yumusak() }); await stop('menu');
