@@ -1,2 +1,5 @@
 /* Uygulama zaten tam ekran */
 #fullBtn{display:none!important}
+/* Gizlilik ve lisanslar */
+#hukuk{margin-top:26px;max-width:46em}#hukuk p{font-weight:500;font-size:19px}#hukuk summary{min-height:44px;display:flex;align-items:center;font-size:19px;cursor:pointer}
+#hukuk pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 monospace;user-select:text;-webkit-user-select:text}

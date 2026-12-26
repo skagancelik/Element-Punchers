@@ -36,13 +36,15 @@ Maçı element vuruşuyla bitirirsen iki elementin oluşturduğu bileşik ekrana
 
 Uygulama veri toplamaz ve hiçbir sunucuya bağlanmaz. Ayarlar ve ilerleme yalnızca cihazda saklanır. App Store'da "Data Not Collected", Google Play Data safety formunda "veri toplanmıyor, paylaşılmıyor".
 
-**Gizlilik politikası sayfası** (herkese açık bir adreste durmalı):
+**Gizlilik politikası sayfası** (herkese açık bir adreste durmalı, aynı metin uygulamada Nasıl oynanır sayfasının sonunda da var):
 
 > Element Punchers kişisel veri toplamaz, saklamaz ve paylaşmaz. Uygulama internete bağlanmadan çalışır, reklam ya da izleme aracı içermez. Ayarların ve oyun ilerlemen yalnızca cihazında tutulur, uygulamayı silince silinir. Geliştirici: Plademy Oy.
 
 ## Yaş sınırı formu
 
-Çizgi (fantastik) şiddet: sık. Kan, gerçekçi şiddet, cinsellik, kumar, madde kullanımı, kullanıcılar arası iletişim: yok. Yaşı mağaza bu yanıtlardan hesaplar.
+Çizgi ya da fantastik şiddet: **sık**. Kan, gerçekçi şiddet, cinsellik, kumar, madde kullanımı, kullanıcılar arası iletişim, reklam: yok. Apple bu yanıtla 13+ verir. Seyrek denirse 9+ çıkar ama yanıt yanlış olur, iki mağaza da yanıltıcı beyanı ceza nedeni sayar.
+
+Google Play hedef kitlesi: 13 yaş ve üstü. Oyun çocuk kategorilerine konmaz.
 
 ## Ekran görüntüleri
 
