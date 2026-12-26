@@ -13,6 +13,10 @@ Kaynak, proje sahibinin 24 Aralık 2026'da seçtiği çizimlerdir: Hidrojen uzun
 | Klor | Arkaya yatık koyu yeşil saç | Sarı-yeşil uzun palto | Ayaklarında alçak sis |
 | Demir | Kısa kahverengi saç ve sakal | Çelik göğüslük, pas kenarlı demir eldiven | Ağır metal |
 
+## Hazır ağlar
+
+Oyun açılırken ağ kurulmaz, `js/govde/` içindeki hazır ağlar okunur. `mesh.js`, `body.js`, `head.js` ya da `cast.js` değişince `npm i --no-save meshoptimizer && node tools/govde.js` çalıştırılır (yarım dakika), yoksa test kızarır. Boyama kalıbı (`tools/kalip.js`) hazır ağı değil kaynak kodu kullanır.
+
 ## Boyama adımları
 
 1. `node tools/kalip.js klasör H` gövdenin önünü, arkasını ve başını düz ışıkla çizer. `YUZ=1` ile yüz kalıbı çıkar: baş, soldan 55 derece açıyla ve gözün, kaşın, ağzın yeri çizilmiş olarak.

@@ -22,7 +22,7 @@
   const A = (EP.audio = { on: true, music: true });
 
   A.init = function () {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    if (ac) { if (ac.state !== 'running') { const p = ac.resume(); if (p) p.catch(() => {}); } return; }
     const K = g.AudioContext || g.webkitAudioContext; if (!K) return;
     ac = new K(); const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 7; lim.attack.value = 0.002; lim.release.value = 0.16; lim.connect(ac.destination); out = ac.createGain(); out.gain.value = A.on ? 0.9 : 0; out.connect(lim);
     nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -83,13 +83,16 @@
   // --- müzik: iki çalar arasında yumuşak geçiş, döngü de aynı geçişi kullanır ---
   const VOL = 0.42; let cur = null, old = [], want = null, dk = 1, dkT = 0, timer = 0;
   function duck(v, sec) { dk = v; dkT = performance.now() + sec * 1000; }
-  const start = (k) => { const t = new Audio(SONGS[k]); t.preload = 'auto'; t.volume = 0; const p = t.play(); if (p) p.catch(() => { if (cur && cur.t === t) cur = null; }); return { t, k, v: 0 }; };
+  // iPhone'da <audio> sesi koddan kısılamaz, orada müzik ses düğümünden geçirilir (dosyadan açılınca geçirilemez)
+  const kisilmaz = (() => { try { const t = new Audio(); t.volume = 0.5; return Math.abs(t.volume - 0.5) > 0.01; } catch (e) { return false; } })() && g.location.protocol !== 'file:';
+  const ayar = (q, v) => { if (q.d) q.d.gain.value = v; else q.t.volume = v; };
+  const start = (k) => { const t = new Audio(SONGS[k]); t.preload = 'auto'; let d = null; if (kisilmaz && ac) { d = ac.createGain(); d.gain.value = 0; ac.createMediaElementSource(t).connect(d).connect(ac.destination); } else t.volume = 0; const p = t.play(); if (p) p.catch(() => { if (cur && cur.t === t) cur = null; }); return { t, d, k, v: 0 }; };
   function mix() {
     if (performance.now() > dkT) dk += (1 - dk) * 0.06; const on = A.music && A.on && !document.hidden;
     if (!on) { for (const q of [cur, ...old]) if (q && !q.t.paused) q.t.pause(); return; }
     if (cur && cur.k !== want) { old.push(cur); cur = null; } if (!cur && want != null && ac) cur = start(want); if (!cur) return; if (cur.t.paused && !cur.t.ended && cur.t.currentTime > 0) { const p = cur.t.play(); if (p) p.catch(() => {}); }
     if (cur.t.duration && cur.t.currentTime > cur.t.duration - 2.6) { old.push(cur); cur = start(want); cur.v = 0.5; }
-    cur.v = Math.min(1, cur.v + 0.05); cur.t.volume = VOL * cur.v * dk; old = old.filter((q) => { q.v -= 0.035; if (q.v <= 0) { q.t.pause(); q.t.removeAttribute('src'); return false; } q.t.volume = VOL * q.v * dk; return true; });
+    cur.v = Math.min(1, cur.v + 0.05); ayar(cur, VOL * cur.v * dk); old = old.filter((q) => { q.v -= 0.035; if (q.v <= 0) { q.t.pause(); q.t.removeAttribute('src'); if (q.d) q.d.disconnect(); return false; } ayar(q, VOL * q.v * dk); return true; });
   }
   A.song = (k) => { want = k; if (!timer) timer = setInterval(mix, 50); };
 

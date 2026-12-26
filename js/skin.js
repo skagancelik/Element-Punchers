@@ -3,7 +3,8 @@
   const EP = (g.EP = g.EP || {}), T = g.THREE; if (!T) return;
   EP.glsl = `
   float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
-  float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
+  uniform sampler2D uNz; // hazır gürültü dokusu: kırmızı bir dilim, yeşil bir üst dilim. Sekiz karma hesabı yerine tek okuma
+  float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 r=texture2D(uNz,(i.xy+vec2(37.,17.)*i.z+f.xy+.5)/256.).rg; return mix(r.x,r.y,f.z); }
   float fbm(vec3 p){ return vn(p)*.5+vn(p*2.03+7.)*.27+vn(p*4.1+3.)*.15+vn(p*8.3)*.08; }
   float crack(vec3 p){ vec3 i=floor(p),f=fract(p); float a=9.,b=9.; for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 g=vec3(x,y,z); vec3 o=vec3(h31(i+g),h31(i+g+17.),h31(i+g+41.)); float d=length(g+o-f); if(d<a){b=a;a=d;}else if(d<b)b=d; } return b-a; }
   float hexE(vec2 p){ p*=vec2(1.,1.1547); vec2 r=vec2(1.,1.732); vec2 a=mod(p,r)-r*.5,b=mod(p-r*.5,r)-r*.5; vec2 q=dot(a,a)<dot(b,b)?a:b; q=abs(q); return .5-max(q.x,dot(q,vec2(.5,.866))); }
@@ -11,6 +12,7 @@
   float st(float e,float x){ float w=fwidth(x)*.8+.0006; return smoothstep(e-w,e+w,x); }
   `;
   const hex = (h) => new T.Color(h);
+  EP.nz = { value: (() => { const n = 256, A = new Uint8Array(n * n), D = new Uint8Array(n * n * 4); let r = 7; for (let i = 0; i < n * n; i++) { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; A[i] = r >>> 24; } for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x; D[i * 4] = A[i]; D[i * 4 + 1] = A[((y + 17) & 255) * n + ((x + 37) & 255)]; D[i * 4 + 3] = 255; } const t = new T.DataTexture(D, n, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; })() }; // EP.glsl kullanan her malzeme uNz: EP.nz ister
   // Doku yaprağı (js/doku/*.js): bağlama duruşunda önden ve arkadan gövde, önden ve soldan baş.
   // Kutular piksel [sol, üst, sağ, alt]; body ve head metre cinsinden kapsanan alan
   EP.SHEET = { W: 3840, H: 2160, front: [0, 0, 1330, 2160], back: [1330, 0, 2660, 2160], hf: [2660, 0, 3740, 1080], hs: [2660, 1080, 3740, 2160], body: { x: 0.6158, y0: -0.05, y1: 1.95 }, head: { r: 0.23, y: 1.705, z: -0.01 }, face: { r: 0.145, y: 1.675, z: -0.005, a: 0.96 } }; // face: ayrı yaprak, başın sol yarısı a açısından (55 derece) tek parça; sağ yarı aynasıdır, böylece göz ve ağızda ek yeri olmaz
@@ -71,7 +73,7 @@
     };
     m.customProgramCacheKey = () => 'cizim' + (loose ? 1 : 0); return m;
   };
-  const texs = {}; EP.sheetTex = (id) => { if (texs[id]) return texs[id]; const im = new Image(), t = (texs[id] = new T.Texture(im)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.ready = new Promise((ok) => { im.onload = () => { t.needsUpdate = true; ok(); }; im.onerror = ok; }); im.src = EP.doku[id]; return t; };
+  const texs = {}; EP.sheetTex = (id) => { if (texs[id]) return texs[id]; const im = new Image(), t = (texs[id] = new T.Texture(im)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = EP.hafif ? 2 : 8; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.ready = new Promise((ok) => { im.onload = () => { if (EP.hafif && im.width > 2048) { const c = document.createElement('canvas'); c.width = im.width >> 1; c.height = im.height >> 1; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); t.image = c; } t.needsUpdate = true; ok(); }; im.onerror = ok; }); im.src = EP.doku[id]; return t; };
   // Sahnede olmayan dövüşçülerin dokusu ekran kartından atılır, gerekince kendiliğinden yeniden yüklenir
   EP.freeSheets = (keep) => { for (const k in texs) if (!keep.includes(k.split('_')[0])) texs[k].dispose(); };
   // Kontur: ağın ters yüzü, ekranda sabit kalınlığa yakın büyütülür. Tende ve saçta kendi renginin koyusudur, saçta incelir

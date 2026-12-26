@@ -23,7 +23,7 @@ Oyun kolunda özel hareketler iki tuşla da çıkar: Yumruk + Tekme atış, Elem
 
 ## Geliştirmek
 
-Node 20 ya da üstü yeterli, paket kurulmaz.
+Node 20 ya da üstü yeterli, paket kurulmaz. Yalnızca dövüşçü ağlarını yeniden üreten `tools/govde.js` meshoptimizer ister.
 
 ```
 npm test          # motor testleri

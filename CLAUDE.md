@@ -24,6 +24,7 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 - `js/data.js`: dövüşçü metinleri, bileşikler, hamle açıklamaları.
 - `js/mesh.js`: uzaklık alanından ağ üretir. `js/body.js`: insan gövdesi ve eller. `js/head.js`: baş. Profil, yüz genişliği, burun ve dudak eğrileri nokta nokta oradadır. `js/pose.js`: pozlar ve hareketler. `js/rig.js`: iskelet, ters kinematik, kumaş şeritler.
 - `js/cast.js`: sekiz dövüşçünün oranları, saçı, kıyafeti ve renkleri. Kıyafet dosyanın başındaki terzi yardımcılarıyla (`top`, `sleeve`, `pants`, `belt`, `collar`), saç `scalp` üstüne `lock` perçemleriyle (`sweep`, `band`, `nape`, `brow`, `tuft`) kurulur. `wrist`, `twin`, `fist`, `mist` üstünde taşıdığı elementi açar.
+- `js/govde.js`: dövüşçü yükleyici. `EP.dovuscuYukle(id)` hazır ağı ve dokuları gerektiğinde getirir, `EP.buildCast(id)` ağın üç sıklığını verir (`low` yansıma ve gölge, `mid` dövüş, `geo` yakın çekim). `js/govde/`: üretilmiş hazır ağlar, elle değiştirilmez. `mesh.js`, `body.js`, `head.js` ya da `cast.js` değişince `npm i --no-save meshoptimizer && node tools/govde.js` ile yeniden üretilir, test bunu denetler.
 - `js/skin.js`: iki tonlu çizim gölgesi, kontur ve boyalı dokuyu gövdeye giydiren kod. Yüz tek görünüşten (55 derece) aynalanarak giydirilir, saçın rengi ve telleri perçem koordinatından (`hv`) hesaplanır. Ağın bağlama duruşu ya da `EP.SHEET` değişirse dokular kayar, kalıpların yeniden boyanması gerekir.
 - `js/cloth.js`: canlanan etek ve palto (`EP.Skirt`), saç tutamı ve kuşak (`EP.Strand`).
 - `js/doku/`: üretilmiş dosyalar, elle değiştirilmez. `<simge>.js` gövde, `<simge>_yuz.js` yüz, `portre.js` seçim ekranı portreleri. `tools/kalip.js`, `tools/hizala.py`, `tools/doku.py` ve `tools/portre.py` üretir.
@@ -31,7 +32,7 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 - `js/mekan/`: üretilmiş dosyalar, elle değiştirilmez. `tools/mekan.py` üretir. Her mekan gerçekte durulabilen bir noktadan ve haritadaki yönüyle görünür, birlikte görünemeyecek yapılar yan yana konmaz. Bakış noktaları ve adımlar `docs/mekanlar.md` içinde.
 - `js/yazi.js`: gerçek kalınlığı ve pahı olan üç boyutlu yazı, `#yazi` tuvaline çizilir. Harf çizgileri `js/harf.js` içinde, `tools/harf.py` üretir. Yazının arkasına fon ya da şerit konmaz.
 - `js/gosterge.js`: üç boyutlu gösterge takımı. `plane` levha düzlemi, `slab` kalın levha, `text` yazıyı `yazi.js`e verir. Yerleşim `main.js` içindeki `side` işlevinde.
-- `js/view.js`: sahne, kamera, dövüşçü canlandırması ve son görüntü işlemleri (parlama, alan derinliği, renk). Dövüşte arka plan nettir, alan derinliği yalnızca yakın çekimde açılır. Kalite kademeleri `main.js` içindeki `GRADES`: çözünürlük en son düşer ve makine rahatlayınca geri yükselir. Dövüşçü ağının üç sıklığı var (`detail`): yansıma ve gölge seyrek, dövüş orta, yakın çekim tam. Seyrek olanları `js/mesh.js` içindeki `thin` üretir.
+- `js/view.js`: sahne, kamera, dövüşçü canlandırması ve son görüntü işlemleri (parlama, alan derinliği, renk). Dövüşte arka plan nettir, alan derinliği yalnızca yakın çekimde açılır. Kalite kademeleri `main.js` içindeki `GRADES`: önce yansıma, gölge, parlama ve gösterge ucuzlar, çözünürlük en son düşer ve makine rahatlayınca geri yükselir. `EP.glsl` içindeki gürültü `uNz` dokusundan okunur, onu kullanan her malzemeye `uNz: EP.nz` verilir.
 - `js/vfx.js`: vuruş, element ve süper efektleri. `js/audio.js`: müzik ve ses. Kayıtlar `ses/` içinde, eksik kalanı kodla üretilir. Dövüşçü sesleri `ses/dovuscu-<simge>.mp3` (Gemini ses modeliyle üretildi), bölümlerin yeri `VOX` tablosunda. `GEAR` kıyafetin hışırtısını ve adım ağırlığını belirler.
 - `js/main.js`: ekranlar, girdi, kayıt, döngü, kamera çekimleri, Demo modu (`nextDemo`), ekrandaki tıklanabilir tuşlar (`buildKeys`), dokunmatik tuşlar (`padUpdate`, telefonda hep görünür) ve göstergeler. Göstergeler `#ui`, sahne `#gl` tuvaline çizilir.
 
@@ -47,7 +48,7 @@ Birim: `EP.PX = 1/70` motor pikselini metreye çevirir, `EP.wx(px)` sahnedeki ya
 
 ## Yeni dövüşçü eklemek
 
-`moves.js` (M ve stats), `engine.js` (GROUP), `ai.js` (STYLE ve süper menzili), `data.js` (info, order, moveText, her rakiple bileşik ya da noReaction), `cast.js` (gövde, kıyafet, renk), `js/doku/` ve `index.html` (doku ve portre, adımlar `docs/karakterler.md`), `audio.js` (VOX, GEAR ve ses kaydı), gerekirse `pose.js` ve `vfx.js`.
+`moves.js` (M ve stats), `engine.js` (GROUP), `ai.js` (STYLE ve süper menzili), `data.js` (info, order, moveText, her rakiple bileşik ya da noReaction), `cast.js` (gövde, kıyafet, renk), `js/doku/` (doku ve portre, adımlar `docs/karakterler.md`), `js/govde/` (`node tools/govde.js <simge>`), `audio.js` (VOX, GEAR ve ses kaydı), gerekirse `pose.js` ve `vfx.js`.
 
 ## Bitirmeden önce
 
