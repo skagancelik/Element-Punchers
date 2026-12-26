@@ -8,7 +8,7 @@
   // Etek: kalçaya bağlı koni. Her nokta hem kendi biçimine döner hem de hızını ve bacakları hisseder
   EP.Skirt = class {
     constructor(o, scene, D, share, hue) {
-      this.o = o; const c = (this.c = o.cols), r = (this.r = o.rows), full = o.a[1] - o.a[0] > 6.2; this.full = full; this.mat = EP.skinMat(D, true, share); if (o.inside) { this.mat.U.uIn.value = 1; this.mat.U.cIn.value.set(o.inside); }
+      this.o = o; const c = (this.c = o.cols), r = (this.r = o.rows), full = o.a[1] - o.a[0] > 6.2; this.full = full; this.mat = EP.skinMat(D, true, share); this.mat.defines.ETEK = 1; if (o.inside) { this.mat.U.uIn.value = 1; this.mat.U.cIn.value.set(o.inside); }
       const I = []; for (let j = 0; j < r - 1; j++) for (let i = 0; i < (full ? c : c - 1); i++) { const p = j * c + i, q = j * c + ((i + 1) % c); I.push(p, p + c, q, q, p + c, q + c); } this.m = mesh(scene, this.mat, c * r, I);
       this.rest = []; this.p = []; this.q = []; const A = rgb(o.col), B = rgb(o.hem || o.col), tone = this.m.geometry.attributes.tone.array;
       for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) {
@@ -20,14 +20,20 @@
     }
     tick(rig, size, t, wind, legs, face) {
       if (this.o.inside) this.mat.U.uIn.value = face; // sola dönen dövüşçü aynalanır, kumaşın içi dışı yer değiştirir
-      const { c, r, p, q, rest, o } = this, M = rig.B.hips.matrixWorld, fresh = this.fresh, st = o.stiff || 0; this.fresh = false; a.setFromMatrixPosition(M); if (!fresh && a.distanceTo(this.at) > 1.2) { this.fresh = true; } (this.at = this.at || v3()).copy(a); const re = fresh || this.fresh; this.fresh = false;
-      for (let j = 0; j < r; j++) { const v = j / (r - 1), k = j === 0 ? 1 : 0.32 * (1 - v) ** 2 + 0.035 + st * 0.5; for (let i = 0; i < c; i++) { const z = j * c + i, P = p[z], Q = q[z]; a.copy(rest[z]).applyMatrix4(M); if (re || j === 0) { P.copy(a); Q.copy(a); continue; } const vx = (P.x - Q.x) * 0.93, vy = (P.y - Q.y) * 0.93, vz = (P.z - Q.z) * 0.9; Q.copy(P); P.x += vx + wind + S(t * 0.07 + i * 0.5 + j * 0.4) * 0.0007 * v; P.y += vy - 0.0016 * (1 - (o.light || 0)); P.z += vz + S(t * 0.053 + i * 0.9) * 0.0006 * v; P.lerp(a, k); } }
+      const { c, r, p, q, rest, o } = this, M = rig.B.hips.matrixWorld, fresh = this.fresh, st = o.stiff || 0, dik = M.elements[5] > 0.7 * size && M.elements[13] > 0.66 * size; this.fresh = false; a.setFromMatrixPosition(M); if (!fresh && a.distanceTo(this.at) > 1.2) { this.fresh = true; } (this.at = this.at || v3()).copy(a); const re = fresh || this.fresh; this.fresh = false;
+      for (let j = 0; j < r; j++) { const v = j / (r - 1), k = j === 0 ? 1 : 0.32 * (1 - v) ** 2 + 0.035 + st * 0.5; for (let i = 0; i < c; i++) { const z = j * c + i, P = p[z], Q = q[z]; a.copy(rest[z]).applyMatrix4(M); if (re || j === 0) { P.copy(a); Q.copy(a); continue; } const vx = (P.x - Q.x) * 0.93, vy = (P.y - Q.y) * 0.93, vz = (P.z - Q.z) * 0.9; Q.copy(P); P.x += vx + wind + S(t * 0.07 + i * 0.5 + j * 0.4) * 0.0007 * v; P.y += vy - 0.0016 * (1 - (o.light || 0)); P.z += vz + S(t * 0.053 + i * 0.9) * 0.0006 * v; const l = dik ? P.y - Math.max(a.y, 0.03) - 0.08 : 0; P.lerp(a, l > 0 ? Math.min(0.4, k + l * 1.3) : k); } } // ayağa kalkınca belde toplanan kumaş aşağı iner
+      const O = this.dis || (this.dis = Array.from({ length: c }, () => v3())); for (let i = 0; i < c; i++) O[i].set(rest[(r - 1) * c + i].x, 0, rest[(r - 1) * c + i].z).transformDirection(M);
       for (let it = 0; it < 3; it++) {
         for (let j = 1; j < r; j++) for (let i = 0; i < c; i++) { const z = j * c + i, P = p[z];
           d.copy(P).sub(p[z - c]); const l = d.length() || 1e-5, L = this.L * size; P.addScaledVector(d, -(l - L * 1.03) / l * (l > L ? 1 : 0.3));
-          for (const g of legs) { b.copy(g.b).sub(g.a); d.copy(P).sub(g.a); const h = Math.max(0, Math.min(1, d.dot(b) / g.l2)); d.addScaledVector(b, -h); const m = d.length(), R = g.r0 + (g.r1 - g.r0) * h; if (m < R && m > 1e-5) P.addScaledVector(d, (R - m) / m); } if (P.y < 0.03) P.y = 0.03; }
+          for (const g of legs) { b.copy(g.b).sub(g.a); d.copy(P).sub(g.a); const u = d.dot(b) / g.l2, h = Math.max(0, Math.min(1, u)); d.addScaledVector(b, -h); const m = d.length(), R = g.r0 + (g.r1 - g.r0) * h;
+            if (h === u && m < R * 2.2) { // bacak kumaşın içinde kalır: nokta her zaman eteğin dışına doğru itilir, bacağın öbür yanına kaçmaz
+              n.copy(O[i]).addScaledVector(b, -O[i].dot(b) / g.l2); const w = n.length(); if (w > 0.35) { n.divideScalar(w); const k = d.dot(n), y = m * m - k * k; if (y < R * R) { const x = Math.sqrt(R * R - y) - k; if (x > 0) P.addScaledVector(n, Math.min(x, 0.12)); } continue; } }
+            if ((g === legs[0] || g === legs[1]) && b.dot(O[i]) > 0.55 * Math.sqrt(g.l2)) { d.copy(P).sub(g.b); const k = d.dot(O[i]), y = d.lengthSq() - k * k; if (y < R * R && k > -0.35) { const x = Math.sqrt(R * R - y) - k; if (x > 0) P.addScaledVector(O[i], Math.min(x, 0.12)); } continue; } // diz eteğe doğru bükülünce kumaş dizin üstünde kalır
+            if (m < R && m > 1e-5) P.addScaledVector(d, (R - m) / m); } if (P.y < 0.03) P.y = 0.03; }
         for (let j = 1; j < r; j++) for (let i = 0; i < (this.full ? c : c - 1); i++) { const P = p[j * c + i], Q = p[j * c + ((i + 1) % c)], L = this.w[j * c + i] * size; d.copy(Q).sub(P); const l = d.length() || 1e-5, e = l > L * 1.12 ? (l - L * 1.12) / l : l < L * 0.55 ? (l - L * 0.55) / l : 0; if (e) { P.addScaledVector(d, e * 0.5); Q.addScaledVector(d, -e * 0.5); } }
       }
+      for (let z = c; z < p.length; z++) if (p[z].y - q[z].y > 0.014) q[z].y = p[z].y - 0.014; // çekilen kumaş yukarı fırlamaz
       const G = this.m.geometry, X = G.attributes.position.array; for (let z = 0; z < p.length; z++) { X[z * 3] = p[z].x; X[z * 3 + 1] = p[z].y; X[z * 3 + 2] = p[z].z; } G.attributes.position.needsUpdate = true; G.computeVertexNormals(); this.m.material.side = T.DoubleSide;
       if (this.e) { const Y = this.e.geometry.attributes.position.array; for (let j = 0; j < r; j++) { const P = p[j * c + (o.edgeAt ? c - 1 : 0)]; for (let k = 0; k < 5; k++) { const w = k * 1.2566; Y.set([P.x + C(w) * 0.0068, P.y, P.z + S(w) * 0.0068], (j * 5 + k) * 3); } } this.e.geometry.attributes.position.needsUpdate = true; }
     }
