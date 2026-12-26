@@ -75,6 +75,7 @@
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part; attribute float ao;\n#ifdef LOOSE\nattribute vec4 tone;\n#else\nattribute vec3 hv;\n#endif\nvarying vec3 vP; varying float vPart; varying float vAO; varying vec3 vNb; varying vec3 vCo; varying float vGl; varying vec3 vHv;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n#ifndef LOOSE\nif(part>.5&&part<1.5&&position.y>1.54) objectNormal=normalize(mix(objectNormal,normalize(position-vec3(0.,1.69,-.05)),.88)); else if(part>4.5&&part<5.5) objectNormal=normalize(mix(objectNormal,normalize(position-vec3(0.,1.7,-.03)),.55));\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position; vNb=normal; vCo=vec3(1.); vGl=0.;\n#ifdef LOOSE\nvPart=9.; vAO=1.; vHv=vec3(0.); vCo=tone.rgb; vGl=tone.a;\n#else\nvPart=part; vAO=ao; vHv=hv;\n#endif');
+      s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef ETEK\n{ vec4 on=projectionMatrix*(mvPosition+vec4(0.,0.,.065,0.)); gl_Position.z=on.z/on.w*gl_Position.w; } // kumaş derinlikte birkaç santim öndedir, diz ve baldır içinden görünmez\n#endif');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRim;\n' + HEAD + FN).replace('#include <color_fragment>', COL).replace('#include <opaque_fragment>', TOON);
     };
     m.customProgramCacheKey = () => 'cizim' + (loose ? 1 : 0); return m;

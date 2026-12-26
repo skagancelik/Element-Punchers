@@ -15,9 +15,9 @@
 
   const crouch = P({ px: -0.03, py: 0.5, pl: 14, pw: 52, cl: 26, cw: 46, hl: 4, Lx: 0.28, Ly: 0.12, Rx: 0.17, Ry: 0.09, rx: -0.27, ry: 0.15, rp: 42, lk: 22, rk: 26 });
   const air = P({ py: 0.95, pl: 6, cl: 14, Lx: 0.3, Ly: 0.02, Lz: -0.12, Rx: 0.1, Ry: 0.0, Rz: 0.28, lx: 0.2, ly: 0.42, lz: -0.09, lp: 35, rx: -0.16, ry: 0.27, rz: 0.1, rp: 55, rw: 45 });
-  const lying = P({ px: -0.05, py: 0.13, pl: -88, pw: 60, cl: -86, cw: 40, hl: -78, ht: 8, hw: 30, Lx: 0.02, Ly: -0.02, Lz: -0.42, Lc: 0.35, Le: 60, Rx: -0.16, Ry: -0.03, Rz: 0.42, Rc: 0.35, Re: 60, lx: 0.74, ly: 0.1, lz: -0.14, lp: -60, lw: 80, rx: 0.52, ry: 0.11, rz: 0.2, rp: -30, rw: 60, rk: 45 });
+  const lying = P({ px: -0.05, py: 0.13, pl: -88, pw: 66, cl: -86, cw: 68, hl: -78, ht: 8, hw: 30, Lx: 0.02, Ly: -0.02, Lz: -0.42, Lc: 0.35, Le: 60, Rx: -0.16, Ry: -0.03, Rz: 0.42, Rc: 0.35, Re: 60, lx: 0.74, ly: 0.1, lz: -0.14, lp: -60, lw: 80, rx: 0.52, ry: 0.11, rz: 0.2, rp: -30, rw: 60, rk: 45 });
   // yıkılmış: bir kolu başının üstüne savrulmuş, dizi yana düşmüş, başı yana dönük
-  const yikik = P({ px: -0.05, py: 0.12, pl: -92, pw: 34, cl: -90, ct: 6, cw: 62, hl: -84, ht: 20, hw: 104, Lx: -0.35, Ly: 0, Lz: -0.42, Lr: 60, Lc: 0.28, Le: 80, Rx: 0.08, Ry: -0.1, Rz: 0.56, Rr: 80, Rc: 0.22, Re: 70, lx: 0.86, ly: 0.09, lz: -0.2, lp: -66, lw: 120, lk: 20, rx: 0.44, ry: 0.1, rz: 0.3, rp: -8, rw: 20, rk: 2 });
+  const yikik = P({ px: -0.05, py: 0.12, pl: -92, pw: 44, cl: -90, ct: 6, cw: 76, hl: -84, ht: 20, hw: 104, Lx: -0.35, Ly: 0, Lz: -0.42, Lr: 60, Lc: 0.28, Le: 80, Rx: 0.08, Ry: -0.1, Rz: 0.56, Rr: 80, Rc: 0.22, Re: 70, lx: 0.86, ly: 0.09, lz: -0.2, lp: -66, lw: 120, lk: 20, rx: 0.44, ry: 0.1, rz: 0.3, rp: -8, rw: 20, rk: 2 });
   const tall = P({ py: 0.925, pl: 0, pw: 28, cl: -3, cw: 22, hl: 0, hw: 40, Lx: 0.2, Ly: -0.44, Lz: -0.02, Lr: 10, Le: 35, Rx: -0.2, Ry: -0.44, Rz: 0.14, Rr: 10, Re: 35, lx: 0.16, lz: -0.06, lw: 50, rx: -0.17, ry: 0.085, rz: 0.06, rp: 0, rw: 5 });
 
   // Vuruşlar: [hazırlık, vuruş] ya da [hazırlık, vuruş, takip]

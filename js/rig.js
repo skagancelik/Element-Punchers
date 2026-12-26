@@ -29,10 +29,11 @@
       // kol
       v.s.set((J.shoulder[0]) * s * W, J.shoulder[1] - J.chest[1], J.shoulder[2] - J.chest[2]); v.t.set(p[Q + 'x'], p[Q + 'y'], p[Q + 'z']).multiplyScalar(aS);
       // omuz, uzanan ele doğru biraz kayar
-      v.u.copy(v.s).applyQuaternion(this.cq); v.w.copy(v.t).sub(v.u); const far = Math.min(1, v.w.length() / 0.6); v.u.addScaledVector(v.w.normalize(), 0.045 * far * far); v.s.copy(v.u).add(v.c); v.t.add(v.c);
-      const l1 = N.upper * aS, l2 = N.fore * aS; v.w.copy(v.t).sub(v.s); let L = v.w.length(); const mx = (l1 + l2) * 0.985; if (L > mx) { v.w.multiplyScalar(mx / L); L = mx; } if (L < 0.12) { v.w.multiplyScalar(0.12 / (L || 1)); L = 0.12; } v.t.copy(v.s).add(v.w); const dir = v.w.divideScalar(L);
+      v.u.copy(v.s).applyQuaternion(this.cq); v.w.copy(v.t).sub(v.u); const far = Math.min(1, v.w.length() / 0.6); v.u.addScaledVector(v.w.normalize(), 0.045 * far * far); v.s.copy(v.u).add(v.c); v.t.add(v.c); v.t.y = Math.max(0.05, v.t.y); // el yere batmaz
+      const l1 = N.upper * aS, l2 = N.fore * aS; v.w.copy(v.t).sub(v.s); let L = v.w.length(); const mx = (l1 + l2) * 0.985; if (L > mx) { v.w.multiplyScalar(mx / L); L = mx; } if (L < 0.2) { v.w.multiplyScalar(0.2 / (L || 1)); L = 0.2; } v.t.copy(v.s).add(v.w); const dir = v.w.divideScalar(L);
       const ea = p[Q + 'e'] * D; v.n.set(s, 0, 0).applyQuaternion(this.cq).multiplyScalar(Math.sin(ea)); v.n.y -= Math.cos(ea); v.n.x -= 0.35; v.n.addScaledVector(dir, -v.n.dot(dir)).normalize();
       const ca = (l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), h = l1 * Math.sqrt(Math.max(0, 1 - ca * ca)); v.k.copy(v.s).addScaledVector(dir, l1 * ca).addScaledVector(v.n, h);
+      for (let z = 0; z < 6 && v.k.y < 0.06; z++) { v.n.y += 0.35; v.n.addScaledVector(dir, -v.n.dot(dir)).normalize(); v.k.copy(v.s).addScaledVector(dir, l1 * ca).addScaledVector(v.n, h); } // dirsek yere batmaz, yana kalkar
       a.copy(v.k).sub(v.s).normalize(); v.h.copy(v.t).sub(v.k).normalize(); v.n.negate(); // ön kol dirseğin ters yönüne bükülür
       const up = B['arm' + Q], fo = B['fore' + Q], tw = B['twist' + Q], ha = B['hand' + Q]; up.position.copy(v.s); frame(up.quaternion, a, v.n); fo.position.copy(v.k); frame(fo.quaternion, v.h, v.n);
       const roll = -p[Q + 'r'] * D * s; tw.position.copy(v.k); tw.quaternion.copy(fo.quaternion).multiply(q1.setFromAxisAngle(Y, roll * 0.55)); ha.position.copy(v.k).addScaledVector(v.h, l2); ha.quaternion.copy(fo.quaternion).multiply(q1.setFromAxisAngle(Y, roll));
