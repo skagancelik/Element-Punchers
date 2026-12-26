@@ -11,9 +11,8 @@
     while (!g.EP || !g.EP.ready) await nap(200); log('hazır'); await nap(12000); const EP = g.EP, V = EP.view; EP.debug.go('demo'); log('maç'); await nap(18000);
     const gl = V.R.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info'); EP.debug.hold = true; await nap(500);
     log('ekran kartı', gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), gl.getSupportedExtensions().filter((n) => /float|half/.test(n)).join(' '), { hata: gl.getError() });
-    const base = { q: 0.7, ms: 0, ay: 2, ab: 2, gol: 1024, gk: 2, bl: 2, yak: false };
-    for (const ms of [0, 2, 4]) { V.setQuality({ ...base, ms }); EP.debug.draw(); EP.debug.draw(); const l = light(gl); log('ışık', { ms, ...l, hata: gl.getError() }); if (l.enCok < 60) log('HATA sahne karanlık', { ms }); }
-    EP.debug.hold = false; log('yumuşatma', String(V.yumusak())); log('bitti');
+    EP.debug.draw(); const l = light(gl); log('ışık', { ...l, hata: gl.getError(), kenarYumusatma: V.yumusak() }); if (l.enCok < 60) log('HATA sahne karanlık');
+    EP.debug.hold = false; log('bitti');
   }
   start().catch((e) => log('HATA', String(e && e.stack)));
 })(globalThis);
