@@ -7,6 +7,10 @@ say() { echo "$(date +%T) $*"; }
 lim() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 shot() { say "görüntü $1"; lim 60 xcrun simctl io "$U" screenshot "ekran/$KIND-$1.png"; }
 U=$(xcrun simctl list devices available | grep "$KIND" | grep -oE '[0-9A-F-]{36}' | head -1); say "$KIND $U"
+# Sonuç işin notlarına da yazılır, sanal telefon her durumda kapatılır: açık kalınca makineyi kilitliyor
+son() { local r=$?; [ $r = 0 ] && t=notice || t=error; m=$(grep -E 'DENEME|rror|erminat' "$LOG" 2>/dev/null | grep -v updateRange | sed 's/.*DENEME/DENEME/' | cut -c1-200 | tail -12 | awk '{printf "%s%%0A",$0}')
+  echo "::$t title=$KIND::$m"; lim 60 xcrun simctl terminate "$U" $ID; lim 60 xcrun simctl shutdown "$U"; exit $r; }
+trap son EXIT
 lim 300 xcrun simctl bootstatus "$U" -b ; say 'açıldı'
 lim 90 xcrun simctl install "$U" "$APP" || exit 1; say 'kuruldu'
 : > "$LOG"; lim 90 xcrun simctl launch --stdout="$LOG" --stderr="$LOG" "$U" $ID || exit 1; sleep 4; shot 0-acilis
@@ -17,4 +21,4 @@ grep -vE 'updateRange' "$LOG" | cut -c1-300 | tail -40
 [ -n "$ok" ] || { echo 'Deneme tamamlanmadı'; exit 1; }
 lim 30 xcrun simctl spawn "$U" launchctl list | grep $ID >/dev/null || { echo 'Uygulama kapandı'; exit 1; }
 if grep -E 'DENEME HATA|⚡️.*rror' "$LOG"; then exit 1; fi
-lim 60 xcrun simctl shutdown "$U"; exit 0
+exit 0

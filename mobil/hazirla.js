@@ -10,6 +10,8 @@ let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const put = (mark, text) => { if (html.split(mark).length !== 2) throw new Error(`index.html içinde ${mark} bir kez geçmeli`); html = html.replace(mark, `${text}\n${mark}`); };
 html = html.replace(/<meta name="claude:search"[^>]*>\n/, '');
 put('</head>', '<link rel="stylesheet" href="kabuk/kabuk.css">');
+// Sanal telefonda ekran kartı yok, deneme tek katlı çözünürlükte çizer. Hız değil, çalışıp çalışmadığı ölçülür.
+if (trial) put('<link rel="stylesheet" href="css/style.css">', "<script>Object.defineProperty(window, 'devicePixelRatio', { get: () => 1 })</script>");
 put('</body>', '<script src="kabuk/kabuk.js"></script>' + (trial ? '\n<script src="kabuk/deneme.js"></script>' : ''));
 fs.writeFileSync(path.join(out, 'index.html'), html);
 const missing = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]).filter((f) => !fs.existsSync(path.join(out, f)));
