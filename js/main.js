@@ -263,9 +263,9 @@
   function winShot() { const W = s.f[s.winner], x0 = wx(W.x), m = W.face, kol = W.id === 'O' ? 0.17 : 0; // Oksijen yumruğunu kaldırır, kadraj ona yer bırakır
     V.cut((t) => { const k = out3(t / 150), w = (wide() ? 1 : 1.75) * (1 + kol), a = 0.5 - k * 0.35 + S(t * 0.008) * 0.08; return { x: x0 + m * S(a) * 3.5 * w - (wide() ? 0.55 : 0), y: 0.72 + k * 0.4, z: C(a) * 3.5 * w, tx: x0 - (wide() ? 0.6 : 0), ty: 1.2 + kol * 0.7 - (wide() ? 0 : 0.3), tz: 0, fov: 31, roll: -0.03 * m, k: t < 1 ? 1 : 0.4 }; }, 1e9); }
 
-  // Maç sonu: önce ikisi birden, sonra tokuşan yumruklara yaklaşır. Herhangi bir tuş ya da dokunuş sahneyi geçer
-  let gec = false; for (const n of ['keydown', 'pointerdown']) addEventListener(n, () => { if (s && s.phase === 'dost' && s.pt > 8) gec = true; }, true);
-  function dostShot() { const L = s.f[1 - s.winner], m = L.face, x = wx(L.x + m * EP.DOST.ARA * 0.5), w = (wide() ? 1 : 1.5) * Math.max(...s.f.map((f) => EP.cast[f.id].size || 1), 1); V.cut(() => { const n = s.pt, a = out3(cl(n / 60)), b = cl((n - 74) / 40), k = b * b * (3 - 2 * b), z = (4.6 - a * 0.2 - k * 0.95) * w, y = Math.sin(0.35 - 0.2 * k) * m; return { x: x + z * 0.5 * y, y: 0.95 + 0.3 * k, z, tx: x + m * 0.12 * (1 - k), ty: 0.72 + 0.23 * a + 0.29 * k, tz: 0, fov: 31, roll: 0.02 * m * (1 - k), k: n < 2 ? 1 : 0.4 }; }, 1e9); }
+  // Raunt sonu: önce ikisi birden, sonra tokuşan yumruklara yaklaşır. Herhangi bir tuş ya da dokunuş sahneyi geçer
+  let gec = false; for (const n of ['keydown', 'pointerdown']) addEventListener(n, (e) => { if (!e.repeat && s && s.phase === 'dost' && s.pt > 24) gec = true; }, true);
+  function dostShot() { const L = s.f[1 - s.eli], m = L.face, x = wx(L.x + m * EP.DOST.ARA * 0.5), w = (wide() ? 1 : 1.5) * Math.max(...s.f.map((f) => EP.cast[f.id].size || 1), 1); V.cut(() => { const n = s.pt, a = out3(cl(n / 60)), b = cl((n - 74) / 40), k = b * b * (3 - 2 * b), z = (4.6 - a * 0.2 - k * 0.95) * w, y = Math.sin(0.35 - 0.2 * k) * m; return { x: x + z * 0.5 * y, y: 0.95 + 0.3 * k, z, tx: x + m * 0.12 * (1 - k), ty: 0.72 + 0.23 * a + 0.29 * k, tz: 0, fov: 31, roll: 0.02 * m * (1 - k), k: n < 2 ? 1 : 0.4 }; }, 1e9); }
   function dostBitti() { for (const f of s.f) { if (f.i === s.winner) { f.st = 'win'; f.t = 0; } else { f.son = 1; f.x -= f.face * 46; } } // yenilen yarım adım geri çekilip ayakta durur
     winShot(); }
 
@@ -290,8 +290,8 @@
     if (big && ++big.t > big.life) big = null; tags = tags.filter((q) => ++q.t < q.b);
     if (s.phase === 'intro' && s.pt === (s.round === 1 ? 82 : 8)) { shout(s.round >= 3 ? 'SON RAUNT' : `${s.round}. RAUNT`, { life: s.round === 1 ? 24 : 84, size: 120 }); EP.audio.play('round'); }
     if (fin && s.phase === 'ko' && s.pt > 80) { fin.t++; const L = s.f[1 - fin.w]; if (fin.t === 1) { big = null; EP.audio.play('react'); V.fx.react(wx(L.x), EP.cast[s.f[0].id].glow, EP.cast[s.f[1].id].glow); } }
-    if (s.phase === 'ko') { const hold = fin ? 200 : 120; if (!s.over && s.pt > 150) { EP.nextRound(s); V.fx.clear(); ghost = [EP.HP, EP.HP]; for (const q of V.actors) { for (const r of q.rib) r.fresh = true; } roundIntro(false); } else if (s.over && s.pt === hold) { EP.dost(s); V.fx.clear(); gec = false; dostShot(); } }
-    else if (s.phase === 'dost') { const D = EP.DOST.SON; if (state.kind === 'demo') { if (s.pt === D) { tags = [{ i: s.winner, t: 0, a: 0, b: 150, win: 1 }]; dostBitti(); } else if (s.pt > D + 150 && !busy) wipe(() => { if (state.kind === 'demo' && state.mode === 'fight' && !state.paused) nextDemo(); }); } else if (gec || s.pt >= D) { dostBitti(); finish(); } }
+    if (s.phase === 'ko') { if (s.pt === (!s.over ? 90 : fin ? 200 : 120)) { EP.dost(s); V.fx.clear(); gec = false; dostShot(); } }
+    else if (s.phase === 'dost') { const D = EP.DOST.SON; if (!s.over) { if (gec || s.pt >= D) { EP.nextRound(s); V.fx.clear(); ghost = [EP.HP, EP.HP]; roundIntro(false); V.yeniRaunt(s); } } else if (state.kind === 'demo') { if (s.pt === D) { tags = [{ i: s.winner, t: 0, a: 0, b: 150, win: 1 }]; dostBitti(); } else if (s.pt > D + 150 && !busy) wipe(() => { if (state.kind === 'demo' && state.mode === 'fight' && !state.paused) nextDemo(); }); } else if (gec || s.pt >= D) { dostBitti(); finish(); } }
   }
   const won = () => state.kind === 'two' || s.winner === 0;
 

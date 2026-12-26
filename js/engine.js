@@ -446,17 +446,18 @@
     ev(s, 'ko', { w, time: s.time <= 0, final: s.over });
   }
 
-  // Maç sonu: dövüşçüler dosttur. Kazanan yaklaşıp elini uzatır, yenilen kalkar, yumruk tokuştururlar.
-  // Soy gazlar (Helyum, Neon) kimseye bağlanmadığı için dokunmaz, iki dövüşçü yumruğunu göğsüne koyup selamlaşır.
-  // rol: 0 kazanan, 1 yenilen, 2 berabere biten son rauntta kazanan da yerden kalkar
+  // Raunt sonu: dövüşçüler dosttur. Kazanan yaklaşıp elini uzatır, yenilen kalkar, yumruk tokuştururlar.
+  // Soy gazlar (Helyum, Neon) kimseye bağlanmadığı için dokunmaz, iki dövüşçü yumruğunu göğsüne koyup selamlaşır. Süre bitip kimse düşmediyse de selamlaşırlar.
+  // rol: 0 kazanan, 1 yenilen, 2 ikisi birden düştüyse eli uzatacak olan da yerden kalkar
   EP.DOST = { ARA: 66, YURU: 34, TUT: 52, KALK: 86, TOK: 116, SON: 160 };
   EP.dost = function (s) {
-    const W = s.f[s.winner], L = s.f[1 - s.winner], A = EP.DOST.ARA, tek = [W.id, L.id].some((q) => GROUP[q] === GROUP.He), iki = W.hp <= 0; s.phase = 'dost'; s.pt = iki ? -46 : 0; s.stop = 0; s.proj = []; s.fires = [];
+    const [x, y] = s.f, w = (s.eli = s.winner >= 0 ? s.winner : x.hp !== y.hp ? +(y.hp > x.hp) : s.last ? s.last.by : 0); // berabere rauntta son vuran el uzatır
+    const W = s.f[w], L = s.f[1 - w], A = EP.DOST.ARA, tek = L.hp > 0 || [W.id, L.id].some((q) => GROUP[q] === GROUP.He), iki = W.hp <= 0; s.phase = 'dost'; s.pt = iki ? -46 : 0; s.stop = 0; s.proj = []; s.fires = [];
     L.x = clamp(L.x, EDGE + 40, STAGE - EDGE - 40); if (L.x + L.face * (A + 90) < EDGE || L.x + L.face * (A + 90) > STAGE - EDGE) L.face *= -1; W.face = -L.face; const d = (W.x - L.x) * L.face; if (d < A + 20 || d > A + 90) W.x = L.x + L.face * (A + (d < A + 20 ? 20 : 90));
     for (const f of [W, L]) { const yer = f.hp <= 0; setSt(f, 'dost'); Object.assign(f, { y: 0, vx: 0, vy: 0, inv: 0, flash: 0, armor: 0, ozone: 0, fluid: 0, bleach: 0, rol: f === L ? 1 : iki ? 2 : 0, tek, yer }); }
   };
   function dost(s) {
-    const t = s.pt, D = EP.DOST, W = s.f[s.winner], L = s.f[1 - s.winner], h = L.x + L.face * D.ARA, k = D.YURU - t; W.dt = L.dt = t; W.tut = L.tut = (h + L.x) / 2;
+    const t = s.pt, D = EP.DOST, W = s.f[s.eli], L = s.f[1 - s.eli], h = L.x + L.face * D.ARA, k = D.YURU - t; W.dt = L.dt = t; W.tut = L.tut = (h + L.x) / 2;
     W.vx = t > 0 && k >= 0 ? (h - W.x) / (k + 1) : 0; W.x += W.vx; if (t === D.TUT && !W.tek) ev(s, 'dost', { k: 'tut', x: W.tut }); if (t === D.TOK) ev(s, 'dost', { k: W.tek ? 'selam' : 'tok', x: W.tut });
   }
 
