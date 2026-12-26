@@ -55,6 +55,6 @@ if (!isMainThread) {
   console.log('ortalama:', Object.entries(avg(out)).map(([k, v]) => k + ' ' + Math.round(v)).join('  '));
   const w = out.map(([a, b, p]) => [Math.abs(p - 50), `${a}-${b} ${Math.round(p)}`]).sort((x, y) => y[0] - x[0]);
   console.log('en dengesiz:', w.slice(0, 8).map((x) => x[1]).join(', '), '| 60/40 dışı:', w.filter((x) => x[0] > 10).length + '/' + w.length);
-  console.log('raunt sn', (st.time / st.rounds / 60).toFixed(1), '| süre biten %', ((100 * st.timeouts) / st.rounds).toFixed(0), '| elementle biten %', ((100 * st.els) / st.rounds).toFixed(0));
+  console.log('raunt sn', (st.time / st.rounds / 60).toFixed(1), '| süre biten %', ((100 * st.timeouts) / st.rounds).toFixed(0), '| taş hamlesiyle biten %', ((100 * st.els) / st.rounds).toFixed(0));
 })();
 module.exports = { table, avg, ids };

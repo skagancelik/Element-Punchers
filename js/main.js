@@ -68,7 +68,7 @@
     keys.innerHTML = hands().map((H, i) => {
       const key = (b, k, n, c) => `<i data-p="${i}" data-b="${b}" class="${c || ''}"><b>${k}</b>${n ? `<small>${n}</small>` : ''}</i>`, at = (b) => H.acts[ACTS.indexOf(b)], L = pairs(i);
       const dir = `<div class="dir">${H.dir.map((k, n) => key(MOVE4[n], NAME[k])).join('')}</div>`;
-      const act = `<div class="act">${key(B.P, at(B.P), 'Yumruk', 'y')}${key(B.K, at(B.K), 'Tekme', 't')}${key(B.E, at(B.E), 'Element', 'e')}${L.map(([n, b]) => key(b, at(b), n, 'cb')).join('')}${key(B.S, at(B.S), 'Süper', 's' + (L.length < 4 ? ' wide' : ''))}</div>`;
+      const act = `<div class="act">${key(B.P, at(B.P), 'Yumruk', 'y')}${key(B.K, at(B.K), 'Tekme', 't')}${key(B.E, at(B.E), 'Taş', 'e')}${L.map(([n, b]) => key(b, at(b), n, 'cb')).join('')}${key(B.S, at(B.S), 'Süper', 's' + (L.length < 4 ? ' wide' : ''))}</div>`;
       return `<div class="set${i ? ' p2' : ''}">${H.dir === WASD ? dir + act : act + dir}</div>`;
     }).join('');
   }
@@ -150,7 +150,7 @@
   }
 
   // --- seçim ---
-  $('grid').innerHTML = EP.order.map((id) => `<button data-el="${id}" style="--g:${EP.cast[id].glow}" aria-label="${EP.info[id].name}"><canvas width="240" height="300"></canvas><b>${id}</b><small>${EP.info[id].z}</small></button>`).join('');
+  $('grid').innerHTML = EP.order.map((id) => `<button data-el="${id}" style="--g:${EP.cast[id].glow}" aria-label="${EP.info[id].name}"><canvas width="240" height="300"></canvas><b>${EP.info[id].name}</b></button>`).join('');
   $('grid').onclick = (e) => {
     const b = e.target.closest('[data-el]'); if (!b) return; const i = state.turn; state.sel[i] = b.dataset.el; if (state.kind !== 'cup') state.turn = 1 - i; renderSelect(); dolls[i].st = 'win'; dolls[i].t = 0; const q = V.actors[i], x = q.root.position.x; V.fx.ring(x || dolls[i].x, 1, -0.3, EP.cast[dolls[i].id].glow, 0.3, 2.2, 24); V.fx.gring(wx(dolls[i].x), EP.cast[dolls[i].id].glow, 2, 26);
   };
@@ -158,8 +158,8 @@
   const selShot = () => { const a = cv.clientWidth / Math.max(1, cv.clientHeight), z = a > 1.15 ? 5.2 : 8.6, w = S(state.t * 0.006) * 0.16; return { x: w, y: 1.12, z, tx: 0, ty: a > 1.15 ? 0.62 : 0.15, tz: 0, fov: 30, roll: 0 }; };
   function card(i) {
     const id = state.sel[i], alt = i && id === state.sel[0], I = EP.info[id], who = state.kind === 'two' ? `${i + 1}. oyuncu` : i ? (state.kind === 'train' ? 'Eş' : 'Rakip') : 'Sen';
-    if (i && state.kind === 'cup') return `<span class="who">Turnuva</span><h3>Yedi rakip</h3><p class="ttl">Tek kupa</p><p>Kalan yedi elementi sırayla yen. Her rakip bir öncekinden ustadır.</p>`;
-    return `<span class="who">${who}</span><h3>${alt ? I.alt.name : I.name}</h3><p class="ttl">${I.title}</p><dl>${['Hız', 'Güç', 'Menzil', 'Gard'].map((n, k) => `<dt>${n}</dt><dd style="--v:${I.pw[k]}"><i></i></dd>`).join('')}</dl><p>${I.style}. ${I.weak}.</p><button data-mv="${id}">Hamleleri</button>`;
+    if (i && state.kind === 'cup') return `<span class="who">Turnuva</span><h3>Yedi rakip</h3><p class="ttl">Tek kupa</p><p>Kalan yedi taşı sırayla yen. Her rakip bir öncekinden ustadır.</p>`;
+    return `<span class="who">${who}</span><h3>${alt ? I.alt : I.name}</h3><p class="ttl">${I.title}</p><dl>${['Hız', 'Güç', 'Menzil', 'Gard'].map((n, k) => `<dt>${n}</dt><dd style="--v:${I.pw[k]}"><i></i></dd>`).join('')}</dl><p>${I.style}. ${I.weak}.</p><button data-mv="${id}">Hamleleri</button>`;
   }
   function renderSelect() {
     const two = state.kind === 'two', cup = state.kind === 'cup', w = wide(), gap = w ? Math.min(0.98, 0.58 * cv.clientWidth / Math.max(1, cv.clientHeight)) : 0.86;
@@ -183,17 +183,17 @@
   const keyOf = (slot) => (coarse ? [] : (state.kind === 'two' ? DUO : SOLO).map((H) => H.acts[{ sig: 3, bond: 4, move: 5, anti: 6, super: 7 }[slot]])).map((k) => `<kbd>${k}</kbd>`).join(' ');
   function renderMoves(id) {
     const I = EP.info[id]; $('movesTitle').textContent = I.name;
-    $('movesPick').innerHTML = EP.order.map((k) => `<button class="opt" data-m="${k}" aria-pressed="${k === id}">${k}</button>`).join('');
+    $('movesPick').innerHTML = EP.order.map((k) => `<button class="opt" data-m="${k}" aria-pressed="${k === id}">${EP.info[k].name}</button>`).join('');
     $('movesBody').innerHTML = ['sig', 'bond', 'move', 'anti', 'super'].map((s) => { const m = EP.moves[id][s]; if (!m) return `<div class="mv"><div><h3>Hava savarı yok</h3></div><p>Bu onun açığı. Üstüne zıplayana karşı gard al ya da kaç.</p></div>`; const [a, b] = EP.moveText[id][s]; return `<div class="mv ${s}"><div><h3>${m.n}</h3><div class="keys">${keyOf(s)}</div></div><div><p>${s === 'super' ? 'Bar doluyken. ' : ''}${a}</p><p class="f">${b}</p></div></div>`; }).join('');
   }
   $('movesPick').onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) renderMoves(b.dataset.m); };
   function renderHelp() {
     const row = (n, k) => `<dt>${n}</dt><dd>${k.map((x) => `<kbd>${x}</kbd>`).join('')}</dd>`;
-    const cols = coarse ? `<div><h3>Dokunarak oyna</h3><ul class="thumbs"><li>Sol başparmak yön tuşlarında: yürü, zıpla, eğil. İki okun arasına basınca çapraz gider.</li><li>Sağ başparmak Yumruk, Tekme, Element ve Süper’de.</li><li>Özel hareketlerin her birinin adı yazan düğmesi var, tek dokunuşla çıkar.</li><li>Süper düğmesi barın dolunca kırmızı yanar.</li><li>Telefon dik de yan da tutulabilir.</li></ul></div>` : `
-      <div><h3>Tek başına</h3><dl>${row('Yürü, zıpla, eğil', ['←', '→', '↑', '↓'])}${row('Yumruk, Tekme, Element', ['Q', 'W', 'E'])}${row('Atış ya da ana saldırı', ['A'])}${row('Bağ hamlesi', ['S'])}${row('Özel hareket', ['D'])}${row('Hava savar', ['Z'])}${row('Süper', ['X', 'Boşluk'])}</dl><p class="note">Dövüşte T tuşu ekrandaki tuşları açıp kapatır, onlara fareyle de basabilirsin. Oyun kolu da takabilirsin.</p></div>
+    const cols = coarse ? `<div><h3>Dokunarak oyna</h3><ul class="thumbs"><li>Sol başparmak yön tuşlarında: yürü, zıpla, eğil. İki okun arasına basınca çapraz gider.</li><li>Sağ başparmak Yumruk, Tekme, Taş ve Süper’de.</li><li>Özel hareketlerin her birinin adı yazan düğmesi var, tek dokunuşla çıkar.</li><li>Süper düğmesi barın dolunca kırmızı yanar.</li><li>Telefon dik de yan da tutulabilir.</li></ul></div>` : `
+      <div><h3>Tek başına</h3><dl>${row('Yürü, zıpla, eğil', ['←', '→', '↑', '↓'])}${row('Yumruk, Tekme, Taş', ['Q', 'W', 'E'])}${row('Atış ya da ana saldırı', ['A'])}${row('Tutuş ya da ikinci özel', ['S'])}${row('Özel hareket', ['D'])}${row('Hava savar', ['Z'])}${row('Süper', ['X', 'Boşluk'])}</dl><p class="note">Dövüşte T tuşu ekrandaki tuşları açıp kapatır, onlara fareyle de basabilirsin. Oyun kolu da takabilirsin.</p></div>
       <div><h3>İki kişi</h3><dl>${row('1. yürü, zıpla, eğil', ['A', 'D', 'W', 'S'])}${row('1. normal vuruşlar', ['R', 'T', 'Y'])}${row('1. özel hareketler', ['F', 'G', 'H', 'V'])}${row('1. süper', ['B', 'Boşluk'])}${row('2. yürü, zıpla, eğil', ['←', '→', '↑', '↓'])}${row('2. normal vuruşlar', ['I', 'O', 'P'])}${row('2. özel hareketler', ['J', 'K', 'L', 'N'])}${row('2. süper', ['M'])}</dl></div>`;
     $('helpBody').innerHTML = `<div class="cols">${cols}
-      <div><h3>Ayakta kalmak için</h3><ul><li>Gard almak için rakipten uzağa doğru bas.</li><li>Tutma gardı deler. Tutulduğun an Bağ hamlesine basarsan kurtulursun.</li><li>Çelme gibi alçak vuruşlar yalnızca eğilerek, havadan gelenler yalnızca ayakta durdurulur.</li><li>Element Vuruşu yavaştır ama gardı çabuk kırar.</li><li>Vurdukça ve darbe yedikçe alttaki süper barı dolar. Dolunca bir kez kullanabileceğin en güçlü hamlen hazırdır: ${coarse ? 'Süper düğmesine' : 'X tuşuna'} bas.</li></ul></div></div>`;
+      <div><h3>Ayakta kalmak için</h3><ul><li>Gard almak için rakipten uzağa doğru bas.</li><li>Tutma gardı deler. Tutulduğun an Tutuş tuşuna basarsan kurtulursun.</li><li>Çelme gibi alçak vuruşlar yalnızca eğilerek, havadan gelenler yalnızca ayakta durdurulur.</li><li>Taş Vuruşu yavaştır ama gardı çabuk kırar.</li><li>Vurdukça ve darbe yedikçe alttaki süper barı dolar. Dolunca bir kez kullanabileceğin en güçlü hamlen hazırdır: ${coarse ? 'Süper düğmesine' : 'X tuşuna'} bas.</li></ul></div></div>`;
   }
 
   // --- dövüş ---
@@ -223,7 +223,7 @@
     const atis = M.sig.proj ? (e) => e.type === 'hit' && e.i === 0 && e.m.slot === 'proj' : vur('sig'); L.push(['sig', `${M.sig.n}${tus(B.SIG)} ile vur`, atis]);
     L.push(['zincir', `Üst üste üç vuruş: Yumruk, Yumruk, Tekme`, (e) => e.type === 'hit' && e.i === 0 && e.combo >= 3]);
     if (M.bond.counter) L.push(['bond', `${M.bond.n}${tus(B.BOND)} ile bir vuruşu em, eş dövüşürken dene`, (e) => e.type === 'absorb' && e.i === 0]); else L.push(['bond', `${M.bond.n}${tus(B.BOND)}${M.bond.grab ? ': yakala, gard alan eşi de tutar' : ' ile vur'}`, M.bond.proj ? (e) => e.type === 'hit' && e.i === 0 && e.m.slot === 'proj' : vur('bond')]);
-    L.push(['alcak', `Gard alan eşin gardını Element Vuruşu${tus(B.E)} ile kır`, (e) => e.type === 'break' && e.i === 1]);
+    L.push(['alcak', `Gard alan eşin gardını Taş Vuruşu${tus(B.E)} ile kır`, (e) => e.type === 'break' && e.i === 1]);
     if (M.anti) L.push(['anti', `Zıplayan eşi ${M.anti.n}${tus(B.ANTI)} ile düşür`, (e) => e.type === 'hit' && e.i === 0 && e.m.slot === 'anti' && e.hava]); else L.push(['hava', 'Zıplarken Tekme ile vur', (e) => e.type === 'hit' && e.i === 0 && e.m.slot === 'aK']);
     L.push(['super', `${M.super.n}${tus(B.S)}: süperini kullan`, (e) => e.type === 'super' && e.i === 0]); return L;
   }
@@ -244,7 +244,7 @@
     }
     ant.y = d.y; if (yeni) { save.ders[state.sel[0]] = [...ant.bit]; store(); EP.audio.play('pick'); antCiz(); }
   }
-  const label = (i) => { const id = s.f[i].id, I = EP.info[id]; return i && id === s.f[0].id ? I.alt : { name: I.name, sym: id }; };
+  const label = (i) => { const id = s.f[i].id, I = EP.info[id]; return { name: i && id === s.f[0].id ? I.alt : I.name, f: I.f }; };
   // Raunt açılışı: önce iki dövüşçünün yakın planı, sonra dövüş kadrajı
   function roundIntro(first) {
     for (const a of V.actors) a.r.intro = 1; if (!first) return;
@@ -260,7 +260,7 @@
       const k = out3(t / 60), y = Math.min(2.4, Math.max(0, L.y) * PX), x = wx(L.x); return { x: x + m * (1.3 - k * 0.6), y: 1.25 + y * 0.7, z: (3.9 + k * 0.5 + y * 0.35) * far, tx: x + m * 0.2, ty: 0.12 + y, tz: 0, fov: 31, roll: m * 0.06 * (1 - k), k: t < 1 ? 1 : 0.4 };
     }, life);
   }
-  function winShot() { const W = s.f[s.winner], x0 = wx(W.x), m = W.face, kol = W.id === 'O' ? 0.17 : 0; // Oksijen yumruğunu kaldırır, kadraj ona yer bırakır
+  function winShot() { const W = s.f[s.winner], x0 = wx(W.x), m = W.face, kol = W.id === 'O' ? 0.17 : 0; // Akuamarin yumruğunu kaldırır, kadraj ona yer bırakır
     V.cut((t) => { const k = out3(t / 150), w = (wide() ? 1 : 1.75) * (1 + kol), a = 0.5 - k * 0.35 + S(t * 0.008) * 0.08; return { x: x0 + m * S(a) * 3.5 * w - (wide() ? 0.55 : 0), y: 0.72 + k * 0.4, z: C(a) * 3.5 * w, tx: x0 - (wide() ? 0.6 : 0), ty: 1.2 + kol * 0.7 - (wide() ? 0 : 0.3), tz: 0, fov: 31, roll: -0.03 * m, k: t < 1 ? 1 : 0.4 }; }, 1e9); }
 
   // Raunt sonu: önce ikisi birden, sonra tokuşan yumruklara yaklaşır. Herhangi bir tuş ya da dokunuş sahneyi geçer
@@ -282,7 +282,7 @@
       if (e.type === 'go') shout('DÖVÜŞ', { life: 42, size: 168 });
       if (e.type === 'ko') {
         koShot(e.final ? 198 : 148); shout(e.time ? 'SÜRE BİTTİ' : e.w < 0 ? 'BERABERE' : 'NAKAVT', { life: 84, size: 150, col: '#ff3b2f', bar: 1, y: 0.8 });
-        const el = s.last && s.last.el && !e.time, P = EP.pair(s.f[0].id, s.f[1].id); if (e.final && el && e.w >= 0 && P.c) fin = { P, t: 0, w: e.w };
+        if (e.final && s.last && s.last.el && !e.time && e.w >= 0) fin = { L: label(e.w), t: 0, w: e.w };
       }
     }
     V.tick(s, frozen); EP.audio.moves(s, frozen);
@@ -338,7 +338,7 @@
     const q = combo[i]; if (q && q.n > 1) { const z = 1 + Math.max(0, q.t - 70) * 0.05, a = cl(q.t / 10); cx.save(); cx.globalAlpha = a; cx.translate(X(40), keys.hidden ? 184 : s.round > 1 ? 262 : 312); cx.transform(1, -0.05 * m, 0, 1, 0, 0); cx.scale(z, z); const nw = T(String(q.n), 0, 0, 96, '#ffffff', al, 900, { rx: 0.22, ry: -0.42 * m, d: 1.2 }) + 14; T('VURUŞ', m * nw, -28, 34, G, al, 900, { rx: 0.22, ry: -0.42 * m }); T(q.d + ' hasar', m * nw, 0, 22, '#ffffff', al, 800, { rx: 0.22, ry: -0.42 * m }); cx.restore(); }
   }
   function nameTag(q) { // açılıştaki isim şeridi
-    const k = q.t - q.a; if (k < 0) return; const f = s.f[q.i], I = EP.info[f.id], L = label(q.i), G = EP.cast[f.id].glow, e = out3(k / 12), o = cl((q.b - q.t) / 6), i = q.i, x = i ? VW - 60 + (1 - e) * 500 : 60 - (1 - e) * 500, al = i ? 'right' : 'left'; cx.save(); cx.globalAlpha = o; const y = VH * 0.74, z = Math.min(150, VW * 0.15); T(L.sym, i ? VW - 40 : 40, y - z * 0.62, 36, G, al, 800); T(up(L.name), x, y + z * 0.22, z, '#ffffff', al, 900, { rx: 0.26, ry: (i ? 1 : -1) * (0.34 + (1 - e) * 1.1 - k * 0.0012), d: 1.25 }); T(q.win ? 'Kazandı' : I.title, x, y + z * 0.36 + 36, 30, '#ffffff', al, 700); cx.restore();
+    const k = q.t - q.a; if (k < 0) return; const f = s.f[q.i], I = EP.info[f.id], L = label(q.i), G = EP.cast[f.id].glow, e = out3(k / 12), o = cl((q.b - q.t) / 6), i = q.i, x = i ? VW - 60 + (1 - e) * 500 : 60 - (1 - e) * 500, al = i ? 'right' : 'left'; cx.save(); cx.globalAlpha = o; const y = VH * 0.74, z = Math.min(150, VW * 0.15); T(L.f, i ? VW - 40 : 40, y - z * 0.62, 36, G, al, 800); T(up(L.name), x, y + z * 0.22, z, '#ffffff', al, 900, { rx: 0.26, ry: (i ? 1 : -1) * (0.34 + (1 - e) * 1.1 - k * 0.0012), d: 1.25 }); T(q.win ? 'Kazandı' : I.title, x, y + z * 0.36 + 36, 30, '#ffffff', al, 700); cx.restore();
   }
   function banner() {
     const q = big, a = out3(q.t / 7), o = cl((q.life - q.t) / 9), y = VH * q.y, z = Math.min(q.size, (VW * 0.9) / Math.max(4, q.s.length) * 2.1); cx.save(); cx.globalAlpha = o;
@@ -359,7 +359,7 @@
     if (!keys.hidden) { keys.classList.toggle('thin', V.actors.some((a, i) => { const p = a.head.clone().project(V.cam), x = ((p.x + 1) / 2) * innerWidth, y = ((1 - p.y) / 2) * innerHeight - 24 * hudScale(); return y < 205 * hudScale() && (x < 410 * hudScale() || (state.kind === 'two' && x > innerWidth - 410 * hudScale())); })); } // panel dövüşçünün başını örtmesin
     if (state.kind === 'demo' && !cine) { const r = $('pauseBtn').getBoundingClientRect(), y = r.width && r.top < innerHeight / 2 ? Math.max(112, (r.bottom / innerHeight) * VH + 28) : 112; T('DEMO', VW / 2 - 2, y, 22, state.t % 90 < 60 ? '#ffb31a' : '#ffffff', 'center', 800); }
     for (const q of tags) nameTag(q); if (big) banner();
-    if (fin && fin.t > 6 && fin.t < 116) { const k = out3((fin.t - 6) / 12), o = cl((116 - fin.t) / 12), z = Math.min(210, VW * 0.24); cx.save(); cx.globalAlpha = o; cx.translate(VW * (wide() ? 0.33 : 0.5), VH * (wide() ? 0.52 : 0.3)); cx.scale(2 - k, 2 - k); T(fin.P.c.f, 0, 0, z, EP.cast[s.f[fin.w].id].glow, 'center', 900, { rx: 0.26, ry: calm ? 0.2 : 0.5 - fin.t * 0.008, d: 1.3 }); T(up(fin.P.c.n), 0, 58, 38, '#ffffff', 'center', 800, { rx: 0.26, ry: calm ? 0.2 : 0.5 - fin.t * 0.008 }); cx.restore(); }
+    if (fin && fin.t > 6 && fin.t < 116) { const k = out3((fin.t - 6) / 12), o = cl((116 - fin.t) / 12), z = Math.min(150, (VW * (wide() ? 0.95 : 1.5)) / fin.L.name.length); cx.save(); cx.globalAlpha = o; cx.translate(VW * (wide() ? 0.33 : 0.5), VH * (wide() ? 0.52 : 0.3)); cx.scale(2 - k, 2 - k); T(up(fin.L.name), 0, 0, z, EP.cast[s.f[fin.w].id].glow, 'center', 900, { rx: 0.26, ry: calm ? 0.2 : 0.5 - fin.t * 0.008, d: 1.3 }); T(fin.L.f, 0, 58, 44, '#ffffff', 'center', 800, { rx: 0.26, ry: calm ? 0.2 : 0.5 - fin.t * 0.008 }); cx.restore(); }
   }
 
   // --- döngü ---
@@ -396,12 +396,13 @@
     const q = cv.getContext('2d'), im = new Image(), w = cv.width, h = cv.height, r = q.createRadialGradient(w * 0.6, h * 0.35, 10, w * 0.6, h * 0.35, h * 0.85); im.src = EP.portre[id]; try { await im.decode(); } catch (e) { return; } cut[id] = im;
     q.fillStyle = '#07080d'; q.fillRect(0, 0, w, h); q.globalAlpha = 0.6; r.addColorStop(0, EP.cast[id].glow); r.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = r; q.fillRect(0, 0, w, h); q.globalAlpha = 1; q.drawImage(im, 0, 0, w, h);
   }
+  document.title = EP.ad.join(' '); document.querySelectorAll('h1 span').forEach((q, i) => (q.textContent = EP.ad[i]));
   async function boot() {
     toggles(); const bar = $('loadBar'), sym = $('loadSym');
     try { V.init($('gl')); } catch (e) { $('loadMsg').textContent = 'Bu tarayıcıda 3B çizim (WebGL) açılamadı. Güncel Chrome, Safari, Edge ya da Firefox ile dener misin?'; return; }
     setGrade(grade); try { await Promise.race([Promise.all([document.fonts.load('italic 900 40px "Barlow Condensed"'), document.fonts.load('italic 700 40px "Barlow Condensed"')]), wait(2500)]); } catch (e) { /* yazı tipi gelmezse yedeği kullanılır */ }
     // önce açılıştaki iki dövüşçü ve portreler, sonra oyun açılır. Ötekiler arkada yüklenir, seçim ve dövüş onları bekler
-    await paint(); let n = 0; const adim = (p) => p.then(() => { bar.style.transform = `scaleX(${++n / 11})`; }), ilk = PAIRS[0]; sym.textContent = ilk[0];
+    await paint(); let n = 0; const adim = (p) => p.then(() => { bar.style.transform = `scaleX(${++n / 11})`; }), ilk = PAIRS[0]; sym.textContent = EP.info[ilk[0]].name;
     await Promise.all([adim(Promise.race([EP.mekanYukle(2), wait(20000)]).catch(() => {})), ...ilk.map((id) => adim(EP.dovuscuYukle(id))), ...EP.order.map((id) => { const c = (port[id] = $('grid').querySelector(`[data-el="${id}"] canvas`)); return adim(portrait(c, id)); })]);
     V.setArena(2); await paint(); EP.audio.song('menu'); openTitle(); V.derle(); requestAnimationFrame(frame);
     EP.hepsi = (async () => { const L = EP.order.filter((id) => !ilk.includes(id)); while (L.length) { await Promise.all(L.splice(0, 3).map(EP.dovuscuYukle)); await wait(30); } })(); await EP.hepsi; EP.ready = true;

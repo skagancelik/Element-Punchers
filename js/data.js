@@ -1,63 +1,31 @@
-// Dövüşçü bilgileri, bileşikler ve metinler. Buradaki her "gerçek" bilgi doğru olmak zorundadır.
+// Dövüşçü bilgileri ve metinler. Buradaki her "gerçek" bilgi doğru olmak zorundadır.
 (function (g) {
   const EP = (g.EP = g.EP || {});
+  EP.ad = ['Gem', 'Punchers']; // oyunun çalışma adı: başlık, sekme ve yükleme ekranı buradan okur
   EP.order = ['H', 'He', 'C', 'O', 'Ne', 'Na', 'Cl', 'Fe'];
 
-  // val: dış kabuktaki elektron sayısı, dövüşçünün çevresinde döner (Demir için 4s kabuğu: 2)
-  // pw: seçim ekranındaki hız, güç, menzil ve gard göstergeleri. alt: iki oyuncu aynı dövüşçüyü seçerse izotopu
+  // Anahtarlar (H, He, C...) oyunun ilk temasından kalan iç kimliklerdir, dosya adları da onları kullanır. Ekranda hiç görünmez
+  // f: formülü, formülü olmayan taşta ne olduğu. pw: seçim ekranındaki hız, güç, menzil ve gard göstergeleri. alt: iki oyuncu aynı dövüşçüyü seçerse taşın başka bir çeşidi
   EP.info = {
-    H: { name: 'Hidrojen', z: 1, mass: '1,008', val: 1, title: 'Hayalet', style: 'Hızlı, vur kaç', line: 'Gördüğünde vurmuştur.', weak: 'En uzağa o savrulur', pw: [5, 3, 3, 1], win: 'Yavaştın.', alt: { name: 'Döteryum', sym: '²H' } },
-    He: { name: 'Helyum', z: 2, mass: '4,003', val: 2, title: 'Göksel Keşiş', style: 'Havadan oynar', line: 'Kimseye bağlanmaz, kimseye boyun eğmez.', weak: 'Vuruşları hafif, uçuşu sınırlı', pw: [4, 2, 3, 2], win: 'Yerçekimi seninle kalsın.', alt: { name: 'Helyum-3', sym: '³He' } },
-    C: { name: 'Karbon', z: 6, mass: '12,011', val: 4, title: 'Elmas Yumruk', style: 'Dengeli, her işi yapar', line: 'Baskı arttıkça sertleşir.', weak: 'Hiçbir alanda en iyi değil', pw: [3, 3, 3, 3], win: 'Baskı beni elmas yaptı.', alt: { name: 'Karbon-14', sym: '¹⁴C' } },
-    O: { name: 'Oksijen', z: 8, mass: '15,999', val: 6, title: 'Fırtına Ustası', style: 'Baskıcı saldırgan', line: 'Nefes almak bile onun izniyle.', weak: 'Yaklaşmak zorunda, ıskalarsa açık kalır', pw: [4, 4, 2, 2], win: 'Nefesin kesildi.', alt: { name: 'Oksijen-18', sym: '¹⁸O' } },
-    Ne: { name: 'Neon', z: 10, mass: '20,180', val: 8, title: 'Gece Bekçisi', style: 'Savunmacı, karşı atakçı', line: 'Vurduğun her darbeyi ışığa çevirir.', weak: 'Enerji emmeden zayıf, yavaş', pw: [2, 3, 5, 4], win: 'Işıklar söndü.', alt: { name: 'Neon-22', sym: '²²Ne' } },
-    Na: { name: 'Sodyum', z: 11, mass: '22,990', val: 1, title: 'Fitili Yanan', style: 'Şarjlı patlayıcı', line: 'Bir kıvılcım uzağında.', weak: 'Gardı çabuk kırılır, hava savarı yok', pw: [3, 5, 3, 1], win: 'Beni kızdırmayacaktın.', alt: { name: 'Sodyum-22', sym: '²²Na' } },
-    Cl: { name: 'Klor', z: 17, mass: '35,45', val: 7, title: 'Zehirli Sis', style: 'Tuzakçı, alan kontrolü', line: 'Alanı alır, sonra nefesini.', weak: 'Üstüne zıplayana karşı savunmasız', pw: [2, 3, 4, 3], win: 'Derin nefes al.', alt: { name: 'Klor-37', sym: '³⁷Cl' } },
-    Fe: { name: 'Demir', z: 26, mass: '55,845', val: 2, title: 'Savaş Lordu', style: 'Ağır güreşçi', line: 'Darbe yer, durmaz.', weak: 'Yavaş, uzaktan atışı yok', pw: [1, 5, 1, 5], win: 'Kırılan sen oldun.', alt: { name: 'Demir-57', sym: '⁵⁷Fe' } },
+    H: { name: 'Turmalin', f: 'Bor silikat', title: 'Canlı Akım', style: 'Hızlı, vur kaç', weak: 'En uzağa o savrulur', pw: [5, 3, 3, 1], win: 'Yavaştın.', alt: 'Karpuz Turmalin' },
+    He: { name: 'Kehribar', f: 'Fosil reçine', title: 'Orman Keşişi', style: 'Havadan oynar', weak: 'Vuruşları hafif, uçuşu sınırlı', pw: [4, 2, 3, 2], win: 'Yerçekimi seninle kalsın.', alt: 'Mavi Kehribar' },
+    C: { name: 'Elmas', f: 'C', title: 'Kusursuz Yumruk', style: 'Dengeli, her işi yapar', weak: 'Hiçbir alanda en iyi değil', pw: [3, 3, 3, 3], win: 'Beni baskı elmas yaptı.', alt: 'Kara Elmas' },
+    O: { name: 'Akuamarin', f: 'Be₃Al₂Si₆O₁₈', title: 'Dalga Ustası', style: 'Baskıcı saldırgan', weak: 'Yaklaşmak zorunda, ıskalarsa açık kalır', pw: [4, 4, 2, 2], win: 'Akıntıya karşı yüzdün.', alt: 'Santa Maria' },
+    Ne: { name: 'Obsidyen', f: 'Volkan camı', title: 'Gece Bekçisi', style: 'Savunmacı, karşı atakçı', weak: 'Enerji emmeden zayıf, yavaş', pw: [2, 3, 5, 4], win: 'Kenarıma fazla yaklaştın.', alt: 'Altın Obsidyen' },
+    Na: { name: 'Pirit', f: 'FeS₂', title: 'Fitili Yanan', style: 'Şarjlı patlayıcı', weak: 'Gardı çabuk kırılır, hava savarı yok', pw: [3, 5, 3, 1], win: 'Bir kıvılcım yetti.', alt: 'Pirit Güneşi' },
+    Cl: { name: 'Zümrüt', f: 'Be₃Al₂Si₆O₁₈', title: 'Bahçenin Sahibi', style: 'Tuzakçı, alan kontrolü', weak: 'Üstüne zıplayana karşı savunmasız', pw: [2, 3, 4, 3], win: 'Bahçemde yolunu kaybettin.', alt: 'Trapiş Zümrüt' },
+    Fe: { name: 'Manyetit', f: 'Fe₃O₄', title: 'Savaş Lordu', style: 'Ağır güreşçi', weak: 'Yavaş, uzaktan tek silahı kancası', pw: [1, 5, 1, 5], win: 'Benden uzak duramazsın.', alt: 'Mıknatıs Taşı' },
   };
 
-  // Maçı bitiren Element hamlesinde kurulan bileşik: [formül, ad]
-  EP.compounds = {
-    'C-H': { f: 'CH₄', n: 'Metan' },
-    'C-O': { f: 'CO₂', n: 'Karbondioksit' },
-    'C-Cl': { f: 'CCl₄', n: 'Karbon tetraklorür' },
-    'C-Na': { f: 'Na₂C₂', n: 'Sodyum karbür' },
-    'C-Fe': { f: 'Fe₃C', n: 'Sementit' },
-    'H-O': { f: 'H₂O', n: 'Su' },
-    'H-Cl': { f: 'HCl', n: 'Hidrojen klorür' },
-    'H-Na': { f: 'NaH', n: 'Sodyum hidrür' },
-    'O-Cl': { f: 'ClO₂', n: 'Klor dioksit' },
-    'O-Na': { f: 'Na₂O₂', n: 'Sodyum peroksit' },
-    'O-Fe': { f: 'Fe₂O₃', n: 'Demir oksit (pas)' },
-    'Na-Cl': { f: 'NaCl', n: 'Sofra tuzu' },
-    'Cl-Fe': { f: 'FeCl₃', n: 'Demir(III) klorür' },
-    'C-C': { f: 'C', n: 'Elmas' },
-    'H-H': { f: 'H₂', n: 'Hidrojen gazı' },
-    'O-O': { f: 'O₂', n: 'Oksijen gazı' },
-    'Cl-Cl': { f: 'Cl₂', n: 'Klor gazı' },
-    'Na-Na': { f: 'Na', n: 'Sodyum metali' },
-    'Fe-Fe': { f: 'Fe', n: 'Demir kristali' },
-  };
-  // Olağan koşullarda kararlı bileşik yapmayan eşleşmeler
-  EP.noReaction = ['H-He', 'He-He', 'He-C', 'He-O', 'He-Ne', 'He-Na', 'He-Cl', 'He-Fe', 'C-Ne', 'H-Ne', 'O-Ne', 'Ne-Ne', 'Ne-Na', 'Ne-Cl', 'Ne-Fe', 'H-Fe', 'Na-Fe'];
-  EP.pair = function (a, b) {
-    for (const k of [a + '-' + b, b + '-' + a]) {
-      if (EP.compounds[k]) return { key: k, c: EP.compounds[k] };
-      if (EP.noReaction.includes(k)) return { key: k, c: null };
-    }
-    return null;
-  };
-})(globalThis);
-// Hamle açıklamaları: [ne yapar, dayandığı gerçek]
-(function (g) {
-  g.EP.moveText = {
-    C: { sig: ['Yerde seke seke giden ağır bir küre fırlatır.', 'C₆₀ molekülü 60 karbon atomundan oluşan içi boş bir küredir.'], anti: ['Zıplayanı havada karşılayan sert aparkat.', 'Elmas en sert doğal maddelerden biridir.'], bond: ['Üç diz vurur, sonra omzunun üstünden arkasına fırlatır.', 'Karbon genellikle dört bağ kurar.'], move: ['Yerde kayarak çelme takar.', 'Grafitin katmanları birbirinin üstünde kayar, kurşun kalem bu sayede yazar.'], super: ['Vuruşları ucu ucuna eklenen uzun kombo.', 'Karbon atomları çok uzun zincirler kurabilir.'] },
-    H: { sig: ['Peş peşe üç küçük ve çok hızlı atış.', 'En yaygın hidrojenin çekirdeği tek bir protondur.'], anti: ['Geriye takla atarak tekmeler, başının üstünde alev patlar. Yerde kısa süre alev bırakır.', 'Hidrojen havada kolayca tutuşur.'], bond: ['Rakibi kaptığı gibi roket gibi uçurur ve fırlatır.', 'Hidrojen genellikle tek bağ kurar.'], move: ['Yere paralel uçan tekme. Havada basılırsa aşağı dalar.', 'Sıvı hidrojen roket yakıtıdır.'], super: ['İki protonu çarpıştırıp bir güneş doğurur.', 'Yıldızlarda hidrojen çekirdekleri birleşip helyuma dönüşür.'] },
-    O: { sig: ['Yerde ilerleyen, rakibi havaya kaldıran hortum.', 'Havanın yaklaşık beşte biri oksijendir.'], anti: ['Yukarı üfler. Yakında alev varsa sütun yükselir.', 'Oksijen kendisi yanmaz, yanmayı besler.'], bond: ['Rakibi çevresinde döndürüp savurur, iki elektron kapar.', 'Oksijenin dış kabuğunun dolmasına iki elektron eksiktir.'], move: ['Dönerek art arda iki tekme atar.', 'Havadaki oksijen çift atomludur: O₂.'], super: ['Üçüncü atomu alır. Bir süre güçlenir ve ışınların gücünü yarıya indirir.', 'Ozon üç oksijen atomudur ve morötesi ışığı emer.'] },
-    Cl: { sig: ['Yerde kalan bulut. İçinde duran can kaybeder.', 'Klor sarı yeşil, zehirli ve havadan ağır bir gazdır.'], bond: ['Tek eliyle havaya kaldırıp gazın içinde tutar, bir elektron kapar.', 'Klorun dış kabuğunun dolmasına tek elektron eksiktir.'], move: ['Rakibi iter, yerdeki bulutları ileri sürer.', 'Gazlar hava akımıyla taşınır.'], super: ['Rakibin rengini soldurur, bir süre barı dolmaz.', 'Çamaşır suyu ağartıcı gücünü bir klor bileşiğinden alır.'] },
-    Na: { sig: ['Tut ve bırak: ekran boyunca fırlar.', 'Sodyum lambası sarı ışık verir.'], bond: ['Tut ve bırak: yere değince patlayan bomba. Tuttukça uzağa düşer.', 'Sodyum bıçakla kesilecek kadar yumuşak, gümüş renkli bir metaldir.'], move: ['Ayağının altındaki patlamayla öne takla atar.', 'Sodyum suya değince şiddetle tepkir.'], super: ['Ortalığı su basar, Sodyum patlar. Kendi canı da biraz gider.', 'Sodyum suyla tepkiyince hidrojen gazı çıkar ve tutuşabilir.'] },
-    Fe: { sig: ['Yavaş ama darbe yese de durmayan yumruk.', 'Demir yoğun ve ağır bir metaldir.'], anti: ['Yukarı kafa atar.', 'Dünya’nın çekirdeği büyük ölçüde demirdir.'], bond: ['Kancalı zincir fırlatır, rakibi çeker, başının üstünden yere çalar.', 'Demir mıknatıslanabilir. Herkesi çekmesi oyun kuralıdır.'], move: ['Kendini döver, kısa süre zırhlanır.', 'Demir dövülerek sertleştirilebilir.'], super: ['Gökten rakibin üstüne düşer.', 'Bazı göktaşları büyük ölçüde demirdir.'] },
-    He: { sig: ['Yavaş süzülen küre. Rakibi içine alıp yükseltir, sonra bir süre zayıf vurdurur.', 'Helyum havadan çok daha hafiftir. Zayıflatması oyun kuralıdır.'], bond: ['Rakibi alıp göğe çıkarır, baş aşağı yere iner.', 'Helyum dolu balon havada yükselir.'], move: ['Havalanır ve yön değiştirir. Havada da kullanılır.', 'Helyum havadan hafiftir.'], super: ['Sıvıya dönüşür, rakibin içinden kayar ve tutulamaz.', 'Eksi 271 derecenin altında sıvı helyum sürtünmesiz akar.'] },
-    Ne: { sig: ['Anında ulaşan ince ışın.', 'Helyum neon lazeri kırmızı ışık verir.'], anti: ['Yukarı doğru ışın.', 'Neon tüpü kırmızı turuncu ışır.'], bond: ['Gelen vuruşu emer ve parlar. Enerji zamanla söner.', 'Enerji alan atom uyarılır, sonra bunu ışık olarak geri verir.'], move: ['Söner, birkaç adım ötede yanar. Geri tuşuyla geriye gider.', 'Tabelalardan esinlenen bir oyun kuralıdır.'], super: ['Emdiği enerjiyi dev ışın yapar. Ne kadar emdiyse o kadar güçlü.', 'Uyarılmış atomlar enerjilerini ışık olarak salar.'] },
+  // Hamle açıklamaları: [ne yapar, dayandığı gerçek]
+  EP.moveText = {
+    C: { sig: ['Yerde seke seke giden ağır bir elmas fırlatır.', 'Elmas doğada çoğu zaman sekiz yüzlü kristaller halinde bulunur.'], anti: ['Zıplayanı havada karşılayan sert aparkat.', 'Elmas en sert doğal maddelerden biridir.'], bond: ['Üç diz vurur, sonra omzunun üstünden arkasına fırlatır.', 'Elmasta her karbon atomu dört komşusuna bağlıdır.'], move: ['Yerde kayarak çelme takar.', 'Elmas çok serttir ama belli yönlerde düzgünce yarılabilir.'], super: ['Vuruşları ucu ucuna eklenen uzun kombo.', 'Yuvarlak pırlanta kesiminde 57 ya da 58 yüz bulunur.'] },
+    H: { sig: ['Peş peşe üç küçük ve çok hızlı atış.', 'Turmalin ısınınca elektriklenir, bir ucu artı, öbür ucu eksi yüklenir.'], anti: ['Geriye takla atarak tekmeler, başının üstünde yük patlar. Yerde kısa süre elektrik bırakır.', 'Turmalin sıkıştırılınca da elektriklenir.'], bond: ['Rakibi kaptığı gibi uçurur ve fırlatır.', 'Isınan turmalin külü kendine çeker, bu yüzden Hollanda’da ona kül çeken denirdi.'], move: ['Yere paralel uçan tekme. Havada basılırsa aşağı dalar.', 'Pembe turmalinin rengi çoğunlukla manganezden gelir.'], super: ['İki zıt yükü çarpıştırıp dev bir elektrik küresi patlatır.', 'Karpuz turmalinin içi pembe, dışı yeşildir.'] },
+    O: { sig: ['Yerde ilerleyen, rakibi havaya kaldıran su hortumu.', 'Akuamarinin adı Latincede deniz suyu demektir.'], anti: ['Yerden su fışkırtır. Yakında elektrik varsa sütun yükselir.', 'Akuamarinin mavisi içindeki az miktarda demirden gelir.'], bond: ['Rakibi çevresinde döndürüp savurur, süper barı dolar.', 'Akuamarin çoğu zaman altı köşeli uzun kristaller halinde büyür.'], move: ['Dönerek art arda iki tekme atar.', 'Akuamarin ile zümrüt aynı mineralin, berilin iki çeşididir.'], super: ['Kendini su küresiyle sarar. Bir süre güçlenir ve ışınların gücünü yarıya indirir.', 'Denizcilerin akuamarini uğur diye taşıdığı anlatılır. Bu bir inanıştır.'] },
+    Cl: { sig: ['Yerden kristaller çıkarır. İçinde duran can kaybeder.', 'Zümrütün içindeki izlere mücevherciler bahçe der.'], bond: ['Tek eliyle boğazından kaldırıp tutar, süper barı dolar.', 'Zümrüt yeşilini az miktarda krom ya da vanadyumdan alır.'], move: ['Keskin kıymıklar savurup rakibi iter, yerdeki kristalleri ileri sürer.', 'Zümrüt serttir ama içindeki çatlaklar yüzünden kolay kırılabilir.'], super: ['Rakibi yeşil ışıkla mühürler, bir süre barı dolmaz.', 'Köşeleri kesik basamaklı kesime zümrüt kesim denir. Kesik köşeler taşı kırılmaktan korur.'] },
+    Na: { sig: ['Tut ve bırak: ekran boyunca fırlar.', 'Pirit çeliğe vurulunca kıvılcım çıkarır.'], bond: ['Tut ve bırak: yere değince patlayan küp. Tuttukça uzağa düşer.', 'Pirit çoğu zaman düzgün küpler halinde büyür.'], move: ['Ayağının altındaki patlamayla öne takla atar.', 'Pirit adı Yunancada ateş anlamına gelen sözcükten gelir.'], super: ['Biriktirdiği bütün kıvılcımları patlatır. Kendi canı da biraz gider.', 'Rengi altını andırdığı için pirite aptal altını denir.'] },
+    Fe: { sig: ['Yavaş ama darbe yese de durmayan yumruk.', 'Manyetit bir demir oksittir ve önemli demir cevherlerindendir.'], anti: ['Yukarı kafa atar.', 'Her mıknatısın bir kuzey, bir güney kutbu vardır.'], bond: ['Kancalı zincir fırlatır, rakibi çeker, başının üstünden yere çalar.', 'Bazı manyetit parçaları doğal mıknatıstır. Herkesi çekmesi oyun kuralıdır.'], move: ['Demir tozunu üstüne çeker, kısa süre zırhlanır.', 'Mıknatıs taşı demir tozunu kendine çeker.'], super: ['Gökten rakibin üstüne düşer.', 'Göktaşlarının atmosferde eriyen koyu kabuğunda manyetit oluşur.'] },
+    He: { sig: ['Yavaş süzülen reçine damlası. Rakibi içine alıp yükseltir, sonra bir süre zayıf vurdurur.', 'Kehribar ağaç reçinesinin fosilidir, bazılarının içinde eski böcekler durur.'], bond: ['Rakibi alıp göğe çıkarır, baş aşağı yere iner.', 'Kehribar hafiftir, çok tuzlu suda yüzebilir.'], move: ['Havalanır ve yön değiştirir. Havada da kullanılır.', 'Elektrik sözcüğü kehribarın Yunanca adı elektrondan gelir.'], super: ['Reçine gibi akar, rakibin yanından kayar ve tutulamaz.', 'Reçine ağaçtan yapışkan bir sıvı olarak sızar, zamanla sertleşir.'] },
+    Ne: { sig: ['Göz açıp kapayana dek ulaşan cam bıçaklar.', 'Obsidyen kırılınca çok keskin kenarlar oluşturur.'], anti: ['Yerden göğe lav fışkırtır.', 'Obsidyen hızla soğuyan lavdan oluşan doğal bir camdır.'], bond: ['Gelen vuruşu emer ve kor gibi parlar. Enerji zamanla söner.', 'Lav hızlı soğuyunca kristalleşmeye vakit bulamaz, cam olur.'], move: ['Kaybolur, birkaç adım ötede belirir. Geri tuşuyla geriye gider.', 'Orta Anadolu’da binlerce yıl önce obsidyenden ayna yapılırdı.'], super: ['Emdiği enerjiyi dev bir lav akını yapar. Ne kadar emdiyse o kadar güçlü.', 'Kapadokya’daki Göllü Dağ’ın obsidyeni binlerce yıl önce alet yapımında kullanıldı.'] },
   };
 })(globalThis);

@@ -8,7 +8,7 @@
   const EDGE = 48; // duvara en yakın durulabilecek yer
   const ROUND_FRAMES = 60 * 60;
   const TOL = 5; // iki tuşun aynı anda sayılması için kare toleransı
-  const GROUP = { C: 'share', H: 'share', O: 'take', Cl: 'take', Na: 'give', Fe: 'give', He: 'noble', Ne: 'noble' };
+  const GROUP = { C: 'seri', H: 'seri', O: 'kapan', Cl: 'kapan', Na: 'ozel', Fe: 'ozel', He: 'sabir', Ne: 'sabir' }; // süper barı kime ne zaman çok dolar: art arda vurunca, tutunca, özel hareketle, darbe yiyip gard alınca
 
   function fighter(id, i) {
     return {
@@ -243,7 +243,7 @@
     if (last) {
       if (G.geri) o.x = clamp(f.x + f.face * dx, EDGE, STAGE - EDGE);
       o.st = 'launched'; o.t = 0; o.vx = dir * m.kb * EP.stats[o.id].weight; o.vy = m.up; o.y = Math.max(o.y, 0.1); if (G.carp) s.stop = 9; ev(s, 'firlat', { i: f.i, d: o.i, m });
-      if (m.steal) { gain(f, 12 + m.steal * 7); ev(s, 'steal', { i: f.i, n: m.steal, noble: GROUP[o.id] === 'noble' }); }
+      if (m.steal) { gain(f, 12 + m.steal * 7); ev(s, 'steal', { i: f.i, n: m.steal }); }
       else gain(f, 14);
       f.st = 'attack'; f.mt = m.s + m.a + Math.round(m.r * 0.45); f.contact = 1;
     }
@@ -272,9 +272,9 @@
     d.hp -= dmg; d.flash = 6; d.agir = m.slot === 'super' ? 1 : dmg > 70 ? 0.8 : dmg > 42 ? 0.45 : 0.15; d.combo++; // agir: darbenin ağırlığı, yalnızca görüntü okur
     if (m.slot !== 'super') {
       const G = GROUP[a.id];
-      gain(a, dmg * (G === 'share' ? 0.1 : G === 'noble' ? 0.075 : 0.085) + (G === 'share' && d.combo > 1 ? 2 : 0));
+      gain(a, dmg * (G === 'seri' ? 0.1 : G === 'sabir' ? 0.075 : 0.085) + (G === 'seri' && d.combo > 1 ? 2 : 0));
     }
-    gain(d, dmg * (GROUP[d.id] === 'noble' ? 0.085 : 0.055));
+    gain(d, dmg * (GROUP[d.id] === 'sabir' ? 0.085 : 0.055));
     ev(s, 'hit', { i: a.i, d: d.i, dmg, m, x: o.x, y: o.y, heavy: dmg > 70, combo: d.combo });
     if (d.hp <= 0) {
       d.hp = 0;
@@ -315,12 +315,12 @@
       ev(s, 'absorb', { i: d.i, x: d.x, y: d.y + 60 });
       return 'absorb';
     }
-    if (m.beam && d.ozone) { o.dmg *= 0.5; ev(s, 'ozoneblock', { i: d.i, x: d.x, y: d.y + 60 }); } // ozon ışının yarısını emer
+    if (m.beam && d.ozone) { o.dmg *= 0.5; ev(s, 'ozoneblock', { i: d.i, x: d.x, y: d.y + 60 }); } // su küresi ışının yarısını emer
     if (guards(d, a.x, m)) {
       d.guard -= (o.gd || 0) * EP.stats[d.id].guard;
       d.st = 'block'; d.t = 0; d.low = lowGuard(d); d.stun = o.bs; d.vx = dir * o.kb * 0.8;
       if (m.special || o.proj) { d.hp = Math.max(1, d.hp - Math.round(o.dmg * 0.1)); }
-      gain(a, 2); gain(d, GROUP[d.id] === 'noble' ? 3 : 1.5);
+      gain(a, 2); gain(d, GROUP[d.id] === 'sabir' ? 3 : 1.5);
       if (!o.proj) a.vx = a.y > 0 ? a.vx : -dir * 2;
       s.stop = Math.max(s.stop, 4);
       if (d.guard <= 0) { d.guard = 100; d.st = 'broken'; d.stun = 62; d.combo = 0; s.stop = 12; ev(s, 'break', { i: d.i, x: d.x, y: 70 }); }
@@ -391,7 +391,7 @@
       f.contact = 1; f.hitAt = f.mt; f.nhit++;
       const r = strike(s, f, o, m, { dir, dmg, gd: m.gd * (1 + pow * 0.8), hs: m.hs || 24, bs: m.bs, kb: m.kb, up: m.up, x: (f.x + f.face * 40 + o.x) / 2, y: clamp((Math.max(f.y + m.box[2], o.y) + Math.min(f.y + m.box[3], o.y + 100)) / 2, 10, 400), debuff: m.debuff });
       if (m.stored) f.stored = 0;
-      if (r === 'hit' && GROUP[f.id] === 'give' && m.special && m.slot !== 'super') gain(f, 7);
+      if (r === 'hit' && GROUP[f.id] === 'ozel' && m.special && m.slot !== 'super') gain(f, 7);
     }
   }
 
@@ -464,12 +464,12 @@
   }
 
   // Raunt sonu: dövüşçüler dosttur. Kazanan yaklaşıp elini uzatır, yenilen kalkar, yumruk tokuştururlar.
-  // Soy gazlar (Helyum, Neon) kimseye bağlanmadığı için dokunmaz, iki dövüşçü yumruğunu göğsüne koyup selamlaşır. Süre bitip kimse düşmediyse de selamlaşırlar.
+  // Süre bitip kimse düşmediyse dokunmadan, yumruğunu göğsüne koyup selamlaşırlar.
   // rol: 0 kazanan, 1 yenilen, 2 ikisi birden düştüyse eli uzatacak olan da yerden kalkar
   EP.DOST = { ARA: 66, YURU: 34, TUT: 52, KALK: 86, TOK: 116, SON: 160 };
   EP.dost = function (s) {
     const [x, y] = s.f, w = (s.eli = s.winner >= 0 ? s.winner : x.hp !== y.hp ? +(y.hp > x.hp) : s.last ? s.last.by : 0); // berabere rauntta son vuran el uzatır
-    const W = s.f[w], L = s.f[1 - w], A = EP.DOST.ARA, tek = L.hp > 0 || [W.id, L.id].some((q) => GROUP[q] === GROUP.He), iki = W.hp <= 0; s.phase = 'dost'; s.pt = iki ? -46 : 0; s.stop = 0; s.proj = []; s.fires = [];
+    const W = s.f[w], L = s.f[1 - w], A = EP.DOST.ARA, tek = L.hp > 0, iki = W.hp <= 0; s.phase = 'dost'; s.pt = iki ? -46 : 0; s.stop = 0; s.proj = []; s.fires = [];
     L.x = clamp(L.x, EDGE + 40, STAGE - EDGE - 40); if (L.x + L.face * (A + 90) < EDGE || L.x + L.face * (A + 90) > STAGE - EDGE) L.face *= -1; W.face = -L.face; const d = (W.x - L.x) * L.face; if (d < A + 20 || d > A + 90) W.x = L.x + L.face * (A + (d < A + 20 ? 20 : 90));
     for (const f of [W, L]) { const yer = f.hp <= 0; setSt(f, 'dost'); Object.assign(f, { y: 0, vx: 0, vy: 0, inv: 0, flash: 0, armor: 0, ozone: 0, fluid: 0, bleach: 0, rol: f === L ? 1 : iki ? 2 : 0, tek, yer }); }
   };

@@ -59,16 +59,16 @@
   };
   // Her dövüşçünün kendine özgü vuruşları. Dönerek ya da takla atarak yapılanların dönüşü aşağıdaki DON tablosunda
   Object.assign(A, {
-    // Karbon: dönerek dirsek
+    // Elmas: dönerek dirsek
     dirsek: [P({ px: -0.02, py: 0.78, pw: 10, cl: 16, cw: -20, Lx: 0.2, Ly: 0.1, Rx: 0.06, Ry: 0.1, Rz: 0.2, Re: 80 }), P({ px: 0.26, py: 0.76, pl: 10, pw: 96, cl: 14, cw: 138, hl: 8, hw: 74, Lx: 0.0, Ly: 0.12, Lz: -0.2, Rx: 0.3, Ry: 0.14, Rz: -0.24, Rr: 20, Re: 95, lx: 0.5, lk: 14, rx: -0.3, ry: 0.15, rp: 44, rw: 70 })],
-    // Hidrojen: yere paralel uçan tekme, geriye takla, dönerek ters tekme, peş peşe avuçlar, havadan dalış
+    // Turmalin: yere paralel uçan tekme, geriye takla, dönerek ters tekme, peş peşe avuçlar, havadan dalış
     ucan: [P({ px: -0.08, py: 0.62, pl: 18, cl: 28, Lx: 0.24, Rx: -0.1, rp: 45, rx: -0.4 }), P({ px: 0.05, py: 0.86, pl: -58, pt: 8, pw: 100, cl: -50, cw: 84, hl: -8, hw: 82, Lx: -0.18, Ly: -0.22, Lz: -0.22, Rx: -0.34, Ry: 0.02, Rz: 0.26, lx: 0.36, ly: 0.72, lz: -0.1, lp: 40, lk: 40, rx: 1.0, ry: 0.92, rz: 0.04, rp: 34, rw: 92, rk: 10 })],
     takla: [P({ py: 0.52, pl: -4, pw: 70, cl: 14, cw: 60, Lx: 0.2, Ly: -0.2, Rx: -0.1, Ry: -0.2, Lc: 0.3, Rc: 0.3, lk: 18, rk: 18 }), P({ py: 0.96, pl: -10, pw: 84, cl: -24, cw: 74, hl: -26, hw: 78, Lx: -0.06, Ly: 0.5, Lz: -0.26, Lc: 0.2, Rx: -0.14, Ry: 0.5, Rz: 0.3, Rc: 0.2, lx: 0.3, ly: 0.36, lz: -0.08, lp: 40, lk: 20, rx: 0.86, ry: 0.96, rz: 0.06, rp: 40, rw: 90 })],
     geri: [P({ px: 0, py: 0.84, pl: 14, pw: 60, cl: 20, cw: 40, rx: 0.1, ry: 0.62, rz: 0.16, rp: 30, rk: 30 }), P({ px: 0.12, py: 0.88, pl: 44, pt: -6, pw: 152, cl: 48, cw: 128, hl: 10, hw: 100, Lx: 0.18, Ly: -0.1, Lz: -0.22, Rx: -0.16, Ry: -0.1, Rz: 0.24, lx: 0.02, lw: 20, rx: 1.16, ry: 1.0, rz: 0.0, rp: -20, rw: 120, rk: 10 })],
     seri: [P({ px: -0.02, py: 0.76, pw: 58, cw: 56, Lx: 0.12, Ly: 0.02, Lc: 0.3, Rx: 0.0, Ry: 0.02, Rz: 0.26, Rc: 0.3 }), P({ px: 0.14, py: 0.74, pl: 10, pw: 40, cl: 16, cw: 20, hl: 8, Lx: 0.6, Ly: 0.14, Lz: 0.0, Lc: 0.08, Lr: 10, Le: 40, Rx: 0.02, Ry: 0.02, Rz: 0.24, Rc: 0.3, lx: 0.44, rx: -0.36, rp: 34 })],
     seri2: [base, P({ px: 0.18, py: 0.73, pl: 12, pw: 78, cl: 18, cw: 104, hl: 8, hw: 74, Lx: 0.06, Ly: 0.04, Lz: -0.06, Lc: 0.3, Rx: 0.6, Ry: 0.08, Rz: 0.0, Rc: 0.08, Rr: 10, Re: 40, lx: 0.44, rx: -0.36, ry: 0.14, rp: 38, rw: 60 })],
     dalis: [P({ rx: 0.1, ry: 0.66, rk: 40, pw: 70, Ly: 0.2, Ry: 0.2 }, air), P({ py: 0.98, pl: -34, pw: 88, cl: -20, cw: 66, hl: 14, Lx: 0.06, Ly: 0.28, Lz: -0.32, Rx: -0.3, Ry: 0.26, Rz: 0.28, lx: 0.16, ly: 0.7, lp: 30, lk: 40, rx: 0.66, ry: 0.22, rz: 0.06, rp: 26, rw: 90 }, air)],
-    // Oksijen: mızrak el, yan tekme, çift avuç, dönerek hortum savurma, iki elle yukarı kaldırma, kasırga tekmesi
+    // Akuamarin: mızrak el, yan tekme, çift avuç, dönerek hortum savurma, iki elle yukarı kaldırma, kasırga tekmesi
     mizrak: [P({ px: -0.08, pw: 74, cw: 86, Lx: 0.1, Ly: 0.06, Lc: 0.02, Rx: -0.1, Rc: 0.1 }), P({ px: 0.24, py: 0.7, pl: 10, pw: 62, cl: 14, cw: 26, hl: 6, hw: 76, Lx: 0.7, Ly: 0.14, Lz: 0.02, Lr: 90, Lc: 0.02, Le: 30, Rx: -0.36, Ry: 0.14, Rz: 0.16, Rr: 60, Rc: 0.1, Re: 40, lx: 0.6, lk: 12, rx: -0.46, rp: 20, rw: 30 })],
     mizrak2: [P({ px: -0.04, pw: 30, cw: 16, Rx: -0.06, Ry: 0.0, Rc: 0.02 }), P({ px: 0.22, py: 0.74, pl: 12, pw: 86, cl: 18, cw: 116, hl: 6, hw: 76, Lx: -0.06, Ly: 0.06, Lz: -0.22, Lc: 0.1, Rx: 0.68, Ry: 0.16, Rz: 0.0, Rr: 90, Rc: 0.02, Re: 30, lx: 0.5, rx: -0.38, ry: 0.15, rp: 42, rw: 64 })],
     yan: [P({ px: 0.02, py: 0.9, pl: -6, pw: 96, cl: -6, cw: 88, rx: 0.2, ry: 0.86, rz: 0.12, rp: 0, rw: 100, rk: 40, lw: 20, lx: 0.02 }), P({ px: 0.1, py: 0.9, pl: -46, pt: 6, pw: 150, cl: -40, cw: 120, hl: -2, hw: 88, Lx: 0.1, Ly: 0.02, Lz: -0.18, Lc: 0.2, Rx: -0.32, Ry: 0.06, Rz: 0.24, Rc: 0.2, lx: -0.02, lw: 0, rx: 1.18, ry: 1.12, rz: 0.02, rp: -14, rw: 130, rk: 20 })],
@@ -76,35 +76,35 @@
     hortum: [P({ py: 0.7, pw: 40, cl: 14, cw: 20, Lx: 0.3, Ly: -0.3, Lz: -0.1, Lc: 0.1, Rx: -0.24, Ry: -0.3, Rz: 0.3, Rc: 0.1 }), P({ px: 0.12, py: 0.78, pl: 6, pw: 70, cl: 4, cw: 86, hl: 4, Lx: 0.24, Ly: 0.46, Lz: -0.2, Lc: 0.05, Lr: 60, Rx: 0.58, Ry: 0.12, Rz: 0.06, Rc: 0.05, Rr: -30, lx: 0.44, rx: -0.4, ry: 0.13, rp: 30 })],
     korukle: [P({ py: 0.56, pl: 14, cl: 32, pw: 50, cw: 48, Lx: 0.3, Ly: -0.36, Lz: -0.02, Lc: 0.05, Rx: 0.2, Ry: -0.38, Rz: 0.24, Rc: 0.05, lk: 20, rk: 20 }), P({ px: 0.1, py: 0.95, pl: -6, pw: 54, cl: -16, cw: 54, hl: -26, Lx: 0.26, Ly: 0.6, Lz: -0.14, Lc: 0.02, Lr: 90, Rx: 0.2, Ry: 0.6, Rz: 0.2, Rc: 0.02, Rr: 90, Le: 30, Re: 30, lx: 0.24, lp: 24, ly: 0.12, rx: -0.2, ry: 0.14, rp: 30 })],
     kasirga: [P({ py: 0.72, pw: 20, cw: 0, cl: 14, Lx: 0.34, Rx: -0.2, Rz: 0.3 }), P({ px: 0.08, py: 1.0, pl: -20, pt: 8, pw: 112, cl: -22, cw: 84, hl: -2, hw: 80, Lx: 0.24, Ly: 0.12, Lz: -0.34, Lc: 0.2, Rx: -0.42, Ry: 0.04, Rz: 0.3, Rc: 0.2, lx: 0.02, ly: 0.36, lp: 40, lk: 30, rx: 1.12, ry: 1.16, rz: 0.06, rp: 20, rw: 96, rk: 20 })],
-    // Klor: yukarıdan pençe, yere elini koyup kırbaç tekme, dönerek çift kol, alttan bulut yuvarlama
+    // Zümrüt: yukarıdan pençe, yere elini koyup kırbaç tekme, dönerek çift kol, alttan bulut yuvarlama
     pence: [P({ px: -0.06, py: 0.74, cl: 10, pw: 30, cw: 14, Lx: 0.3, Lc: 0.4, Rx: -0.06, Ry: 0.46, Rz: 0.24, Rc: 0.42, Re: 40 }), P({ px: 0.24, py: 0.62, pl: 22, pw: 80, cl: 40, cw: 104, hl: -2, hw: 74, Lx: -0.12, Ly: -0.12, Lz: -0.26, Lc: 0.4, Rx: 0.66, Ry: 0.06, Rz: 0.02, Rr: 0, Rc: 0.42, Re: 60, lx: 0.56, lk: 16, rx: -0.4, ry: 0.15, rp: 42, rw: 60 })],
     pence2: [P({ px: -0.04, py: 0.74, pw: 70, cw: 88, cl: 10, Lx: 0.06, Ly: 0.42, Lz: 0.06, Lc: 0.42, Rc: 0.4 }), P({ px: 0.2, py: 0.62, pl: 22, pw: 36, cl: 38, cw: 10, hl: 0, Lx: 0.68, Ly: 0.06, Lz: 0.04, Lr: 0, Lc: 0.42, Le: 60, Rx: -0.06, Ry: -0.14, Rz: 0.28, Rc: 0.4, lx: 0.54, lk: 16, rx: -0.38, rp: 34 })],
     kirbac: [P({ py: 0.62, pl: 10, pw: 80, cl: 24, cw: 60, rx: -0.1, ry: 0.4, rz: 0.34, rk: 40, rp: 30, Rx: -0.2, Rc: 0.3, Lc: 0.3 }), P({ px: -0.06, py: 0.6, pl: -48, pt: 14, pw: 116, cl: -46, ct: 10, cw: 88, hl: 2, hw: 80, Lx: 0.1, Ly: 0.06, Lz: -0.2, Lc: 0.35, Rx: -0.36, Ry: -0.4, Rz: 0.14, Rc: 0.1, Re: 30, lx: 0.04, lw: 20, lk: 40, rx: 1.22, ry: 0.84, rz: 0.06, rp: 14, rw: 94, rk: 20 })],
     ciftsav: [P({ py: 0.7, pw: 30, cw: 0, cl: 14, Lx: 0.1, Ly: 0.04, Lz: 0.2, Lc: 0.3, Rx: -0.3, Ry: 0.0, Rz: 0.3, Rc: 0.3 }), P({ px: 0.18, py: 0.7, pl: 14, pw: 84, cl: 20, cw: 90, hl: 4, Lx: 0.6, Ly: 0.12, Lz: -0.12, Lr: 80, Lc: 0.3, Le: 70, Rx: 0.6, Ry: -0.06, Rz: 0.1, Rr: 80, Rc: 0.3, Re: 70, lx: 0.5, lk: 14, rx: -0.44, ry: 0.14, rp: 36 })],
     savur: [P({ px: -0.1, py: 0.62, pl: 16, pw: 80, cl: 34, cw: 100, Lx: 0.1, Ly: -0.3, Lz: 0.1, Lc: 0.2, Rx: -0.4, Ry: -0.3, Rz: 0.2, Rc: 0.2, rk: 20 }), P({ px: 0.22, py: 0.52, pl: 26, pw: 66, cl: 46, cw: 76, hl: -20, hw: 78, Lx: 0.2, Ly: -0.1, Lz: -0.34, Lc: 0.2, Rx: 0.5, Ry: -0.34, Rz: 0.08, Rr: -40, Rc: 0.05, Re: 20, lx: 0.58, lk: 20, rx: -0.42, ry: 0.15, rp: 48 })],
-    // Sodyum: havada süzülen yumruk, omuz üstünden fırlatma, öne takla, diz düşürme
+    // Pirit: havada süzülen yumruk, omuz üstünden fırlatma, öne takla, diz düşürme
     ucanyumruk: [P({ px: -0.06, py: 0.62, pl: 18, cl: 28, pw: 26, cw: 10, Rx: -0.16, Ry: 0.1, Rz: 0.28, rp: 44 }), P({ px: 0.34, py: 0.98, pl: 40, pw: 92, cl: 40, cw: 124, hl: 0, hw: 76, Lx: -0.2, Ly: 0.02, Lz: -0.24, Rx: 0.64, Ry: 0.06, Rz: 0.0, Rr: 80, Re: 40, lx: 0.2, ly: 0.62, lp: 60, lk: 20, rx: -0.62, ry: 0.54, rz: 0.1, rp: 74, rw: 80 })],
     firlat: [P({ px: -0.14, py: 0.82, pl: -8, pw: 60, cl: -16, cw: 60, hl: -6, Lx: 0.52, Ly: 0.2, Lz: 0.0, Lc: 0.2, Rx: -0.34, Ry: 0.32, Rz: 0.2, Rc: 0.55, Re: 60, lx: 0.3, ly: 0.3, lp: -10, rx: -0.3 }), P({ px: 0.26, py: 0.74, pl: 18, pw: 86, cl: 32, cw: 118, hl: -6, hw: 74, Lx: -0.12, Ly: -0.1, Lz: -0.26, Rx: 0.52, Ry: 0.24, Rz: 0.0, Rr: 60, Rc: 0.1, Re: 40, lx: 0.56, lk: 12, rx: -0.34, ry: 0.19, rp: 54, rw: 70 })],
     burgu: [crouch, P({ py: 0.92, pl: 26, pw: 80, cl: 50, cw: 76, hl: 40, Lx: 0.2, Ly: -0.3, Lz: -0.12, Rx: 0.12, Ry: -0.3, Rz: 0.2, Le: 50, Re: 50, lx: 0.3, ly: 0.7, lp: 30, rx: 0.2, ry: 0.62, rp: 40, rk: 14 }, air)],
     dizdus: [P({ rx: 0.12, ry: 0.6, rk: 30, pw: 80 }, air), P({ px: 0.06, py: 0.94, pl: -8, pw: 88, cl: 26, cw: 84, hl: 26, Lx: 0.06, Ly: 0.2, Lz: -0.26, Rx: -0.06, Ry: 0.24, Rz: 0.3, lx: 0.3, ly: 0.36, lp: 74, rx: 0.34, ry: 0.4, rz: 0.12, rp: 78, rk: 6 }, air)],
-    // Demir: iki elle balyoz, yeri ezen ayak, iki ayakla ezme, havadan dirsek
+    // Manyetit: iki elle balyoz, yeri ezen ayak, iki ayakla ezme, havadan dirsek
     balyoz: [P({ px: -0.1, py: 0.9, pl: -10, pw: 58, cl: -28, cw: 58, hl: -14, Lx: 0.04, Ly: 0.56, Lz: -0.04, Le: 60, Rx: -0.02, Ry: 0.56, Rz: 0.14, Re: 60, lx: 0.2, lp: 0 }), P({ px: 0.28, py: 0.6, pl: 28, pw: 66, cl: 54, cw: 66, hl: 20, Lx: 0.56, Ly: -0.2, Lz: -0.02, Lr: 60, Le: 50, Rx: 0.56, Ry: -0.22, Rz: 0.1, Rr: 60, Re: 50, lx: 0.56, lk: 20, rx: -0.42, ry: 0.15, rp: 44, rw: 50, rk: 18 })],
     ez: [P({ px: -0.04, py: 0.86, pl: -10, cl: -4, pw: 66, rx: 0.4, ry: 0.72, rz: 0.12, rp: -10, rw: 80 }), P({ px: 0.26, py: 0.64, pl: 12, pw: 78, cl: 22, cw: 60, hl: 16, Lx: 0.3, Ly: -0.1, Lz: -0.3, Rx: -0.2, Ry: -0.14, Rz: 0.34, lx: -0.2, ly: 0.12, lp: 30, lk: 24, rx: 0.92, ry: 0.09, rz: 0.08, rp: -4, rw: 84, rk: 16 })],
     cifteayak: [P({ lx: 0.24, ly: 0.7, rx: 0.16, ry: 0.66 }, air), P({ py: 1.04, pl: -26, pw: 72, cl: -8, cw: 66, hl: 24, Lx: 0.2, Ly: 0.3, Lz: -0.36, Rx: -0.22, Ry: 0.3, Rz: 0.36, lx: 0.46, ly: 0.3, lz: -0.08, lp: 0, rx: 0.5, ry: 0.26, rz: 0.12, rp: 0, rw: 80 }, air)],
     dirsekdus: [P({ Rx: 0.0, Ry: 0.5, Rz: 0.2, Re: 70 }, air), P({ pl: 34, pw: 86, cl: 48, cw: 118, hl: 24, Rx: 0.24, Ry: -0.14, Rz: -0.06, Re: 95, Rr: 20, Lx: -0.2, Ly: 0.16, Lz: -0.28, rx: -0.4, ry: 0.5, rp: 70 }, air)],
-    // Helyum: süzülerek avuç, iki ayakla uçan tekme, öne taklayla topuk, makas, küre üfleme
+    // Kehribar: süzülerek avuç, iki ayakla uçan tekme, öne taklayla topuk, makas, küre üfleme
     itme: [P({ px: -0.06, py: 0.9, pl: -4, cl: -6, pw: 70, cw: 90, Lx: 0.06, Ly: 0.12, Lc: 0.1, Rc: 0.1, ly: 0.18, ry: 0.24, lp: 44, rp: 50 }), P({ px: 0.16, py: 0.94, pl: 14, pw: 44, cl: 14, cw: 20, hl: 2, Lx: 0.64, Ly: 0.2, Lz: 0.0, Lr: 0, Lc: 0.02, Le: 40, Rx: -0.3, Ry: 0.14, Rz: 0.28, Rc: 0.1, Re: 30, lx: 0.1, ly: 0.2, lp: 56, rx: -0.3, ry: 0.42, rp: 70 })],
     itme2: [P({ px: -0.04, py: 0.92, pw: 24, cw: 10, Rx: -0.06, Ry: 0.1, Rz: 0.28, Rc: 0.1, Lc: 0.1, ly: 0.2, ry: 0.24, lp: 44, rp: 50 }), P({ px: 0.16, py: 0.96, pl: 14, pw: 84, cl: 14, cw: 112, hl: 2, hw: 76, Lx: -0.12, Ly: 0.18, Lz: -0.26, Lc: 0.1, Rx: 0.62, Ry: 0.2, Rz: 0.0, Rr: 0, Rc: 0.02, Re: 40, lx: -0.06, ly: 0.36, lp: 66, rx: 0.06, ry: 0.22, rp: 54, rw: 70 })],
     ciftetekme: [P({ py: 0.9, pl: -10, pw: 84, cl: 14, cw: 74, Lx: 0.1, Ly: 0.1, Rx: -0.1, Ry: 0.1, Lc: 0.2, Rc: 0.2, lx: 0.3, ly: 0.76, lp: 10, rx: 0.26, ry: 0.72, rp: 10, rw: 80 }), P({ px: 0.04, py: 1.0, pl: -80, pw: 86, cl: -62, cw: 80, hl: -16, hw: 80, Lx: -0.14, Ly: 0.04, Lz: -0.34, Lc: 0.1, Rx: -0.26, Ry: 0.04, Rz: 0.34, Rc: 0.1, lx: 1.0, ly: 1.02, lz: -0.07, lp: -10, lw: 86, rx: 1.04, ry: 0.96, rz: 0.07, rp: -10, rw: 88 })],
     topukdus: [P({ py: 0.8, pl: 20, cl: 34, Lc: 0.1, Rc: 0.1, lx: 0.1, ly: 0.3, rx: 0.0, ry: 0.4 }), P({ px: 0.12, py: 0.92, pl: -20, pw: 80, cl: -6, cw: 72, hl: 20, Lx: 0.1, Ly: 0.2, Lz: -0.4, Lc: 0.05, Rx: -0.16, Ry: 0.2, Rz: 0.4, Rc: 0.05, lx: 0.1, ly: 0.2, lp: 50, lk: 20, rx: 0.98, ry: 0.72, rz: 0.06, rp: 0, rw: 90, rk: 4 })],
     makas: [P({ rx: 0.1, ry: 0.6, rk: 30, pw: 80 }, air), P({ py: 1.0, pl: -10, pw: 92, cl: 6, cw: 70, hl: 12, Lx: 0.26, Ly: 0.24, Lz: -0.34, Lc: 0.05, Rx: -0.3, Ry: 0.24, Rz: 0.36, Rc: 0.05, lx: -0.76, ly: 0.7, lz: -0.04, lp: 76, lw: 90, rx: 0.9, ry: 0.6, rz: 0.04, rp: 40, rw: 92, rk: 4 }, air)],
     ufle: [P({ px: -0.08, py: 0.94, pl: -6, cl: -14, pw: 54, cw: 54, Lx: 0.24, Ly: 0.1, Lz: 0.0, Lc: 0.15, Lr: 90, Rx: 0.2, Ry: -0.16, Rz: 0.2, Rc: 0.15, Rr: -60, ly: 0.18, ry: 0.24, lp: 44, rp: 50 }), P({ px: 0.12, py: 0.92, pl: 8, pw: 58, cl: 12, cw: 58, hl: -6, Lx: 0.52, Ly: 0.2, Lz: -0.18, Lc: 0.05, Lr: 30, Rx: 0.52, Ry: 0.0, Rz: 0.26, Rc: 0.05, Rr: -30, lx: 0.16, ly: 0.16, lp: 48, rx: -0.26, ry: 0.34, rp: 66 })],
-    // Neon: dönerek topuk, amuda kalkıp tekme, yerde fırıl fırıl çelme, tek elle göğe ışın
+    // Obsidyen: dönerek topuk, amuda kalkıp tekme, yerde fırıl fırıl çelme, tek elle göğe ışın
     topuk: [P({ py: 0.88, pw: 40, cw: 10, cl: 0, Lx: 0.3, Rx: -0.2, Rz: 0.3, rx: -0.1, ry: 0.4, rk: 30 }), P({ px: 0.06, py: 0.94, pl: -28, pt: 12, pw: 146, cl: -34, cw: 112, hl: -8, hw: 84, Lx: 0.24, Ly: 0.04, Lz: -0.3, Lc: 0.2, Rx: -0.34, Ry: 0.0, Rz: 0.26, Rc: 0.2, lx: 0.0, ly: 0.12, lp: 28, lw: 10, rx: 1.16, ry: 1.36, rz: -0.04, rp: 60, rw: 130, rk: 10 })],
     amuda: [P({ py: 0.7, pl: 30, cl: 50, Lx: 0.3, Ly: 0.3, Rx: 0.26, Ry: 0.3, Lc: 0.05, Rc: 0.05 }), P({ px: 0, py: 0.88, pl: 0, pw: 84, cl: -8, cw: 80, hl: -28, hw: 80, Lx: 0.06, Ly: 0.6, Lz: -0.22, Lc: 0, Lr: 0, Le: 20, Rx: -0.02, Ry: 0.6, Rz: 0.24, Rc: 0, Rr: 0, Re: 20, lx: 0.5, ly: 0.32, lz: -0.05, lp: 60, rx: -0.92, ry: 0.72, rz: 0.06, rp: 60, rw: 92, rk: 4 })],
     firil: [P({ pw: 20, cw: 10, rx: -0.4, rz: 0.26, Lc: 0.1, Ly: -0.3 }, crouch), P({ px: -0.04, py: 0.34, pl: -10, pw: 104, cl: 6, cw: 90, hl: 0, hw: 80, Lx: 0.1, Ly: 0.1, Lz: -0.3, Lc: 0.2, Rx: -0.24, Ry: -0.44, Rz: 0.18, Rc: 0.05, lx: -0.02, ly: 0.12, lz: -0.12, lp: 40, lw: 40, lk: 45, rx: 1.16, ry: 0.11, rz: 0.08, rp: 20, rw: 80, rk: 20 })],
     isaret: [P({ py: 0.8, pw: 40, cl: 8, cw: 20, Rx: 0.0, Ry: -0.3, Rz: 0.24, Rc: 0.6, Lx: -0.02, Ly: -0.34, Lz: -0.2 }), P({ px: 0.08, py: 0.9, pl: -4, pw: 70, cl: -14, cw: 92, hl: -20, hw: 76, Lx: -0.2, Ly: -0.36, Lz: -0.18, Lc: 0.3, Le: 70, Rx: 0.2, Ry: 0.64, Rz: 0.06, Rr: 90, Rc: 0.5, Re: 10, lx: 0.26, rx: -0.24, ry: 0.11, rp: 16 })],
-    // ikinci el: Demir'in tokmağı, Sodyum'un sol kroşesi, Neon'un aşağıdan yükselen tersi
+    // ikinci el: Manyetit'in tokmağı, Pirit'in sol kroşesi, Obsidyen'in aşağıdan yükselen tersi
     tokmak: [P({ px: -0.06, pw: 40, cw: 30, cl: -4, Rx: -0.04, Ry: 0.44, Rz: 0.3, Re: 80 }), P({ px: 0.22, py: 0.76, pl: 14, pw: 84, cl: 24, cw: 108, hl: 10, hw: 74, Lx: -0.1, Ly: -0.2, Lz: -0.26, Rx: 0.58, Ry: 0.1, Rz: 0.02, Rr: 0, Re: 70, lx: 0.5, lk: 14, rx: -0.34, ry: 0.15, rp: 40, rw: 66 })],
     hook2: [P({ px: -0.04, py: 0.76, pw: 80, cw: 100, cl: 18, Lx: 0.0, Ly: 0.02, Lz: 0.2, Le: 80 }), P({ px: 0.16, py: 0.75, pl: 12, pw: 24, cl: 18, cw: -4, hl: 10, hw: 72, Lx: 0.5, Ly: 0.12, Lz: 0.12, Lr: 40, Le: 88, Rx: 0.06, Ry: 0.14, Rz: 0.16, lx: 0.44, lw: 40, rx: -0.3, rp: 30 })],
     kiris: [P({ pw: 30, cw: 14, Rx: 0.0, Ry: -0.3, Rz: 0.24, Rc: 0.1 }), P({ px: 0.12, py: 0.87, pl: 0, pw: 84, cl: -4, cw: 116, hl: 0, hw: 76, Lx: -0.2, Ly: -0.3, Lz: -0.16, Lc: 0.2, Le: 70, Rx: 0.62, Ry: 0.24, Rz: 0.0, Rr: 0, Rc: 0.05, Re: 30, lx: 0.32, rx: -0.28, ry: 0.13, rp: 30, rw: 60 })],
@@ -145,21 +145,21 @@
   // Dövüşçüye özel duruş: d temel duruşa eklenir, bob zıplama, sp hız, hang havada asılı durma.
   // y yürüyüş: a adım açıklığı, n adım boyu, k ayak kaldırma, e öne eğilme, s omuz salınımı, z zıplama
   const ST = {
-    // Karbon: boksör, dengeli ve sakin
+    // Elmas: boksör, dengeli ve sakin
     C: { d: {}, bob: 0.014, sp: 1, win: 'armsCross', y: { a: 0.13, n: 0.46, k: 1, e: 5, s: 5, z: 0.016 } },
-    // Hidrojen: parmak ucunda seken kısa mesafe koşucusu, dar basar, eller yukarıda
+    // Turmalin: parmak ucunda seken kısa mesafe koşucusu, dar basar, eller yukarıda
     H: { d: { py: 0.045, pl: 6, cl: 2, hl: 2, pw: 14, cw: 16, lx: -0.1, rx: 0.12, lp: 16, ly: 0.02, rp: 22, ry: 0.05, Lx: -0.04, Ly: 0.05, Rx: 0.02, Ry: 0.03 }, bob: 0.05, sp: 2.3, win: 'point', y: { a: 0.2, n: 0.8, k: 1.9, e: 16, s: 9, z: 0.055 } },
-    // Oksijen: eskrimci gibi yan durur, öndeki açık el mesafeyi ölçer, arkadaki göğsünün önünde bekler
+    // Akuamarin: eskrimci gibi yan durur, öndeki açık el mesafeyi ölçer, arkadaki göğsünün önünde bekler
     O: { d: { pw: 30, cw: 36, hw: 8, Lx: 0.2, Ly: -0.05, Lz: 0.02, Lc: -0.95, Lr: -20, Rx: 0.02, Ry: -0.14, Rz: 0.05, Rc: -0.55, Rr: -10, Re: 34, lx: 0.13, rx: -0.12, py: -0.06, cl: -6 }, bob: 0.018, sp: 1.1, win: 'fistUp', y: { a: 0.17, n: 0.6, k: 0.6, e: 3, s: 2, z: 0.004 } },
-    // Klor: iki büklüm, kolları sarkık, sinsi
+    // Zümrüt: iki büklüm, kolları sarkık, sinsi
     Cl: { d: { py: -0.13, pl: 12, cl: 26, hl: 4, Lx: 0.14, Ly: -0.3, Lz: -0.06, Lc: -0.72, Rx: 0.12, Ry: -0.36, Rz: 0.1, Rc: -0.72, Le: 44, Re: 46, lx: 0.1, rx: -0.1, lk: 16, rk: 16 }, bob: 0.02, sp: 0.6, win: 'point', y: { a: 0.21, n: 0.74, k: 0.7, e: 8, s: 11, z: 0.012 } },
-    // Sodyum: çenesi yumruklarının arkasında, yerinde duramaz
+    // Pirit: çenesi yumruklarının arkasında, yerinde duramaz
     Na: { d: { Lx: 0.0, Ly: 0.05, Lz: 0.0, Rx: 0.02, Ry: 0.07, Rz: -0.01, cl: 12, hl: 12, py: -0.05, pw: -8, cw: -6, lx: -0.05, rx: 0.05 }, bob: 0.034, sp: 1.9, win: 'flex', y: { a: 0.09, n: 0.32, k: 0.8, e: 10, s: 13, z: 0.024 } },
-    // Demir: geniş basar, göğsü açık, yumrukları kalçasının yanında
+    // Manyetit: geniş basar, göğsü açık, yumrukları kalçasının yanında
     Fe: { d: { cl: -12, pl: -4, hl: 6, pw: -14, cw: -20, hw: -8, Lx: 0.02, Ly: -0.3, Lz: -0.18, Rx: -0.2, Ry: -0.34, Rz: 0.16, Le: 34, Re: 38, lx: 0.1, rx: -0.12, lz: -0.06, rz: 0.08, py: -0.03 }, bob: 0.009, sp: 0.5, win: 'armsCross', y: { a: 0.17, n: 0.52, k: 1.6, e: 4, s: 10, z: 0.03 } },
-    // Helyum: yere basmaz, avuçları açık
+    // Kehribar: yere basmaz, avuçları açık
     He: { d: { py: 0.04, cl: -10, pl: -4, Lx: 0.1, Ly: -0.16, Lz: -0.1, Lc: -0.9, Lr: 60, Rx: -0.14, Ry: -0.34, Rz: 0.1, Rc: -0.85, Rr: 60, lx: -0.16, lp: 44, rx: 0.16, rp: 48, ry: 0.12, rk: 14 }, bob: 0.036, sp: 0.5, hang: 0.14, win: 'armsCross' },
-    // Neon: dimdik, bir eli belinde, öndeki eliyle meydan okur
+    // Obsidyen: dimdik, bir eli belinde, öndeki eliyle meydan okur
     Ne: { d: { cl: -14, pl: -4, cw: -4, hl: -4, Lx: 0.16, Ly: 0.02, Lc: -0.95, Lr: 40, Rx: -0.24, Ry: -0.38, Rz: 0.06, Rc: -0.5, Re: 78, py: 0.05, lx: -0.1, rx: 0.12, rp: -8, ry: -0.015 }, bob: 0.008, sp: 0.7, win: 'armsCross', y: { a: 0.15, n: 0.62, k: 0.9, e: 0, s: 7, z: 0.01 } },
   };
   EP.stance = ST;
