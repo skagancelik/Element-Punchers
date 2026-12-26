@@ -48,7 +48,7 @@
       const both = p.b.endsWith('~'), sym = p.b[0] === '@', base = p.b.replace(/[@~]/g, '');
       for (const s of both || sym ? [1, -1] : [1]) {
         const b = M.bone[base + (both ? (s > 0 ? 'L' : 'R') : '')]; if (!b) throw new Error('kemik yok: ' + p.b);
-        const f = (v) => toBind(b, [v[0] * s, v[1], v[2]]), q = { t: p.t, bone: b.i, k: p.k, sub: !!p.sub, a: null, c: null, r0: 0, r1: 0, r: null, q: 0, m: null, lo: null, hi: null, n: null };
+        const f = (v) => toBind(b, [v[0] * s, v[1], v[2]]), q = { t: p.t, bone: b.i, k: p.k, sub: !!p.sub, ic: !!p.ic, a: null, c: null, r0: 0, r1: 0, r: null, q: 0, m: null, lo: null, hi: null, n: null };
         if (p.t === 0) { q.a = f(p.a); q.c = f(p.c); q.r0 = p.r0; q.r1 = p.r1; const R = max(p.r0, p.r1), [x, y, z] = q.c.map((v, i) => v - q.a[i]); q.lo = [0, 1, 2].map((i) => min(q.a[i], q.c[i]) - R); q.hi = [0, 1, 2].map((i) => max(q.a[i], q.c[i]) + R); q.n = new Float64Array([...q.a, x, y, z, 1 / (x * x + y * y + z * z + 1e-9), q.r0, q.r1 - q.r0]); }
         else if (p.t === 3) { const o = b.p; q.a = o; q.lo = p.lo.map((v, i) => v + o[i]); q.hi = p.hi.map((v, i) => v + o[i]); q.n = o; q.f = p.f; q.tag = p.tag || null; }
         else {
@@ -108,12 +108,12 @@
       if (s !== F[i + sz] < 0) quad(id[i - 1 - sy], id[i - sy], id[i], id[i - 1], s);
     }
     const V = pos.length / 3, nor = new Float32Array(V * 3), ao = new Float32Array(V), si = new Uint16Array(V * 4), sw = new Float32Array(V * 4), soft = o.soft || 0.014, e = h * 0.9, AO = h < 0.008 ? [0.006, 0.014] : [0.018, 0.045];
-    const hv = new Float32Array(V * 3), tags = pr.filter((p) => p.tag);
+    const hv = new Float32Array(V * 3), tags = pr.filter((p) => p.tag), ics = pr.filter((p) => p.ic);
     const byBone = new Map(); for (const p of pr) if (!p.sub) { if (!byBone.has(p.bone)) byBone.set(p.bone, []); byBone.get(p.bone).push(p); }
     const BN = [...byBone.keys()], BP = [...byBone.values()], near = new Float64Array(BN.length);
     for (let v = 0; v < V; v++) {
       const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2]; let a = at(x + e, y, z) - at(x - e, y, z), b = at(x, y + e, z) - at(x, y - e, z), c = at(x, y, z + e) - at(x, y, z - e); const l = hypot(a, b, c) || 1; a /= l; b /= l; c /= l;
-      nor[v * 3] = a; nor[v * 3 + 1] = b; nor[v * 3 + 2] = c; let q = 0; for (const d of AO) q += 0.5 * max(0, min(1, at(x + a * d, y + b * d, z + c * d) / d)); ao[v] = 0.25 + 0.75 * q;
+      nor[v * 3] = a; nor[v * 3 + 1] = b; nor[v * 3 + 2] = c; let q = 0; for (const d of AO) q += 0.5 * max(0, min(1, at(x + a * d, y + b * d, z + c * d) / d)); ao[v] = 0.25 + 0.75 * q; for (const p of ics) if (dist(p, x, y, z) < h * 0.5) ao[v] = 0.12; // kol ağzının içi karanlıktır
       if (tags.length) { // saç: en yakın perçemin boyu, eni ve numarası
         let d = 0.004, w = null; for (const p of tags) { const l = p.lo, u = p.hi; if (x < l[0] - d || y < l[1] - d || z < l[2] - d || x > u[0] + d || y > u[1] + d || z > u[2] + d) continue; const e = dist(p, x, y, z); if (e < d) { d = e; w = p; } } const q = w ? w.tag(x - w.a[0], y - w.a[1], z - w.a[2]) : [0.12, 0, 0.35]; hv[v * 3] = q[0]; hv[v * 3 + 1] = q[1]; hv[v * 3 + 2] = q[2];
       }

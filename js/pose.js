@@ -82,12 +82,12 @@
     C: { d: {}, bob: 0.014, sp: 1, win: 'armsCross', y: { a: 0.13, n: 0.46, k: 1, e: 5, s: 5, z: 0.016 } },
     // Hidrojen: parmak ucunda seken kısa mesafe koşucusu, dar basar, eller yukarıda
     H: { d: { py: 0.045, pl: 6, cl: 2, hl: 2, pw: 14, cw: 16, lx: -0.1, rx: 0.12, lp: 16, ly: 0.02, rp: 22, ry: 0.05, Lx: -0.04, Ly: 0.05, Rx: 0.02, Ry: 0.03 }, bob: 0.05, sp: 2.3, win: 'point', y: { a: 0.2, n: 0.8, k: 1.9, e: 16, s: 9, z: 0.055 } },
-    // Oksijen: eskrimci gibi yan durur, öndeki açık el mesafeyi ölçer
-    O: { d: { pw: 30, cw: 36, hw: 8, Lx: 0.2, Ly: -0.05, Lz: 0.02, Lc: -0.95, Lr: -20, Rx: -0.24, Ry: -0.02, Rz: 0.0, Rc: -0.5, Re: 30, lx: 0.13, rx: -0.12, py: -0.06, cl: -6 }, bob: 0.018, sp: 1.1, win: 'fistUp', y: { a: 0.17, n: 0.6, k: 0.6, e: 3, s: 2, z: 0.004 } },
+    // Oksijen: eskrimci gibi yan durur, öndeki açık el mesafeyi ölçer, arkadaki göğsünün önünde bekler
+    O: { d: { pw: 30, cw: 36, hw: 8, Lx: 0.2, Ly: -0.05, Lz: 0.02, Lc: -0.95, Lr: -20, Rx: 0.02, Ry: -0.14, Rz: 0.05, Rc: -0.55, Rr: -10, Re: 34, lx: 0.13, rx: -0.12, py: -0.06, cl: -6 }, bob: 0.018, sp: 1.1, win: 'fistUp', y: { a: 0.17, n: 0.6, k: 0.6, e: 3, s: 2, z: 0.004 } },
     // Klor: iki büklüm, kolları sarkık, sinsi
     Cl: { d: { py: -0.13, pl: 12, cl: 26, hl: 4, Lx: 0.14, Ly: -0.3, Lz: -0.06, Lc: -0.72, Rx: 0.12, Ry: -0.36, Rz: 0.1, Rc: -0.72, Le: 44, Re: 46, lx: 0.1, rx: -0.1, lk: 16, rk: 16 }, bob: 0.02, sp: 0.6, win: 'point', y: { a: 0.21, n: 0.74, k: 0.7, e: 8, s: 11, z: 0.012 } },
     // Sodyum: çenesi yumruklarının arkasında, yerinde duramaz
-    Na: { d: { Lx: -0.13, Ly: 0.09, Lz: 0.06, Rx: 0.04, Ry: 0.1, Rz: -0.07, cl: 12, hl: 12, py: -0.05, pw: -8, cw: -6, lx: -0.05, rx: 0.05 }, bob: 0.034, sp: 1.9, win: 'flex', y: { a: 0.09, n: 0.32, k: 0.8, e: 10, s: 13, z: 0.024 } },
+    Na: { d: { Lx: 0.0, Ly: 0.05, Lz: 0.0, Rx: 0.02, Ry: 0.07, Rz: -0.01, cl: 12, hl: 12, py: -0.05, pw: -8, cw: -6, lx: -0.05, rx: 0.05 }, bob: 0.034, sp: 1.9, win: 'flex', y: { a: 0.09, n: 0.32, k: 0.8, e: 10, s: 13, z: 0.024 } },
     // Demir: geniş basar, göğsü açık, yumrukları kalçasının yanında
     Fe: { d: { cl: -12, pl: -4, hl: 6, pw: -14, cw: -20, hw: -8, Lx: 0.02, Ly: -0.3, Lz: -0.18, Rx: -0.2, Ry: -0.34, Rz: 0.16, Le: 34, Re: 38, lx: 0.1, rx: -0.12, lz: -0.06, rz: 0.08, py: -0.03 }, bob: 0.009, sp: 0.5, win: 'armsCross', y: { a: 0.17, n: 0.52, k: 1.6, e: 4, s: 10, z: 0.03 } },
     // Helyum: yere basmaz, avuçları açık
