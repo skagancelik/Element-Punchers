@@ -44,9 +44,9 @@ jobs:
         if: always()
         with: { name: android, path: "mobil/android/app/build/outputs/apk/debug/*.apk\nmobil/ekran/" }
   ios:
-    runs-on: xcode-27
-    # Her cihaz kendi makinesinde: aynı makinede açılan ikinci sanal cihaz takılıyor
-    strategy: { fail-fast: false, matrix: { cihaz: [iPhone, iPad] } }
+    runs-on: ${{ matrix.makine }}
+    # Her cihaz kendi makinesinde: aynı makinede açılan ikinci sanal cihaz takılıyor. iPad iOS 26 ile açılır, iOS 27'nin sanal iPad'i GitHub makinesini kilitliyor
+    strategy: { fail-fast: false, matrix: { include: [{ cihaz: iPhone, makine: xcode-27 }, { cihaz: iPad, makine: macos-26 }] } }
     timeout-minutes: 60
     defaults: { run: { working-directory: mobil } }
     steps:
