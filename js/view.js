@@ -67,13 +67,20 @@
         if(sp>.01){ vec2 e=(u-cen)*vec2(res.x/res.y,1.); float a=atan(e.y,e.x),r=length(e); float n=h(vec2(floor(a*46.),floor(uT*24.))); float l=smoothstep(.72,1.,n)*smoothstep(.22,.8,r)*sp; s+=spc*l*1.1; }
         s=s*tint+lift; float l=dot(s,vec3(.2126,.7152,.0722)); s=max(vec3(0.),mix(vec3(l),s,sat)); s=mix(s,flc*1.5+s*.4,fl); s=aces(s); s=mix(s,vec3(dot(s,vec3(.33))),wh); vec2 k=u-.5; s*=1.-vig*smoothstep(.25,.85,length(k*vec2(1.15,1.))); s=pow(s,vec3(1./2.2)); s=mix(s,s*s*(3.-2.*s),.28); s+=(h(u*res+fract(uT)*91.)-.5)*.018; gl_FragColor=vec4(s,1.); }`,
       { t: t(), d: t(), b: t(), q: t(), res: { value: new T.Vector2() }, cen: { value: new T.Vector2(0.5, 0.5) }, fz: { value: 7 }, uT: { value: 0 }, ab: { value: 0 }, rb: { value: 0 }, fl: { value: 0 }, dim: { value: 0 }, vig: { value: 0.55 }, sp: { value: 0 }, sat: { value: 1.1 }, wh: { value: 0 }, uQ: { value: 0 }, tint: { value: v3(1, 1, 1) }, lift: { value: v3(0, 0, 0) }, flc: { value: new T.Color(1, 1, 1) }, hz: { value: new T.Vector4() }, spc: { value: new T.Color(1, 1, 1) }, nr: { value: 0.1 }, fr: { value: 200 } });
-    V.fx = EP.makeFx(V); return V;
+    yumusak = yumusakDene(); V.fx = EP.makeFx(V); return V;
   };
   // Kalite: q çözünürlük, ms kenar yumuşatma, ay kaç karede bir yansıma, ab yansımanın küçültmesi, gol gölge boyu, gk kaç karede bir gölge, bl parlamanın küçültmesi, yak yakın çekimde tam sık ağ
-  V.setQuality = (o) => { if (o === DET) return; DET = o; quality = o.q; W = 0; if (key.shadow.mapSize.x !== o.gol) { key.shadow.mapSize.set(o.gol, o.gol); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } } }; V.pr = () => Math.min(g.devicePixelRatio || 1, 2); V.quality = () => quality;
+  V.setQuality = (o) => { if (o === DET) return; DET = o; quality = o.q; W = 0; if (key.shadow.mapSize.x !== o.gol) { key.shadow.mapSize.set(o.gol, o.gol); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } } }; V.pr = () => Math.min(g.devicePixelRatio || 1, 2); V.quality = () => quality; V.yumusak = () => yumusak;
+  // Bazı Android sürücüleri kenar yumuşatmalı kareyi derinlik dokusuyla birlikte aktaramaz, sahne siyah kalır. Açılışta küçük bir kareyle denenir, olmuyorsa yumuşatma kapanır
+  let yumusak = true;
+  function yumusakDene() {
+    const t = new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, samples: 2 }), c = new T.WebGLRenderTarget(8, 8, { depthBuffer: false }), p = new Uint8Array(4); t.depthTexture = new T.DepthTexture(8, 8, T.UnsignedIntType);
+    const m = pass('uniform sampler2D t; void main(){ gl_FragColor=vec4(texture2D(t,u).rgb,1.); }', { t: { value: t.texture } }), w = pass('void main(){ gl_FragColor=vec4(1.); }', {});
+    blit(w, t); blit(m, c); R.readRenderTargetPixels(c, 4, 4, 1, 1, p); R.setRenderTarget(null); t.depthTexture.dispose(); t.dispose(); c.dispose(); m.dispose(); w.dispose(); return p[0] > 128;
+  }
   function resize() {
     const c = R.domElement, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight, pr = Math.min(g.devicePixelRatio || 1, 2) * quality, cap = Math.min(1, 2560 / (w * pr)), nw = Math.max(64, Math.round(w * pr * cap)), nh = Math.max(64, Math.round(h * pr * cap)); if (nw === W && nh === H) return; W = nw; H = nh; R.setSize(W, H, false); cam.aspect = W / H;
-    if (rt) { rt.depthTexture.dispose(); rt.dispose(); post.d.dispose(); for (const x of post.b) x.dispose(); for (const x of post.c) x.dispose(); } rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: pr > 1.4 ? Math.min(2, DET.ms) : DET.ms }); rt.depthTexture = new T.DepthTexture(W, H, T.UnsignedIntType); const mk = (k) => new T.WebGLRenderTarget(Math.max(2, W >> k), Math.max(2, H >> k), { type: T.HalfFloatType, depthBuffer: false }); post.d = mk(1); bos = false; const j = DET.bl; post.b = [1, 2, 3, 4, 5, 6].slice(0, 7 - j).map((k) => mk(k + j - 1)); post.c = post.b.slice(1).map((x, k) => mk(k + j)); refl.setSize(W >> DET.ab, H >> DET.ab);
+    if (rt) { rt.depthTexture.dispose(); rt.dispose(); post.d.dispose(); for (const x of post.b) x.dispose(); for (const x of post.c) x.dispose(); } rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: !yumusak ? 0 : pr > 1.4 ? Math.min(2, DET.ms) : DET.ms }); rt.depthTexture = new T.DepthTexture(W, H, T.UnsignedIntType); const mk = (k) => new T.WebGLRenderTarget(Math.max(2, W >> k), Math.max(2, H >> k), { type: T.HalfFloatType, depthBuffer: false }); post.d = mk(1); bos = false; const j = DET.bl; post.b = [1, 2, 3, 4, 5, 6].slice(0, 7 - j).map((k) => mk(k + j - 1)); post.c = post.b.slice(1).map((x, k) => mk(k + j)); refl.setSize(W >> DET.ab, H >> DET.ab);
   }
   const blit = (m, to) => { fsq.material = m; R.setRenderTarget(to); R.render(FS, ocam); };
 
