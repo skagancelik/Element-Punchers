@@ -168,6 +168,7 @@
           case 'steal': for (let i = 0; i < 14; i++) add({ k: 0, x: x + f.face * 0.8, y: y + 1.2 + R(-0.3, 0.3), z: 0.3, vx: -f.face * R(0.03, 0.07), vy: R(-0.02, 0.04), s: 0.08, life: 24, c: mul('#6fdcff', 2.4) }); break;
           case 'debuff': ring(x, y + 1.2, 0.3, e.k === 'squeak' ? '#ffb27a' : '#ffffff', 0.3, 1.5, 24); smoke(x, y + 1, 0.2, 7, e.k === 'squeak' ? '#ffcfa0' : '#eef3f8', 0.6); break;
           case 'jump': case 'land': smoke(x, 0.08, 0.1, 4, '#8a8690', 0.3, { a: 0.25 }); gring(x, '#8a8690', 0.7, 14, 0.5); break;
+          case 'dost': if (e.k === 'tok') { const q = wx(e.x); for (const f of s.f) sparks(q, 1.2, 0.16, 9, EP.cast[f.id].glow, 0.07); light(q, 1.2, 0.6, '#ffe6c0', 6); V.kick(1.6, 0.1); } break;
           case 'thud': smoke(x, 0.12, 0.1, 9, '#8a8690', 0.55, { a: 0.32 }); gring(x, '#c8c0c8', 1.6, 18, 1); shards(x, 0.05, 0.1, 8, '#4a4650', 0.07); V.kick(4.5, 0.2); break;
           case 'blink': a.ghost(26); sparks(x, 1, 0, 40, '#ff5a24', 0.16); ring(x, 1, 0.2, '#ff5a24', 0.1, 1.3, 16); break;
           case 'shoot': { const h = a.fist[1]; add({ k: 4, x: h.x + f.face * 0.2, y: h.y, z: 0.2, s: 0.3, s1: 0.9, life: 9, c: mul(PC[e.k], 1.3) }); ring(h.x + f.face * 0.2, h.y, 0.2, PC[e.k], 0.1, 0.9, 14); light(h.x, h.y, 1, PC[e.k], 26); break; }

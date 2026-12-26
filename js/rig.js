@@ -27,7 +27,7 @@
     limb(p, s, Q, aS, lS, W) {
       const B = this.B, v = this.v, i = s > 0 ? 0 : 1;
       // kol
-      v.s.set((J.shoulder[0]) * s * W, J.shoulder[1] - J.chest[1], J.shoulder[2] - J.chest[2]); v.t.set(p[Q + 'x'], p[Q + 'y'], p[Q + 'z']).multiplyScalar(aS);
+      v.s.set((J.shoulder[0]) * s * W, J.shoulder[1] - J.chest[1], J.shoulder[2] - J.chest[2]); v.t.set(p[Q + 'x'], p[Q + 'y'], p[Q + 'z']).multiplyScalar(aS); if (p.el && s < 0) v.t.lerp(e.set(p.el[0], p.el[1], p.el[2]).sub(v.c), p.el[3]); // el: sağ elin gövdeden bağımsız hedefi
       // omuz, uzanan ele doğru biraz kayar
       v.u.copy(v.s).applyQuaternion(this.cq); v.w.copy(v.t).sub(v.u); const far = Math.min(1, v.w.length() / 0.6); v.u.addScaledVector(v.w.normalize(), 0.045 * far * far); v.s.copy(v.u).add(v.c); v.t.add(v.c); v.t.y = Math.max(0.05, v.t.y); // el yere batmaz
       const l1 = N.upper * aS, l2 = N.fore * aS; v.w.copy(v.t).sub(v.s); let L = v.w.length(); const mx = (l1 + l2) * 0.985; if (L > mx) { v.w.multiplyScalar(mx / L); L = mx; } if (L < 0.2) { v.w.multiplyScalar(0.2 / (L || 1)); L = 0.2; } v.t.copy(v.s).add(v.w); const dir = v.w.divideScalar(L);

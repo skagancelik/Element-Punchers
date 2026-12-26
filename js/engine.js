@@ -445,11 +445,26 @@
     ev(s, 'ko', { w, time: s.time <= 0, final: s.over });
   }
 
+  // Maç sonu: dövüşçüler dosttur. Kazanan yaklaşıp elini uzatır, yenilen kalkar, yumruk tokuştururlar.
+  // Soy gazlar (Helyum, Neon) kimseye bağlanmadığı için dokunmaz, iki dövüşçü yumruğunu göğsüne koyup selamlaşır.
+  // rol: 0 kazanan, 1 yenilen, 2 berabere biten son rauntta kazanan da yerden kalkar
+  EP.DOST = { ARA: 66, YURU: 34, TUT: 52, KALK: 86, TOK: 116, SON: 160 };
+  EP.dost = function (s) {
+    const W = s.f[s.winner], L = s.f[1 - s.winner], A = EP.DOST.ARA, tek = [W.id, L.id].some((q) => GROUP[q] === GROUP.He), iki = W.hp <= 0; s.phase = 'dost'; s.pt = iki ? -46 : 0; s.stop = 0; s.proj = []; s.fires = [];
+    L.x = clamp(L.x, EDGE + 40, STAGE - EDGE - 40); if (L.x + L.face * (A + 90) < EDGE || L.x + L.face * (A + 90) > STAGE - EDGE) L.face *= -1; W.face = -L.face; const d = (W.x - L.x) * L.face; if (d < A + 20 || d > A + 90) W.x = L.x + L.face * (A + (d < A + 20 ? 20 : 90));
+    for (const f of [W, L]) { const yer = f.hp <= 0; setSt(f, 'dost'); Object.assign(f, { y: 0, vx: 0, vy: 0, inv: 0, flash: 0, armor: 0, ozone: 0, fluid: 0, bleach: 0, rol: f === L ? 1 : iki ? 2 : 0, tek, yer }); }
+  };
+  function dost(s) {
+    const t = s.pt, D = EP.DOST, W = s.f[s.winner], L = s.f[1 - s.winner], h = L.x + L.face * D.ARA, k = D.YURU - t; W.dt = L.dt = t; W.tut = L.tut = (h + L.x) / 2;
+    W.vx = t > 0 && k >= 0 ? (h - W.x) / (k + 1) : 0; W.x += W.vx; if (t === D.TUT && !W.tek) ev(s, 'dost', { k: 'tut', x: W.tut }); if (t === D.TOK) ev(s, 'dost', { k: W.tek ? 'selam' : 'tok', x: W.tut });
+  }
+
   EP.step = function (s, i0, i1) {
     s.ev.length = 0; s.frame++; s.pt++;
     const go = s.phase === 'fight';
     read(s.f[0], go ? i0 : 0); read(s.f[1], go ? i1 : 0);
     if (s.phase === 'intro') { if (s.pt > 100) { s.phase = 'fight'; s.pt = 0; ev(s, 'go'); } }
+    if (s.phase === 'dost') return dost(s);
     if (s.stop > 0) { s.stop--; for (const f of s.f) for (const k in f.pr) if (f.pr[k] <= TOL && f.pr[k] > 0) f.pr[k]--; return; }
     // sıra her karede değişir, böylece hiçbir taraf öncelikli olmaz
     const ord = s.frame & 1 ? s.f : [s.f[1], s.f[0]];
