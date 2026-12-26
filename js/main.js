@@ -11,10 +11,10 @@
 
   // --- girdi ---
   // Üst sıra normal vuruşlar, altı tek tuşla özel hareketler. Tek başına oynarken yön okları sağ elde, iki kişide 1. oyuncu WASD kullanır
-  const ACTS = [B.P, B.K, B.E, B.SIG, B.BOND, B.MOVE, B.ANTI, B.S], MOVE4 = [B.U, B.L, B.D, B.R], ARROWS = ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'], WASD = ['KeyW', 'KeyA', 'KeyS', 'KeyD'];
+  const ACTS = [B.P, B.K, B.E, B.SIG, B.BOND, B.MOVE, B.ANTI, B.S, B.TUT], MOVE4 = [B.U, B.L, B.D, B.R], ARROWS = ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'], WASD = ['KeyW', 'KeyA', 'KeyS', 'KeyD'];
   const layout = (dir, acts) => ({ dir, acts: [...acts], map: Object.fromEntries([...dir.map((k, i) => [k, MOVE4[i]]), ...[...acts].map((k, i) => ['Key' + k, ACTS[i]])]) });
-  const SOLO = [layout(ARROWS, 'QWEASDZX')], DUO = [layout(WASD, 'RTYFGHVB'), layout(ARROWS, 'IOPJKLNM')];
-  SOLO[0].map.Space = DUO[0].map.Space = B.S; [4, 5, 6, 1, 2, 3, 'Decimal', 0].forEach((k, i) => (DUO[1].map['Numpad' + k] = ACTS[i]));
+  const SOLO = [layout(ARROWS, 'QWEASDZXC')], DUO = [layout(WASD, 'RTYFGHVBC'), layout(ARROWS, 'IOPJKLNMU')];
+  SOLO[0].map.Space = DUO[0].map.Space = B.S; [4, 5, 6, 1, 2, 3, 'Decimal', 0, 7].forEach((k, i) => (DUO[1].map['Numpad' + k] = ACTS[i]));
   const hands = () => (state.kind === 'two' ? DUO : SOLO), bit = (i, k) => (hands()[i] && hands()[i].map[k]) || 0;
   const down = new Set(); let tap = [0, 0], touch = 0, click = [0, 0];
   addEventListener('keydown', (e) => {
@@ -32,7 +32,7 @@
   function pads(i) {
     const p = navigator.getGamepads ? navigator.getGamepads()[i] : null; if (!p) return 0;
     const b = (n) => p.buttons[n] && p.buttons[n].pressed, x = p.axes[0] || 0, y = p.axes[1] || 0;
-    return (x < -0.4 || b(14) ? B.L : 0) | (x > 0.4 || b(15) ? B.R : 0) | (y < -0.5 || b(12) ? B.U : 0) | (y > 0.5 || b(13) ? B.D : 0) | (b(2) ? B.P : 0) | (b(0) ? B.K : 0) | (b(3) || b(1) ? B.E : 0) | (b(5) || b(7) ? B.S : 0) | (b(4) ? B.SIG : 0) | (b(6) ? B.BOND : 0);
+    return (x < -0.4 || b(14) ? B.L : 0) | (x > 0.4 || b(15) ? B.R : 0) | (y < -0.5 || b(12) ? B.U : 0) | (y > 0.5 || b(13) ? B.D : 0) | (b(2) ? B.P : 0) | (b(0) ? B.K : 0) | (b(3) || b(1) ? B.E : 0) | (b(5) ? B.S : 0) | (b(7) ? B.TUT : 0) | (b(10) || b(11) ? B.ANTI : 0) | (b(4) ? B.SIG : 0) | (b(6) ? B.BOND : 0);
   }
   function inputs(two) {
     let l = tap[0], r = tap[1]; tap = [0, 0];
@@ -68,7 +68,7 @@
     keys.innerHTML = hands().map((H, i) => {
       const key = (b, k, n, c) => `<i data-p="${i}" data-b="${b}" class="${c || ''}"><b>${k}</b>${n ? `<small>${n}</small>` : ''}</i>`, at = (b) => H.acts[ACTS.indexOf(b)], L = pairs(i);
       const dir = `<div class="dir">${H.dir.map((k, n) => key(MOVE4[n], NAME[k])).join('')}</div>`;
-      const act = `<div class="act">${key(B.P, at(B.P), 'Yumruk', 'y')}${key(B.K, at(B.K), 'Tekme', 't')}${key(B.E, at(B.E), 'Taş', 'e')}${L.map(([n, b]) => key(b, at(b), n, 'cb')).join('')}${key(B.S, at(B.S), 'Süper', 's' + (L.length < 4 ? ' wide' : ''))}</div>`;
+      const act = `<div class="act">${key(B.P, at(B.P), 'Yumruk', 'y')}${key(B.K, at(B.K), 'Tekme', 't')}${key(B.E, at(B.E), 'Taş', 'e')}${L.map(([n, b]) => key(b, at(b), n, 'cb')).join('')}${key(B.S, at(B.S), 'Süper', 's')}${key(B.TUT, at(B.TUT), 'Karşılama', 'k')}</div>`;
       return `<div class="set${i ? ' p2' : ''}">${H.dir === WASD ? dir + act : act + dir}</div>`;
     }).join('');
   }
@@ -81,7 +81,7 @@
   function lightKeys(m) { for (const el of keys.querySelectorAll('i')) { const b = +el.dataset.b, i = +el.dataset.p; el.classList.toggle('on', (m[i] & b) === b); if (b === B.S) el.classList.toggle('full', s.f[i].bar >= 100); } }
 
   pad.addEventListener('contextmenu', (e) => e.preventDefault());
-  const showPad = () => { pad.hidden = !coarse || state.kind === 'demo'; $('duo').innerHTML = pairs(0).map(([n, b], i) => `<i data-b="${b}" style="--x:${i}"><span>${n}</span></i>`).join(''); };
+  const showPad = () => { pad.hidden = !coarse || state.kind === 'demo'; $('duo').innerHTML = [...pairs(0), ['Karşıla', B.TUT]].map(([n, b], i) => `<i data-b="${b}" style="--x:${i}"><span>${n}</span></i>`).join(''); };
   const full = $('fullBtn'); full.hidden = !coarse || !document.fullscreenEnabled; full.onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p) p.catch(() => (full.hidden = true)); };
 
   // --- ekranlar ---
@@ -180,20 +180,20 @@
   };
 
   // --- yardım ve hamleler ---
-  const keyOf = (slot) => (coarse ? [] : (state.kind === 'two' ? DUO : SOLO).map((H) => H.acts[{ sig: 3, bond: 4, move: 5, anti: 6, super: 7 }[slot]])).map((k) => `<kbd>${k}</kbd>`).join(' ');
+  const keyOf = (slot) => (coarse ? [] : (state.kind === 'two' ? DUO : SOLO).map((H) => H.acts[{ sig: 3, bond: 4, move: 5, anti: 6, super: 7, tut: 8, P: 0, K: 1, E: 2 }[slot]])).map((k) => `<kbd>${k}</kbd>`).join(' ');
   function renderMoves(id) {
-    const I = EP.info[id]; $('movesTitle').textContent = I.name;
+    const I = EP.info[id], ek = { sig: 'Hikaye hareketi', move: 'Hikaye hareketi' }; $('movesTitle').textContent = I.name;
     $('movesPick').innerHTML = EP.order.map((k) => `<button class="opt" data-m="${k}" aria-pressed="${k === id}">${EP.info[k].name}</button>`).join('');
-    $('movesBody').innerHTML = ['sig', 'bond', 'move', 'anti', 'super'].map((s) => { const m = EP.moves[id][s]; if (!m) return `<div class="mv"><div><h3>Hava savarı yok</h3></div><p>Bu onun açığı. Üstüne zıplayana karşı gard al ya da kaç.</p></div>`; const [a, b] = EP.moveText[id][s]; return `<div class="mv ${s}"><div><h3>${m.n}</h3><div class="keys">${keyOf(s)}</div></div><div><p>${s === 'super' ? 'Bar doluyken. ' : ''}${a}</p><p class="f">${b}</p></div></div>`; }).join('');
+    $('movesBody').innerHTML = `<p class="hik">${I.hikaye}</p>` + ['sig', 'bond', 'move', 'anti', 'super'].map((s) => { const m = EP.moves[id][s]; const [a, b] = EP.moveText[id][s]; return `<div class="mv ${s}"><div><h3>${m.n}</h3><div class="keys">${keyOf(s)}</div>${ek[s] ? `<small>${ek[s]}</small>` : ''}</div><div><p>${s === 'super' ? 'Bar doluyken. ' : ''}${a}</p><p class="f">${b}</p></div></div>`; }).join('') + `<h3 class="ara">Herkesin yapabildikleri</h3>` + EP.herkes.map(([n, t, a]) => `<div class="mv"><div><h3>${n}</h3><div class="keys">${t.map((k) => (k === 'hava' ? '<em>Zıplarken</em>' : coarse ? `<em>${{ sig: 'Atış', E: 'Taş', bond: 'Tutuş', tut: 'Karşıla' }[k]}</em>` : keyOf(k))).join(' ')}</div></div><div><p>${a}</p></div></div>`).join('');
   }
   $('movesPick').onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) renderMoves(b.dataset.m); };
   function renderHelp() {
     const row = (n, k) => `<dt>${n}</dt><dd>${k.map((x) => `<kbd>${x}</kbd>`).join('')}</dd>`;
     const cols = coarse ? `<div><h3>Dokunarak oyna</h3><ul class="thumbs"><li>Sol başparmak yön tuşlarında: yürü, zıpla, eğil. İki okun arasına basınca çapraz gider.</li><li>Sağ başparmak Yumruk, Tekme, Taş ve Süper’de.</li><li>Özel hareketlerin her birinin adı yazan düğmesi var, tek dokunuşla çıkar.</li><li>Süper düğmesi barın dolunca kırmızı yanar.</li><li>Telefon dik de yan da tutulabilir.</li></ul></div>` : `
-      <div><h3>Tek başına</h3><dl>${row('Yürü, zıpla, eğil', ['←', '→', '↑', '↓'])}${row('Yumruk, Tekme, Taş', ['Q', 'W', 'E'])}${row('Atış ya da ana saldırı', ['A'])}${row('Tutuş ya da ikinci özel', ['S'])}${row('Özel hareket', ['D'])}${row('Hava savar', ['Z'])}${row('Süper', ['X', 'Boşluk'])}</dl><p class="note">Dövüşte T tuşu ekrandaki tuşları açıp kapatır, onlara fareyle de basabilirsin. Oyun kolu da takabilirsin.</p></div>
-      <div><h3>İki kişi</h3><dl>${row('1. yürü, zıpla, eğil', ['A', 'D', 'W', 'S'])}${row('1. normal vuruşlar', ['R', 'T', 'Y'])}${row('1. özel hareketler', ['F', 'G', 'H', 'V'])}${row('1. süper', ['B', 'Boşluk'])}${row('2. yürü, zıpla, eğil', ['←', '→', '↑', '↓'])}${row('2. normal vuruşlar', ['I', 'O', 'P'])}${row('2. özel hareketler', ['J', 'K', 'L', 'N'])}${row('2. süper', ['M'])}</dl></div>`;
+      <div><h3>Tek başına</h3><dl>${row('Yürü, zıpla, eğil', ['←', '→', '↑', '↓'])}${row('Yumruk, Tekme, Taş', ['Q', 'W', 'E'])}${row('Atış', ['A'])}${row('Tutup fırlatma', ['S'])}${row('Hikaye hareketi', ['D'])}${row('Yükselen vuruş', ['Z'])}${row('Karşılama', ['C'])}${row('Süper', ['X', 'Boşluk'])}</dl><p class="note">Dövüşte T tuşu ekrandaki tuşları açıp kapatır, onlara fareyle de basabilirsin. Oyun kolu da takabilirsin.</p></div>
+      <div><h3>İki kişi</h3><dl>${row('1. yürü, zıpla, eğil', ['A', 'D', 'W', 'S'])}${row('1. normal vuruşlar', ['R', 'T', 'Y'])}${row('1. özel hareketler', ['F', 'G', 'H', 'V'])}${row('1. süper, karşılama', ['B', 'C'])}${row('2. yürü, zıpla, eğil', ['←', '→', '↑', '↓'])}${row('2. normal vuruşlar', ['I', 'O', 'P'])}${row('2. özel hareketler', ['J', 'K', 'L', 'N'])}${row('2. süper, karşılama', ['M', 'U'])}</dl></div>`;
     $('helpBody').innerHTML = `<div class="cols">${cols}
-      <div><h3>Ayakta kalmak için</h3><ul><li>Gard almak için rakipten uzağa doğru bas.</li><li>Tutma gardı deler. Tutulduğun an Tutuş tuşuna basarsan kurtulursun.</li><li>Çelme gibi alçak vuruşlar yalnızca eğilerek, havadan gelenler yalnızca ayakta durdurulur.</li><li>Taş Vuruşu yavaştır ama gardı çabuk kırar.</li><li>Vurdukça ve darbe yedikçe alttaki süper barı dolar. Dolunca bir kez kullanabileceğin en güçlü hamlen hazırdır: ${coarse ? 'Süper düğmesine' : 'X tuşuna'} bas.</li></ul></div></div>`;
+      <div><h3>Ayakta kalmak için</h3><ul><li>Gard almak için rakipten uzağa doğru bas.</li><li>Tutma gardı deler. Tutulduğun an Tutuş tuşuna basarsan kurtulursun.</li><li>Çelme gibi alçak vuruşlar yalnızca eğilerek, havadan gelenler yalnızca ayakta durdurulur.</li><li>Zıplarken de her tuş çalışır: atış çapraz iner, Taş Vuruşu dalar, Tutuş havada kapar.</li><li>Karşılama vuruşu ve atışı geri çevirir, ama tutuşa açıktır.</li><li>Rakibin tepesine inersen üstünde durursun. Senin tepene çıkarsa Tutuşla yakala.</li><li>Taş Vuruşu yavaştır ama gardı çabuk kırar.</li><li>Vurdukça ve darbe yedikçe alttaki süper barı dolar. Dolunca bir kez kullanabileceğin en güçlü hamlen hazırdır: ${coarse ? 'Süper düğmesine' : 'X tuşuna'} bas.</li></ul></div></div>`;
   }
 
   // --- dövüş ---
@@ -222,9 +222,12 @@
     const id = state.sel[0], M = EP.moves[id], tus = (b) => (coarse ? '' : ` (${SOLO[0].acts[ACTS.indexOf(b)]})`), L = [], vur = (k) => (e) => e.type === 'hit' && e.i === 0 && e.m.slot === k;
     const atis = M.sig.proj ? (e) => e.type === 'hit' && e.i === 0 && e.m.slot === 'proj' : vur('sig'); L.push(['sig', `${M.sig.n}${tus(B.SIG)} ile vur`, atis]);
     L.push(['zincir', `Üst üste üç vuruş: Yumruk, Yumruk, Tekme`, (e) => e.type === 'hit' && e.i === 0 && e.combo >= 3]);
-    if (M.bond.counter) L.push(['bond', `${M.bond.n}${tus(B.BOND)} ile bir vuruşu em, eş dövüşürken dene`, (e) => e.type === 'absorb' && e.i === 0]); else L.push(['bond', `${M.bond.n}${tus(B.BOND)}${M.bond.grab ? ': yakala, gard alan eşi de tutar' : ' ile vur'}`, M.bond.proj ? (e) => e.type === 'hit' && e.i === 0 && e.m.slot === 'proj' : vur('bond')]);
+    L.push(['bond', `${M.bond.n}${tus(B.BOND)}: yakala, gard alan eşi de tutar`, vur('bond')]);
+    L.push(['capraz', `Zıplarken atış${tus(B.SIG)} ya da dalış${tus(B.E)} ile vur`, (e) => e.type === 'hit' && e.i === 0 && (e.m.slot === 'aE' || (e.m.slot === 'proj' && e.capraz))]);
+    L.push(['karsi', `Eş dövüşürken bir vuruşunu karşıla${tus(B.TUT)}`, (e) => e.type === 'karsi' && e.i === 0]);
+    L.push(['tepe', 'Zıplayıp eşin tepesine çık', (e) => e.type === 'tepe' && e.i === 0]);
     L.push(['alcak', `Gard alan eşin gardını Taş Vuruşu${tus(B.E)} ile kır`, (e) => e.type === 'break' && e.i === 1]);
-    if (M.anti) L.push(['anti', `Zıplayan eşi ${M.anti.n}${tus(B.ANTI)} ile düşür`, (e) => e.type === 'hit' && e.i === 0 && e.m.slot === 'anti' && e.hava]); else L.push(['hava', 'Zıplarken Tekme ile vur', (e) => e.type === 'hit' && e.i === 0 && e.m.slot === 'aK']);
+    L.push(['anti', `Zıplayan eşi ${M.anti.n}${tus(B.ANTI)} ile düşür`, (e) => e.type === 'hit' && e.i === 0 && e.m.slot === 'anti' && e.hava]);
     L.push(['super', `${M.super.n}${tus(B.S)}: süperini kullan`, (e) => e.type === 'super' && e.i === 0]); return L;
   }
   function antBasla() { const v = state.kind === 'train'; $('ant').hidden = !v; if (!v) return; Object.assign(ant, { g: 100, son: 0, en: [0, 0], n: 0, h: 0, bit: new Set(save.ders[state.sel[0]] || []), L: gorevler() }); antCiz(); }

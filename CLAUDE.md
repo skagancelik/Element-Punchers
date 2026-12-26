@@ -12,7 +12,8 @@ Değerli taşların ve minerallerin dövüştüğü tarayıcı oyunu. Ekranda g�
 - Benzer işlerden uzak dur: "Gem Fighter" ve "Crystal Gems" adları kullanılmaz, gövdeye gömülü taş, iki dövüşçünün birleşmesi ve taş gibi parçalanan beden yoktur.
 - Can herkeste eşit. Bir hamle her rakibe aynı hasarı verir, taşların eşleşmesi ve sertliği sonucu değiştirmez. Testler bunu denetler.
 - Her dövüşçünün yumruğu, tekmesi, atışı, tutuşu ve özel hareketleri ötekilerden gözle ayrılır, aynı duruş ya da aynı atış iki dövüşçüye verilmez. Herkes uzaktan bir şey atar ama her atış başka davranır: seken top, üçlü atış, su hortumu, yerden çıkan kristaller, patlayan küp, kancalı zincir, içine alan reçine topu, anında giden cam bıçaklar.
-- Boş yuvalar bilerek boştur: Zümrüt, Pirit ve Kehribar'da hava savar yok.
+- Tuşların anlamı herkeste aynıdır: A atış, S tutuş, D hikaye hareketi, Z yükselen vuruş, X süper, C karşılama. Hiçbir yuva boş kalmaz ve tuşlar havada da bir şey yapar.
+- Her dövüşçünün kısa bir hikayesi vardır (`data.js` içindeki `hikaye`), atışı ile hikaye hareketi oradan gelir. Hikaye kurgudur ama içindeki taş bilgisi doğru olmalı.
 - Sıcaklık mekaniği ilk sürümde yok.
 - Dövüşçüler dosttur, dövüş birbirlerini güçlendiren antrenmandır. Her raundun sonunda, bütün modlarda `EP.dost(s)` ile `dost` evresi başlar: kazanan elini uzatır, yenilen tutunup kalkar, yumruk tokuştururlar. Süre bitip kimse düşmediyse kaldırma yoktur, yalnızca yumruk tokuştururlar. Gülmezler, her tuş ve dokunuş sahneyi geçer. Kare sayıları `engine.js` içindeki `EP.DOST`, duruşlar `pose.js` içindeki `dostane`, ellerin buluşması `rig.js` içindeki `el`.
 - Mekanlarda seyirci yoktur. Düz görselden yapılan insanlar kartondan kesilmiş gibi durduğu için kaldırıldı, geri konmaz.
@@ -40,7 +41,7 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 - `js/vfx.js`: vuruş, taş ve süper efektleri. `js/audio.js`: müzik ve ses. Kayıtlar `ses/` içinde, eksik kalanı kodla üretilir. Dövüşçü sesleri `ses/dovuscu-<simge>.mp3` (Gemini ses modeliyle üretildi), bölümlerin yeri `VOX` tablosunda. `GEAR` kıyafetin hışırtısını ve adım ağırlığını belirler.
 - `js/main.js`: ekranlar, girdi, kayıt, döngü, kamera çekimleri, Demo modu (`nextDemo`), ekrandaki tıklanabilir tuşlar (`buildKeys`), dokunmatik tuşlar (`padUpdate`, telefonda hep görünür) ve göstergeler. Göstergeler `#ui`, sahne `#gl` tuvaline çizilir. Antrenman modu `state.kind === 'train'`: eşin davranışı `esAI`, görevler `gorevler`, sayaç ve can doldurma `antTick`. Yakın çekim ve bitişte `#game.film` sınıfı bütün düğmeleri gizler. Nakavt ağır çekiminde `V.draw(t, k)` iki oyun karesinin arasını çizer. Ses düzeyleri `save.vol` (müzik, efekt, dövüşçü).
 
-Tuşlar: üst sıra normal vuruşlar, altındaki sıralar tek tuşla özel hareketler (`main.js` içinde `SOLO` ve `DUO`). Motor özel hareketi `B.SIG`, `B.BOND`, `B.MOVE`, `B.ANTI` bitlerinden okur, iki tuşlu yol yapay zeka ve oyun kolu için durur.
+Tuşlar: üst sıra normal vuruşlar, altındaki sıralar tek tuşla özel hareketler (`main.js` içinde `SOLO` ve `DUO`). Motor özel hareketi `B.SIG`, `B.BOND`, `B.MOVE`, `B.ANTI`, `B.TUT` bitlerinden okur, iki tuşlu yol yapay zeka ve oyun kolu için durur.
 
 Birim: `EP.PX = 1/70` motor pikselini metreye çevirir, `EP.wx(px)` sahnedeki yatay konumu verir.
 
@@ -53,6 +54,8 @@ Hareketlerin kuralı ve duruşu temadan bağımsızdır, taşa özgü ad, renk v
 Özel davranışlar: `shots` ve `kat` ardışık atışın kareleri ve yükseklikleri, `dalis` havadan çapraz dalış, `uza` etkin karelerde uzayan kutu (kanca). Atışlarda `g` yer çekimi, `sek` sekme, `patla` yere değince dönüştüğü atış, `guc` tuttukça eklenen hız, `up` havaya kaldırma, `balon` rakibi içine alma süresi, `hayalet` başka atışla çarpışmama.
 
 Tutuş `grab`: `dur` süre, `an` darbe kareleri (sonuncusu bırakır), `yol` satırları [oran, rakibin önde uzaklığı, yüksekliği, dönüş derecesi, tutanın ilerlemesi, tutanın yüksekliği], `cevir` tur sayısı, `geri` arkaya fırlatma, `pull` çekme süresi, `carp` yere çarpma, `poz` `pose.js` içindeki `TUT` satırı. Takla ve kendi çevresinde dönüş `pose.js` içindeki `DON` tablosunda, gövdeye `view.js` içindeki `dondur` uygular.
+
+Herkeste ortak özel hareketler `EP.ortak` içindedir: `tut` karşılama, `hava` havada kapma, `kap` tepedekini yakalama, `makas` tepeden fırlatma, `ez` tepeden basma, `cevir` karşılanan vuruşun sahibini savurma. Zıplarken çıkan çapraz atışlar `EP.hava[id]`, çapraz dalış `aE`. Karşılama `engine.js` içinde `karsila`, rakibin üstünde durma `tepe` durumudur (`tepeyeCik`, `tepede`). Yeni atış eklenince karşılanıp geri döndüğünü test denetler. Tutuşta `hava` havada kapar, `isin` rakibin ışınlandığı an. Atışta `don` geri çağıran çekim, `capraz` ilk hız.
 
 Normal vuruşlar `normals` içinde ortaktır, dövüşçünün farkı `own` tablosundadır ve ikisi `EP.kit[id]` içinde birleşir. İsabet üstünlüğü (`hs - (a - 1 + r)`) hazırlıktan büyük olursa sonsuz zincir çıkar, test bunu denetler. Duruş ve yürüyüş farkı `pose.js` içindeki `ST` tablosunda.
 
