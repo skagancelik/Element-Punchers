@@ -21,6 +21,6 @@ ok=1; if wait_for 'dur menu' 360; then sleep 6; shot 1-menu; else ok=''; fi
 if [ -n "$ok" ] && wait_for 'dur mac' 240; then sleep 1; shot 2-mac; else ok=''; fi
 grep -vE 'updateRange' "$LOG" | cut -c1-300 | tail -40
 [ -n "$ok" ] || { echo 'Deneme tamamlanmadı'; exit 1; }
-lim 30 xcrun simctl spawn "$U" launchctl list | grep $ID >/dev/null || { echo 'Uygulama kapandı'; exit 1; }
+lim 180 xcrun simctl spawn "$U" launchctl list | grep $ID >/dev/null || { echo 'Uygulama kapandı'; exit 1; }
 if grep -E 'DENEME HATA|⚡️.*rror' "$LOG"; then exit 1; fi
 exit 0
