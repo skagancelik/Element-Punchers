@@ -1,15 +1,15 @@
 # Denge notları
 
-Ölçüm: `node tools/balance.js 400`, Zor düzeyde bilgisayara karşı bilgisayar (26 Aralık 2026). Havadan atış ve dalış, karşılama, tepeye çıkma ve yeni tutuşlar eklendikten sonra yalnızca hasar çarpanları yeniden ayarlandı.
+Ölçüm: Zor düzeyde bilgisayara karşı bilgisayar, eşleşme başına 1600, toplam 44.800 maç (27 Aralık 2026). Ayarı bulurken kullanılmayan tohumlarla ölçüldü.
 
-- Dövüşçülerin ortalama kazanma oranı 48 ile 52 arasında.
-- 28 eşleşmenin 21'i 60'a 40 sınırının içinde. En kötüleri Akuamarin-Obsidyen (72'ye 28), Obsidyen-Elmas (70'e 30) ve Elmas-Kehribar (65'e 35). Bu üçü sıradaki ayar işidir.
-- Ortalama raunt 40 saniye. Rauntların yaklaşık yüzde 59'u Taş hamlesiyle bitiyor.
-- 400 maçta tek eşleşmenin ölçüm payı yaklaşık 2,5 puandır. Sayıları bu payın altındaki farklara göre değiştirme.
+- 28 eşleşmenin hepsi 60'a 40 sınırının içinde. Sınıra en yakınlar Manyetit-Kehribar (yaklaşık 41'e 59), Elmas-Obsidyen (42'ye 58) ve Akuamarin-Pirit (42'ye 58).
+- Dövüşçülerin ortalama kazanma oranı 47 ile 53 arasında.
+- Ortalama raunt 37 saniye. Rauntların yaklaşık yüzde 62'si Taş hamlesiyle bitiyor.
+- Tek eşleşmenin sonucu tohum aralığına göre birkaç puan oynar. `balance.js` 1'den başlayan tohumları kullanır ve 1200 maçta Akuamarin-Zümrüt'ü 38'e 62 gösterir. Sekiz ayrı aralıkta 4800 maçın ortalaması ise 44'e 56'dır. Sınırdaki bir eşleşmeye karar vermeden önce başka tohumlarla da ölç, 100 maçlık tabloya göre sayı değiştirme.
 
 ## Sayılar nasıl bulundu
 
-Hız, hasar ve toparlanma gibi 44 sayı birlikte rastgele oynatılıp her birinin eşleşmelere etkisi doğrusal olarak kestirildi, sonra küçük adımlarla ölçülerek ilerlendi. Aynı tohumlarla yapılan arama kendi maçlarına uyum sağlıyor: sonucu her zaman başka tohumlarla (`balance.js`) doğrula. Tek sayıyı elle oynatmak genellikle bir eşleşmeyi düzeltirken başkasını bozar.
+Hız, hasar, hazırlık, toparlanma, tutuşun kayma uzaklığı ve tekmenin menzili gibi 107 sayı birlikte rastgele oynatılıp her birinin eşleşmelere etkisi doğrusal olarak kestirildi, sonra küçük adımlarla ölçülerek ilerlendi. Kare sayıları tam sayıya yuvarlandığı için eşleşmeler sıçrayabilir, bu yüzden son adımlarda yalnızca hasar değiştirildi. Aynı tohumlarla yapılan arama kendi maçlarına uyum sağlıyor: sonucu her zaman başka tohumlarla doğrula. Tek sayıyı elle oynatmak genellikle bir eşleşmeyi düzeltirken başkasını bozar. Hareketlerin kuralı, duruşu ve efekti bu ayarda değişmedi.
 
 ## Kurallar
 
