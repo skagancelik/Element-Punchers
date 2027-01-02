@@ -14,10 +14,11 @@
     He: { range: 300, far: 0.6, rush: 0.3 }, Ne: { range: 330, far: 0.55, rush: 0.3 },
   };
 
-  EP.makeAI = function (i, level, seed) {
+  // sov: Demo modunda açık, bar baskınını, hipnozu ve dumanı sık yapar, bunlara karşı da gevşek davranır
+  EP.makeAI = function (i, level, seed, sov) {
     let r = (seed || 1) >>> 0;
     const rnd = () => { r = (r * 1664525 + 1013904223) >>> 0; return r / 4294967296; };
-    const L = LV[level];
+    const L = sov ? { ...LV[level], dal: 0.75, anti: 0.15, tut: 0.06 } : LV[level];
     let q = [], seen = '', seenP = null, wait = 0, plan = null, conf = 0, hit = 0, cik = 0;
     // Rakibin son hareketleri. Aynısı üst üste gelirse alışkanlık sayılır ve ona göre davranılır
     const mem = []; let last = null, lastT = 0;
@@ -39,11 +40,12 @@
       };
 
       // Rakibin tepesinde ya da rakip kendi tepesindeyken: üstteki basar ya da fırlatır, alttaki yakalamaya çalışır
-      if (f.st === 'tepe') { if (f.t === 12 + Math.round(L.react * 0.6)) press(!f.baskin && rnd() < 0.55 ? B.U : rnd() < 0.5 ? B.BOND : rnd() < 0.7 ? B.K : B.U | fw, 2); const c = q[0]; if (!c) return 0; if (--c[1] <= 0) q.shift(); return c[0]; }
-      if (o.st === 'tepe' && o.t === 6 + Math.round(L.react * 0.7) && (EP.isFree(f) || f.st === 'block')) { if (rnd() < 0.2 + L.block * 0.7) press(B.BOND, 3); else q = [[B.U | bk, 4]]; }
+      if (f.st === 'tepe') { if (f.t === 12 + Math.round(L.react * 0.6)) press(!f.baskin && rnd() < (sov ? 1 : 0.55) ? B.U : rnd() < 0.5 ? B.BOND : rnd() < 0.7 ? B.K : B.U | fw, 2); const c = q[0]; if (!c) return 0; if (--c[1] <= 0) q.shift(); return c[0]; }
+      if (o.st === 'tepe' && o.t === 6 + Math.round(L.react * 0.7) && (EP.isFree(f) || f.st === 'block')) { if (rnd() < (sov ? 0.1 : 0.2 + L.block * 0.7)) press(B.BOND, 3); else if (sov) q = [[0, 10]]; else q = [[B.U | bk, 4]]; }
       // Bar baskını: tutunan tempoyla vurur, alttaki zıplayıp indirir ya da barı sallar
       if (f.st === 'bar') { const n = f.t % (16 + Math.round(L.react * 0.5)); return f.t > EP.BAR.CIK && n < 2 ? B.P : 0; }
       if (o.st === 'bar' && (EP.isFree(f) || f.st === 'jump')) {
+        if (sov && o.t < 105) { q = []; return 0; }
         if (f.y > 0) { if (!q.length && dist < 90 && f.y > 50) press(B.K, 2); } else if (o.t === 8 + Math.round(L.react * 1.4) || (o.t > 30 && o.t % 40 === 0)) { q = rnd() < 0.35 + L.block * 0.5 ? (dist < 70 ? (mv.anti && rnd() < 0.35 ? [[B.ANTI, 3]] : [[B.U, 3], [0, 7], [B.K, 3], [0, 6]]) : [[fw, 6], [B.U | fw, 3], [0, 7], [B.K, 3], [0, 6]]) : Array.from({ length: 8 }, (_, k) => [k & 1 ? fw : bk, 4]); }
         else if (!q.length) q = [[dist > 60 ? fw : 0, 4]];
         const c = q[0]; if (!c) return 0; if (--c[1] <= 0) q.shift(); return c[0];
@@ -53,7 +55,7 @@
         if (dist > 84) q = [[fw, 3]]; else if (o.buyu === 'hipnoz' && o.buyuN < 3 && o.stun > 16) press(B.P, 2); else if (f.bar >= 100 && f.id !== 'He' && rnd() < L.sup) slot('super'); else rnd() < 0.5 ? press(B.E, 2) : slot('bond');
       }
       // Dumanın içindeyse çıkar
-      const du = s.proj.find((p) => p.k === 'duman' && p.o !== i && Math.abs(p.x - f.x) < p.w / 2 + 8); if (du && f.y <= 0 && EP.isFree(f) && f.duman > L.react * 1.3) { const d = f.x >= du.x ? B.R : B.L, duvar = d === B.R ? f.x > EP.STAGE - 130 : f.x < 130; q = []; return duvar ? (d === B.R ? B.L : B.R) | (f.t % 20 < 3 ? B.U : 0) : d; }
+      const du = s.proj.find((p) => p.k === 'duman' && p.o !== i && Math.abs(p.x - f.x) < p.w / 2 + 8); if (du && f.y <= 0 && EP.isFree(f) && f.duman > L.react * (sov ? 4 : 1.3)) { const d = f.x >= du.x ? B.R : B.L, duvar = d === B.R ? f.x > EP.STAGE - 130 : f.x < 130; q = []; return duvar ? (d === B.R ? B.L : B.R) | (f.t % 20 < 3 ? B.U : 0) : d; }
       // yakalanınca kurtulmayı dene
       if (f.st === 'held') { if (f.t === 4 && rnd() < L.block * 0.35) press(B.E | B.P, 3); }
       // isabet ettiyse zincirle
@@ -102,7 +104,7 @@
         const reach = threat[0] === 'a' ? ((o.move.box ? o.move.box[1] : o.move.hipno[0]) || 100) + (o.move.slide ? 150 : 40) : 200;
         if (threat === 'j' && rnd() < Math.max(L.anti, kn)) { if (mv.anti && dist < 100) slot('anti'); else { const z = rnd() * (kn > 0.4 ? 0.5 : 1); if (z < 0.5) q = [[bk, 18]]; else press(B.K, 2); } }
         else if (threat[0] === 'a' && dist < reach) {
-          if (o.move.hipno) { if (rnd() < sure) q = [[bk, Math.max(4, o.move.s - o.mt + 6)]]; } // gözünü aynadan kaçırır
+          if (o.move.hipno) { if (rnd() < (sov ? 0.25 : sure)) q = [[bk, Math.max(4, o.move.s - o.mt + 6)]]; } // gözünü aynadan kaçırır
           else if (!o.move.grab && o.move.slot !== 'super' && o.mt < o.move.s + 2 && rnd() < L.tut * (f.id === 'Ne' ? 2 : 1)) q = [[0, Math.max(1, o.move.s - o.mt - 4)], [B.TUT, 3], [0, 14]]; // vuruşu karşılar
           else if (o.move.grab) { if (rnd() < sure) { if (o.move.slide && dist < 110 && o.mt < o.move.s && rnd() < 0.5) press(B.P, 2); else q = [[B.U | bk, 4], [0, 8]]; } }
           else if (o.move.beam && o.move.slot === 'sig') { const left = o.move.s + o.move.a - o.mt + 1; if (left > 0 && rnd() < sure) q = kn > 0.4 && left > 9 && rnd() < 0.6 ? [[B.U | fw, 4], [0, 10]] : [[B.D | bk, left], [fw, kn > 0.4 ? 24 : 14]]; } // ışının altına eğilir, sonra yaklaşır
@@ -135,7 +137,7 @@
           return;
         }
         cik = 0;
-        if (!f.baskin && o.y <= 0 && f.id !== 'He' && rnd() < L.dal * 0.7) { const J = EP.stats[f.id], t = (J.jump + Math.sqrt(Math.max(0, J.jump ** 2 - 2 * J.grav * 108))) / J.grav; if (Math.abs(dist - J.jx * t) < 24) { cik = 1; q = [[B.U | fw, 3], [0, 2]]; return; } }
+        if (!f.baskin && o.y <= 0 && f.id !== 'He' && rnd() < L.dal * 0.7) { const J = EP.stats[f.id], t = (J.jump + Math.sqrt(Math.max(0, J.jump ** 2 - 2 * J.grav * 108))) / J.grav; if (sov && standing && o.st !== 'attack' && Math.abs(dist - J.jx * t) < 90 && Math.abs(dist - J.jx * t) >= 24) { q = [[dist > J.jx * t ? fw : bk, 3]]; return; } if (Math.abs(dist - J.jx * t) < 24) { cik = 1; q = [[B.U | fw, 3], [0, 2]]; return; } }
         if (f.fluid) { q = [[fw, 14]]; return; }
         if (f.bar >= 100 && standing && rnd() < L.sup * 0.5) {
           const rg = { C: 170, H: 160, O: 420, Cl: 270, Na: 220, Fe: 600, He: 300, Ne: 520 }[f.id];
@@ -150,7 +152,7 @@
         }
         const guarding = o.st === 'block' || EP.blocking(o, f.x);
         if (f.id === 'Fe' && dist > 90 && dist < 235 && x < 0.24) { slot('bond'); return; }
-        const buyu = !o.uyanik && o.st !== 'hipno' && (f.id === 'Ne' ? dist > 100 && dist < 250 && x < 0.1 : f.id === 'He' ? dist > 120 && dist < 330 && x < 0.2 && !s.proj.some((p) => p.o === i && (p.k === 'duman' || EP.projs[p.k].bir)) : 0); if (buyu) { q = [[0, 1], [B.MOVE, 3], [0, 2]]; return; }
+        const buyu = !o.uyanik && o.st !== 'hipno' && (f.id === 'Ne' ? dist > 100 && dist < 250 && x < (sov ? 0.5 : 0.1) : f.id === 'He' ? dist > 120 && dist < 330 && x < (sov ? 0.6 : 0.2) && !s.proj.some((p) => p.o === i && (p.k === 'duman' || EP.projs[p.k].bir)) : 0); if (buyu) { q = [[0, 1], [B.MOVE, 3], [0, 2]]; return; }
         if (dist < 78) {
           if (x < (know('tut') > 0.3 ? 0.7 : guarding ? 0.5 : 0.2)) slot('bond');
           else if (x < 0.55) press(rnd() < 0.3 ? B.D | B.P : B.P, 2);

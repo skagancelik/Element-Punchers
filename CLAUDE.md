@@ -26,7 +26,7 @@ Betikler `index.html` içindeki sırayla yüklenir ve ortak `EP` nesnesine yazar
 
 - `js/moves.js`: bütün hamle, atış ve gövde sayıları. Denge ayarı burada yapılır.
 - `js/engine.js`: kurallar. DOM, `Math.random` ve saat kullanmaz. Aynı girdiler aynı maçı verir. Görüntü ve ses için `s.ev` olaylarını üretir.
-- `js/ai.js`: bilgisayar rakip. Rakibin son yedi hareketini aklında tutar (`mem`, `know`), tekrarlananı bekler ve boşluğunu cezalandırır (`learn`, `punish` düzeye göre). Yalnızca tuş maskesi döndürür, duruma dokunmaz.
+- `js/ai.js`: bilgisayar rakip. Rakibin son yedi hareketini aklında tutar (`mem`, `know`), tekrarlananı bekler ve boşluğunu cezalandırır (`learn`, `punish` düzeye göre). Yalnızca tuş maskesi döndürür, duruma dokunmaz. Dördüncü değişken `sov` Demo modunda açıktır: bar baskınını, hipnozu ve dumanı sık yapar, savunma gevşer. Normal modların dengesine etkisi yoktur.
 - `js/data.js`: oyunun adı, dövüşçü metinleri, hamle açıklamaları.
 - `js/mesh.js`: uzaklık alanından ağ üretir. `js/body.js`: insan gövdesi ve eller. `js/head.js`: baş. Profil, yüz genişliği, burun ve dudak eğrileri nokta nokta oradadır. `js/pose.js`: pozlar ve hareketler. `js/rig.js`: iskelet, ters kinematik, kumaş şeritler.
 - `js/cast.js`: sekiz dövüşçünün oranları, saçı, kıyafeti ve renkleri. Kıyafet dosyanın başındaki terzi yardımcılarıyla (`top`, `sleeve`, `pants`, `belt`, `collar`), saç `scalp` üstüne `lock` perçemleriyle (`sweep`, `band`, `nape`, `brow`, `tuft`) kurulur. Kol ağızları içi boş olmalı ve içinden bilek görünmeli (`oyuk`, `bilek`), yoksa el kopuk durur. `wrist`, `twin`, `fist`, `mist` üstünde taşıdığı taşı açar. `boya: [renk, parlaklık]` üst kıyafeti dokuya dokunmadan yeniden renklendirir.

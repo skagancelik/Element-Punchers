@@ -211,3 +211,12 @@ test('tütsü dumanı içinde kalanı uyutur, içinden çıkan uyumaz, ilk vuru�
   const k = fight('He', 'Fe', 230), M = []; run(k, 130, tapAt(B.MOVE), (i) => (i > 30 ? B.R : 0), M); assert.ok(!M.some((e) => e.type === 'buyu'));
   const q = fight('He', 'Fe', 60); Object.assign(q.f[1], { st: 'hipno', buyu: 'uyku', stun: 90, t: 0 }); run(q, 14, tapAt(B.P), 0); assert.ok(q.f[1].hp < 1000); assert.notEqual(q.f[1].st, 'hipno');
 });
+
+test('Demo modundaki bilgisayar bar baskınını, hipnozu ve dumanı gösterir', () => {
+  const say = { bar: 0, hipnoz: 0, uyku: 0 };
+  for (let k = 0; k < 4; k++) {
+    const s = EP.create('Ne', 'He'), A = EP.makeAI(0, 2, k * 77 + 1, true), Z = EP.makeAI(1, 2, k * 991 + 5, true), eski = ['', '']; let n = 0;
+    while (!s.over && n++ < 24000) { EP.step(s, A(s), Z(s)); for (const f of s.f) { if (f.st !== eski[f.i]) { eski[f.i] = f.st; if (f.st === 'bar') say.bar++; if (f.st === 'hipno') say[f.buyu]++; } } if (s.phase === 'ko' && s.pt > 5 && !s.over) EP.nextRound(s); }
+  }
+  assert.ok(say.bar >= 2 && say.hipnoz >= 4 && say.uyku >= 2, JSON.stringify(say));
+});

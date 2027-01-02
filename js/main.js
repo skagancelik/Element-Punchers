@@ -198,15 +198,16 @@
 
   // --- dövüş ---
   let s = null, ai = null, ai0 = null, demo = { L: [], n: 0 }, last = performance.now(), acc = 0, combo = [null, null], big = null, fin = null, ghost = [0, 0], tags = [];
-  // Demo: bilgisayar iki tarafı da oynatır. 28 eşleşme karışık sırayla döner, art arda iki maçta aynı dövüşçü olmamasına bakılır
+  // Demo: bilgisayar iki tarafı da oynatır. Hipnoz ve duman sık görünsün diye üç maçın ikisinde Obsidyen ya da Kehribar vardır, art arda iki maçta aynı dövüşçü olmamasına bakılır
   function nextDemo() {
-    if (!demo.L.length) { for (const [i, a] of EP.order.entries()) for (const b of EP.order.slice(i + 1)) demo.L.push(Math.random() < 0.5 ? [a, b] : [b, a]); demo.L.sort(() => Math.random() - 0.5); }
-    const k = Math.max(0, demo.L.findIndex((q) => !q.some((x) => state.sel.includes(x)))); state.sel = demo.L.splice(k, 1)[0]; state.stage = demo.n++ % EP.stages.length; startFight();
+    const buyulu = (q) => q.includes('Ne') || q.includes('He'), ister = demo.n % 3 < 2, uyan = (q) => buyulu(q) === ister;
+    if (!demo.L.some(uyan)) { const Y = []; for (const [i, a] of EP.order.entries()) for (const b of EP.order.slice(i + 1)) Y.push(Math.random() < 0.5 ? [a, b] : [b, a]); demo.L.push(...Y.filter(uyan).sort(() => Math.random() - 0.5)); }
+    let k = demo.L.findIndex((q) => uyan(q) && !q.some((x) => state.sel.includes(x))); if (k < 0) k = demo.L.findIndex(uyan); state.sel = demo.L.splice(k, 1)[0]; state.stage = demo.n++ % EP.stages.length; startFight();
   }
   function startFight() {
     let lv = save.lv; if (state.kind === 'demo') lv = 1 + (demo.n % 2);
     if (state.kind === 'cup') { state.sel[1] = state.cup.r[state.cup.n]; lv = [0, 0, 1, 1, 1, 2, 2][state.cup.n]; state.stage = state.cup.n % EP.stages.length; }
-    s = state.s = EP.create(state.sel[0], state.sel[1]); ai = state.kind === 'two' ? null : state.kind === 'train' ? esAI() : EP.makeAI(1, lv, (Math.random() * 1e9) | 0); ai0 = state.kind === 'demo' ? EP.makeAI(0, lv, (Math.random() * 1e9) | 0) : null;
+    s = state.s = EP.create(state.sel[0], state.sel[1]); ai = state.kind === 'two' ? null : state.kind === 'train' ? esAI() : EP.makeAI(1, lv, (Math.random() * 1e9) | 0, state.kind === 'demo'); ai0 = state.kind === 'demo' ? EP.makeAI(0, lv, (Math.random() * 1e9) | 0, true) : null;
     V.setArena(state.stage); V.fx.clear(); V.setActors([{ id: state.sel[0] }, { id: state.sel[1], alt: state.sel[0] === state.sel[1] }]); combo = [null, null]; fin = null; ghost = [EP.HP, EP.HP]; tap = [0, 0]; down.clear(); tags = [];
     state.mode = 'fight'; state.paused = false; trail = []; show(''); game.classList.add('fight'); $('pauseBtn').hidden = false; showPad(); buildKeys(); if (document.activeElement) document.activeElement.blur();
     antBasla(); big = null; EP.audio.song(EP.stages[state.stage].song); V.derle(); roundIntro(true); acc = 0; last = performance.now();
