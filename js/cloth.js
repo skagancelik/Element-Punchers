@@ -3,17 +3,17 @@
   const EP = (g.EP = g.EP || {}), T = g.THREE; if (!T) return;
   const v3 = (x, y, z) => new T.Vector3(x, y, z), S = Math.sin, C = Math.cos, a = v3(), d = v3(), b = v3(), n = v3(), s = v3();
   const rgb = (h) => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
-  const mesh = (scene, mat, V, I) => { const G = new T.BufferGeometry(); for (const [k, q] of [['position', 3], ['normal', 3], ['tone', 4]]) G.setAttribute(k, new T.BufferAttribute(new Float32Array(V * q), q)); G.setIndex(I); const m = new T.Mesh(G, mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m; };
+  const mesh = (scene, mat, V, I) => { const G = new T.BufferGeometry(); for (const [k, q] of [['position', 3], ['normal', 3], ['tone', 4], ['kk', 3]]) G.setAttribute(k, new T.BufferAttribute(new Float32Array(V * q), q)); G.setIndex(I); const m = new T.Mesh(G, mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m; };
 
   // Etek: kalçaya bağlı koni. Her nokta hem kendi biçimine döner hem de hızını ve bacakları hisseder
   EP.Skirt = class {
     constructor(o, scene, D, share, hue) {
       this.o = o; const c = (this.c = o.cols), r = (this.r = o.rows), full = o.a[1] - o.a[0] > 6.2; this.full = full; this.mat = EP.skinMat(D, true, share); this.mat.defines.ETEK = 1; if (o.inside) { this.mat.U.uIn.value = 1; this.mat.U.cIn.value.set(o.inside); }
       const I = []; for (let j = 0; j < r - 1; j++) for (let i = 0; i < (full ? c : c - 1); i++) { const p = j * c + i, q = j * c + ((i + 1) % c); I.push(p, p + c, q, q, p + c, q + c); } this.m = mesh(scene, this.mat, c * r, I);
-      this.rest = []; this.p = []; this.q = []; const A = rgb(o.col), B = rgb(o.hem || o.col), tone = this.m.geometry.attributes.tone.array;
+      this.rest = []; this.p = []; this.q = []; const A = rgb(o.col), B = rgb(o.hem || o.col), tone = this.m.geometry.attributes.tone.array, kk = this.m.geometry.attributes.kk.array; // kk: kumaşın kendi koordinatı (metre) ve uca uzaklık
       for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) {
         const v = j / (r - 1), t = o.a[0] + ((o.a[1] - o.a[0]) * i) / (full ? c : c - 1), pl = 1 + S(t * 7 + 0.6) * 0.075 * v + S(t * 11) * 0.03 * v, rx = (o.r[0] + o.flare * v ** 0.85) * pl, rz = (o.r[1] + o.flare * v ** 0.85) * pl;
-        this.rest.push(v3(S(t) * rx, o.y - o.len * v, C(t) * rz)); this.p.push(v3()); this.q.push(v3()); const k = o.hem && j >= r - 1 - Math.max(0, Math.round((o.hemW || 0) / (o.len / r))) ? B : A, sh = 0.93 + 0.07 * S(t * 7 + 0.6); tone.set([k[0] * sh, k[1] * sh, k[2] * sh, 0], (j * c + i) * 4);
+        this.rest.push(v3(S(t) * rx, o.y - o.len * v, C(t) * rz)); this.p.push(v3()); this.q.push(v3()); const k = o.hem && j >= r - 1 - Math.max(0, Math.round((o.hemW || 0) / (o.len / r))) ? B : A, sh = 0.93 + 0.07 * S(t * 7 + 0.6); kk.set([t * (o.r[0] + o.flare * 0.6), o.len * v, o.len * (1 - v)], (j * c + i) * 3); tone.set([k[0] * sh, k[1] * sh, k[2] * sh, 0], (j * c + i) * 4);
       }
       this.w = []; for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) this.w.push(this.rest[j * c + i].distanceTo(this.rest[j * c + ((i + 1) % c)])); this.fresh = true; this.L = o.len / (r - 1);
       if (o.edge) { const E = []; for (let j = 0; j < r - 1; j++) for (let k = 0; k < 5; k++) { const p = j * 5 + k, q = j * 5 + ((k + 1) % 5); E.push(p, p + 5, q, q, p + 5, q + 5); } this.e = mesh(scene, new T.MeshBasicMaterial({ color: new T.Color(o.edge).multiplyScalar(3.2) }), r * 5, E); this.e.castShadow = false; if (hue) this.e.material.color.set(hue).multiplyScalar(3); }
