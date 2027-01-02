@@ -32,7 +32,7 @@
     // Darbenin yönünde açılan keskin kıvılcımlar
     const yarik = (x, y, d, n, c, sp, big) => { for (let i = 0; i < n; i++) { const a = R(-0.62, 0.62) + (i % 5 === 0 ? PI + R(-0.4, 0.4) : 0), v = R(0.35, 1) * sp * (i % 5 ? 1 : 0.5); add({ k: 1, x, y, z: 0.25, vx: d * C(a) * v, vy: S(a) * v + 0.012, vz: R(-0.3, 0.5) * v, g: 0.0028, dr: 0.9, s: R(0.016, 0.03) + 0.014 * big, st: 2.4, life: R(9, 16) + 10 * big, c: mul(c[i % c.length], 3), floor: 1 }); } };
     const smoke = (x, y, z, n, c, s, o) => { for (let i = 0; i < n; i++) add(Object.assign({ k: 2, x: x + R(-1, 1) * s * 0.5, y: y + R(-0.3, 0.5) * s * 0.5, z: z + R(-0.3, 0.3), vx: R(-1, 1) * 0.02, vy: R(0.002, 0.018), s: s * R(0.35, 0.6), s1: s * R(0.9, 1.5), life: R(30, 60), a: 0.4, c: rgb(c), vr: R(-0.02, 0.02), dr: 0.95 }, o)); };
-    const shards = (x, y, z, n, c, sp, o) => { for (let i = 0; i < n; i++) { const a = R(0.1, PI - 0.1), v = R(0.4, 1) * sp; add(Object.assign({ k: 5, x, y, z, vx: C(a) * v, vy: S(a) * v, vz: R(-0.4, 0.6) * v, g: 0.006, dr: 0.985, s: R(0.025, 0.07), life: R(40, 80), c: rgb(c), vr: R(-0.4, 0.4), floor: 1 }, o)); } };
+    const shards = (x, y, z, n, c, sp, o) => { for (let i = 0; i < n; i++) { const a = R(0.1, PI - 0.1), v = R(0.4, 1) * sp; add(Object.assign({ k: 5, x, y, z, vx: C(a) * v, vy: S(a) * v, vz: R(-0.4, 0.6) * v, g: 0.006, dr: 0.985, s: R(0.012, 0.036), life: R(40, 80), c: rgb(c), vr: R(-0.4, 0.4), floor: 1 }, o)); } };
     const ring = (x, y, z, c, s0, s1, life, o) => add(Object.assign({ k: 3, x, y, z, s: s0, s1, life, c: mul(c, 2), dr: 1 }, o)), gring = (x, c, s1, life, k) => add({ k: 6, x, y: 0.03, z: 0, s: 0.2, s1, life, c: mul(c, k || 2.4), dr: 1 });
 
     // anlık ışıklar
@@ -90,10 +90,10 @@ if (p.k === 'cam') { const an = Math.atan2(p.vy, Math.abs(p.vx)) * d; for (let i
       } if (s.proj.length) { const p = s.proj[0], l = lights[2]; l.position.set(wx(p.x), p.y * PX + 0.1, 0.7); l.color.setRGB(...rgb(PC[p.k])); l.intensity = ['bomba', 'proton', 'patlama'].includes(p.k) ? 3.5 : 1.2; } else lights[2].intensity *= 0.8;
     }
 
-    // çevresinde dönen küçük taş parçaları: süper bar doldukça çoğalır ve parlar
+    // çevresinde dönen küçük ışık zerreleri: süper bar doldukça çoğalır ve parlar
     function shells(f, t, a) {
       a = a || V.actors[f.i]; const x = wx(f.x), y = f.y * PX, GC = '#' + a.glow.getHexString();
-      const pw = f.bar / 100, hot = f.bar >= 100, n = 2 + Math.floor(pw * 4); if (f.st !== 'ko' && !f.hideE) for (let i = 0; i < n; i++) { const q = t * (0.035 + pw * 0.035) + (i * TAU) / n + f.i, ti = i % 2 ? 0.42 : -0.34, ex = x + C(q) * 0.72, ez = S(q) * 0.62, ey = y + 0.98 + C(q) * ti + S(q) * 0.1; now({ x: ex, y: ey, z: ez, s: 0.05 + pw * 0.05, c: mul(GC, 0.35 + pw) }); now({ k: 5, x: ex, y: ey, z: ez + 0.02, rot: S(t * 0.03 + i * 2) * 0.5, s: 0.026 + pw * 0.012, c: mul(GC, 1.1 + pw * 0.6) }); if (hot && t % 3 === 0) add({ k: 0, x: ex, y: ey, z: ez, s: 0.045, s1: 0.005, life: 14, c: mul(GC, 1.2) }); }
+      const pw = f.bar / 100, hot = f.bar >= 100, n = 2 + Math.floor(pw * 4); if (f.st !== 'ko' && !f.hideE) for (let i = 0; i < n; i++) { const q = t * (0.035 + pw * 0.035) + (i * TAU) / n + f.i, ti = i % 2 ? 0.42 : -0.34, ex = x + C(q) * 0.72, ez = S(q) * 0.62, ey = y + 0.98 + C(q) * ti + S(q) * 0.1; now({ x: ex, y: ey, z: ez, s: 0.022 + pw * 0.03, c: mul(GC, 0.5 + pw) }); if (hot && t % 3 === 0) add({ k: 0, x: ex, y: ey, z: ez, s: 0.045, s1: 0.005, life: 14, c: mul(GC, 1.2) }); }
     }
     // --- hamleye bağlı sürekli efektler ---
     function fighterFx(s, f, a, t) {
@@ -105,7 +105,7 @@ if (p.k === 'cam') { const an = Math.atan2(p.vy, Math.abs(p.vx)) * d; for (let i
       if (a.D.fist && f.st !== 'ko' && t % 3 === 0) { const h = a.fist[0]; sparks(h.x, h.y, h.z + 0.05, 1, t % 2 ? GC : '#fff0a8', 0.045); now({ ...pt(h), s: 0.16, c: mul(GC, 0.5) }); }
       if (a.D.mist && f.st !== 'ko' && t % 7 === 0) add({ k: 4, x: x + R(-0.4, 0.4), y: R(0.04, 0.3), z: R(-0.2, 0.4), vy: 0.004, s: 0.02, s1: 0.09, life: 22, c: mul(GC, 1) });
       if (f.armor && t % 2 === 0) { sparks(ch.x + R(-0.3, 0.3), ch.y + R(-0.8, 0.4), 0.25, 1, '#ff8a2e', 0.03, { g: -0.0006 }); }
-      if (f.bleach && t % 5 === 0) add({ k: 5, x: x + R(-0.4, 0.4), y: y + R(0.3, 1.6), z: 0.3, vy: 0.008, s: 0.03, life: 26, c: mul('#2fe08a', 1.3), rot: 0 }); if (f.squeak && t % 7 === 0) add({ k: 3, x: a.head.x, y: a.head.y, z: 0.2, s: 0.1, s1: 0.4, life: 16, c: mul('#ffa52e', 0.8) });
+      if (f.bleach && t % 5 === 0) add({ k: 0, x: x + R(-0.4, 0.4), y: y + R(0.3, 1.6), z: 0.3, vy: 0.008, s: 0.03, life: 26, c: mul('#2fe08a', 1.3), rot: 0 }); if (f.squeak && t % 7 === 0) add({ k: 3, x: a.head.x, y: a.head.y, z: 0.2, s: 0.1, s1: 0.4, life: 16, c: mul('#ffa52e', 0.8) });
       if (f.stored > 5 && t % 3 === 0) add({ k: 0, x: x + R(-0.4, 0.4), y: y + R(0.2, 1.7), z: R(-0.2, 0.3), vy: 0.02, s: 0.04 + f.stored / 1400, life: 18, c: mul('#ff5a24', 2.2) });
       if (f.balon > 0 && f.st === 'launched') { const b = a.chest; now({ k: 9, x: (b.x + a.toe[0].x + a.toe[1].x + b.x) / 4, y: (b.y + a.toe[1].y) / 2, z: 0.3, s: 0.92 + S(t * 0.13) * 0.03, c: mul('#ffa52e', 0.95), a: Math.min(1, f.balon / 8) }); if (t % 5 === 0) add({ k: 0, x: b.x + R(-0.6, 0.6), y: b.y + R(-0.7, 0.7), z: 0.3, vy: 0.012, s: 0.04, life: 22, c: mul('#ffd98a', 1.6) }); }
       if (f.st === 'broken' && t % 4 === 0) { const q = t * 0.1; add({ k: 4, x: a.head.x + C(q) * 0.3, y: a.head.y + 0.28, z: S(q) * 0.3, s: 0.09, life: 14, c: mul('#9fe8ff', 1) }); }

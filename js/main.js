@@ -123,7 +123,7 @@
   $('keysBtn').onclick = () => { save.keys = !save.keys; toggles(); store(); buildKeys(); $('keysBtn').blur(); };
   // ses düzeyleri: her kaydırmada o türden kısa bir örnek çalar
   const SES = [['m', 'Müzik'], ['e', 'Vuruş ve efektler'], ['s', 'Dövüşçülerin sesi']];
-  function renderSound() { $('soundBody').innerHTML = SES.map(([k, n]) => `<label><span>${n}</span><input type="range" min="0" max="100" step="5" data-vol="${k}" value="${Math.round(save.vol[k] * 100)}"><output>${Math.round(save.vol[k] * 100)}</output></label>`).join(''); }
+  function renderSound() { $('soundBody').innerHTML = SES.map(([k, n]) => `<label><span>${n}</span><input type="range" min="0" max="100" step="5" data-vol="${k}" value="${Math.round(save.vol[k] * 100)}"><output>${Math.round(save.vol[k] * 100)}</output></label>`).join('') + '<small>Pirit modelindeki atlet Elvaerwyn, bot Mindfront (CC BY 4.0, creativecommons.org/licenses/by/4.0), ikisi de değiştirildi. Gövde: MakeHuman (CC0).</small>'; }
   $('soundBody').addEventListener('input', (e) => { const k = e.target.dataset.vol; if (!k) return; save.vol[k] = EP.audio.vol[k] = e.target.value / 100; e.target.nextElementSibling.textContent = e.target.value; store(); });
   $('soundBody').addEventListener('change', (e) => { const k = e.target.dataset.vol; if (k === 'e') EP.audio.play('jab', 0); else if (k === 's') EP.audio.sample(state.sel[0]); });
   const leaveFight = () => { $('ant').hidden = true; keys.hidden = $('keysBtn').hidden = true; releaseKeys(); trail = []; state.paused = false; game.classList.remove('fight'); pad.hidden = true; $('pauseBtn').hidden = true; V.superBy = null; V.fx.clear(); EP.audio.song('menu'); };

@@ -34,3 +34,19 @@ Oyun açılırken ağ kurulmaz, `js/govde/` içindeki hazır ağlar okunur. `mes
 Yüz tek parça boyanır ve aynalanır, bu yüzden göz ya da ağzın üstünde iki görünüşün birleştiği bir yer yoktur. Kısa saç dibi yüz dokusunda boyalıdır, `cast.js` içindeki perçemler onun üstüne gelir ve rengini `hair` alanından alır.
 
 Python araçları `numpy`, `scipy` ve `Pillow` ister. Oyunun kendisi bunlara ihtiyaç duymaz.
+
+## Gerçek insan modeli (Pirit ile başladı)
+
+Kodla kurulan gövdeler oran ve birleşim yerlerinde yetersiz kaldığı için dövüşçüler MakeHuman tabanlı modele geçiyor. Önce Pirit yapıldı, ötekiler proje sahibinin onayından sonra.
+
+Gerekenler: `bpy` 5.3 kurulu bir Python ortamı, MPFB 2 eklentisi, MakeHuman sistem parçaları ile `shirts03`, `shoes03`, `skins02` paketleri, ARKit yüz birimleri, Poly Haven dokuları ve `meshoptimizer`. Betiklerdeki yollar `/tmp/mh` altını gösterir, betikler `/tmp/mh/is` içine kopyalanıp oradan çalışır.
+
+Adımlar (`tools/insan/`, hepsini `hepsi.sh` sırayla çalıştırır):
+
+1. `pirit.py` ölçü ve parça sözlüğü, `d5.py` gövde, atlet ve bot.
+2. `d6.py` pantolonun kumaş benzetimi, `d7.py` kemer, yelek ve el sargısı, `d8.py` saç ve ten tonu.
+3. `d9.py` görünmeyen yüzleri atar, ağı seyreltir, kemik ağırlıklarını ve yüz ifadelerini çıkarır.
+4. `d10.py` her şeyi tek yaprağa pişirir: renk, pürüz, kabartma, gölge. Kas ve gözenek kabartması ile sakal gölgesi burada eklenir.
+5. `d11.py` ve `doku.py` ham dosyaları yazar, `tools/insan.js` paketleyip `js/insan/<simge>.js` üretir.
+
+Kullanılacak her parçanın lisansına bakılır: yalnızca CC0 ya da CC BY, CC BY olanın sahibi README'ye yazılır.

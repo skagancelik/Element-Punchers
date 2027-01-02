@@ -124,7 +124,7 @@ kbd.y{border-color:var(--hot)}kbd.t{border-color:#5ab8ff}kbd.e{border-color:#46e
 #antEs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}#antEs button.opt{font-size:16px;min-height:34px;padding:5px 11px}#antSay{font-size:18px;font-weight:600}#antSay b{font:italic 900 26px/1 var(--f);color:var(--c);margin:0 0 0 5px}#antSay b:first-child{margin-right:12px}
 #antGorev{list-style:none;margin:0;padding:0;font-size:18px;font-weight:600;line-height:1.2;display:flex;flex-direction:column;gap:5px}#antGorev li{opacity:.88}#antGorev .on{opacity:1;color:var(--c)}#antGorev .tamam{opacity:.45;text-decoration:line-through}
 #game.touch #antGorev li:not(.on){display:none}#game.touch #ant{top:calc(var(--hs,1)*82px + 48px)}#game.touch #antEs button.opt{min-height:40px}
-#soundBody{display:flex;flex-direction:column;gap:26px;padding-top:20px;max-width:720px}#soundBody label{display:grid;grid-template-columns:minmax(0,240px) 1fr 3ch;gap:20px;align-items:center;font-size:24px}#soundBody input{width:100%;height:44px;accent-color:var(--c);touch-action:none}#soundBody output{text-align:right;font-variant-numeric:tabular-nums}
+#soundBody{display:flex;flex-direction:column;gap:26px;padding-top:20px;max-width:720px}#soundBody label{display:grid;grid-template-columns:minmax(0,240px) 1fr 3ch;gap:20px;align-items:center;font-size:24px}#soundBody input{width:100%;height:44px;accent-color:var(--c);touch-action:none}#soundBody small{font-size:14px;line-height:1.5;opacity:.6}#soundBody output{text-align:right;font-variant-numeric:tabular-nums}
 
 /* telefon ve tablet: dokunmatik tuşlar hep görünür */
 /* sağ başparmağın altında iki sıra: altta normal vuruşlar ve süper, üstte özel hareketler, onların üstünde karşılama. Dövüşün ortası açık kalır */
