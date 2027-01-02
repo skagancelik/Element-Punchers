@@ -37,7 +37,7 @@
     ['Havada kapma', ['hava', 'bond'], 'Zıplayan ya da havaya kalkmış rakibi yakalar, yere çalar.'],
     ['Karşılama', ['tut'], 'Tam zamanında bas: yumruk ve tekmenin sahibini arkana savurur, atışı geri yollar. Yukarı ya da aşağı basılı tutarsan atış o yöne gider. Tutuşa ve süpere karşı işe yaramaz.'],
     ['Tepesine çıkma', [], 'Zıplayıp rakibin tam üstüne in, omuzlarında durursun. Vurursan basıp sıçrar, Tutuşa basarsan bacaklarınla fırlatırsın.'],
-    ['Bar baskını', [], 'Rakibin tepesindeyken yukarı bas: can barı zincirlerle iner, tek elinle asılır, öbürüyle yumruklayıp canını kırarsın. Raunt başına bir kez, bitirici vuruş olmaz. Aşağı basarsan inersin. Asılan sen değilsen zıplayıp vur ya da sağa sola basarak barı sars.'],
+    ['Bar baskını', [], 'Rakibin tepesindeyken yukarı bas: üstteki can barını yerinden sökersin, tek elinle asılır, öbürüyle yumruklayıp canını kırarsın. Raunt başına bir kez, bitirici vuruş olmaz. Aşağı basarsan inersin. Asılan sen değilsen zıplayıp vur ya da sağa sola basarak barı sars.'],
     ['Tependekini yakalama', ['bond'], 'Rakip üstüne çıktıysa ayak bileğinden tutup yere çalarsın.'],
   ];
 

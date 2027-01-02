@@ -193,12 +193,31 @@ if (p.k === 'cam') { const an = Math.atan2(p.vy, Math.abs(p.vx)) * d; for (let i
         else { if (t % 6 === 0) add({ k: 2, x: h.x + R(-0.2, 0.2), y: h.y + R(-0.15, 0.1), z: h.z + R(0, 0.25), vx: R(-0.003, 0.003), vy: 0.005, s: 0.1, s1: 0.34, life: 50, a: 0.3 * son, c: rgb('#cdb890'), vr: R(-0.01, 0.01) }); } }
       if (f.duman > 8 && f.st !== 'hipno' && t % 5 === 0) add({ k: 2, x: a.head.x + R(-0.15, 0.15), y: a.head.y - 0.05, z: a.head.z + 0.15, vy: 0.006, s: 0.06, s1: 0.24, life: 30, a: f.duman / 200, c: rgb('#cdb890') });
     }
-    // Bar baskını: rakibin can barı zincirleriyle sahneye iner
-    const bar = EP.canBari(); bar.g.visible = false; scene.add(bar.g); let barK = 0, barX = null;
-    function baskin(s, t) {
-      const f = s.f.find((q) => q.st === 'bar'); if (!f && !barX) return; if (f && !barX) barX = { i: f.i, d: 1 - f.i, x: 0, y: 0, v: 0, a: 0, yon: f.face, sars: 0, hp: s.f[1 - f.i].hp / EP.HP };
-      const B = barX, o = s.f[B.d]; if (f) { const h = V.actors[f.i].fist[0], iner = cl(f.t / EP.BAR.CIK); barK = 1; B.x = h.x; B.y = h.y - 0.03 + (1 - iner) * (1 - iner) * 1.4; B.z = h.z; if (f.salla > 0) B.sars = Math.max(B.sars, f.salla / 10); B.kal = f.bart / EP.BAR.SURE; } else { barK -= 0.05; B.y += (1 - barK) * 0.14; if (barK <= 0) { barX = null; bar.g.visible = false; return; } }
-      B.sars *= 0.9; bar.g.visible = true; B.hp += (o.hp / EP.HP - B.hp) * 0.25; bar.koy(B, t, o.hp / EP.HP);
+    // Bar baskını: ekranın üstündeki can barı yerinden sökülür, çelik telleriyle sarkar, dövüşçü ona asılıp vurur, sonunda yerine geri çekilir.
+    // V.yuva[i]: yuvanın ekrandaki yeri (main.js, side), V.sokuk[i]: üstteki yer boş çizilsin
+    const bar = EP.canBari(); bar.g.visible = false; scene.add(bar.g); let barX = null; const ya = v3(), yb = v3(), yc = v3(), hedef = v3(); V.yuva = [null, null]; V.sokuk = [false, false]; V.kay = [null, null];
+    const ekrandan = (o, x, y, z) => { o.set(x, y, 0.5).unproject(V.cam).sub(V.cam.position); return o.multiplyScalar((z - V.cam.position.z) / o.z).add(V.cam.position); };
+    function baskin(s) {
+      const f = s.f.find((q) => q.st === 'bar'); if (!f && !barX) return;
+      if (f && !barX) barX = { i: f.i, d: 1 - f.i, yon: f.face, sars: 0, vur: 0, k: 0, el: v3(), p: v3(), r: [0, 0, 0], s: 1, ayna: f.i === 0, W: 300, cengel: [v3(), v3()], hp: s.f[1 - f.i].hp / EP.HP, egim: 0, eh: 0 };
+      const B = barX, can = s.f[B.d].hp / EP.HP; B.can = can;
+      if (f) { B.k = cl((f.t - 3) / (EP.BAR.CIK - 3)); const h = V.actors[f.i].fist[0]; B.el.lerp(h, f.t < 2 ? 1 : 0.6); if (f.salla > 0) B.sars = Math.max(B.sars, f.salla / 10); B.don = 0; }
+      else { B.don = (B.don || 0) + 1; B.k = 1 - cl(B.don / 16); if (B.don === 16) { V.kick(2.4, 0.2); sparks(yc.x, yc.y, 0.02, 16, ['#ffd27a', '#ffffff'], 0.1); } if (B.don > 20) { barX = null; bar.g.visible = false; V.sokuk[B.d] = false; V.kay[B.d] = null; return; } }
+      B.sars *= 0.9; B.vur *= 0.8; B.eh += ((B.sars > 0.4 ? B.yon * 0.05 : 0) - B.eh) * 0.3; B.hp += (can - B.hp) * 0.16;
+      V.sokuk[B.d] = B.k > 0.55; if (V.sokuk[B.d]) V.kay[B.d] = null;
+    }
+    // yer, kamera yerleştikten sonra her çizimde hesaplanır: barın yuvası ekranda, tutan el sahnededir
+    function barYer() {
+      const B = barX, y = B && V.yuva[B.d]; bar.g.visible = !!y; if (!y) return; V.cam.updateMatrixWorld();
+      const can = B.can, e = B.ayna ? -1 : 1, z = 0.02; // dolu uç ekranın ortasına bakar
+      ekrandan(ya, y.x0, y.y0, z); ekrandan(yb, y.x1, y.y1, z); yc.copy(ya).add(yb).multiplyScalar(0.5); const gen = ya.distanceTo(yb); B.W = y.W;
+      const k = B.k * B.k * (3 - 2 * B.k), L = gen * 0.86, w = S(T0 * 1.1) * 0.05 * B.sars + S(T0 * 0.07) * 0.025 - B.eh, tit = (1 - k) * (B.don ? 0 : 1) * 0.03;
+      hedef.set(B.el.x + 0.18 * B.yon - e * L * (0.5 - Math.min(0.16, can * 0.5)), B.el.y + 0.1, B.el.z - 0.1); B.ucx = B.el.x + 0.18 * B.yon;
+      B.p.copy(yc).lerp(hedef, k); B.p.y -= S(k * PI) * 0.12; B.p.x += S(T0 * 2.3) * tit; B.p.y += S(T0 * 3.1) * tit; B.s = ((gen + (L - gen) * k) / B.W); const a = Math.atan2(yb.y - ya.y, yb.x - ya.x);
+      B.r[0] = 0.34 * (1 - k) + 0.12 * k + S(T0 * 0.8) * 0.05 * B.sars; B.r[1] = -e * 0.34 * (1 - k) - e * 0.1 * k; B.r[2] = a * (1 - k) + w * k; B.cengel[0].copy(ya).lerp(yb, 0.08); B.cengel[1].copy(ya).lerp(yb, 0.92); B.cengel[0].y += 0.05; B.cengel[1].y += 0.05;
+      // yuvadan yeni ayrılırken bar göstergede kayar (orada her şeyin önündedir), kurtulunca sahnedekine geçer
+      if (!V.sokuk[B.d]) { hedef.copy(B.p).project(V.cam); yc.project(V.cam); V.kay[B.d] = [hedef.x - yc.x, yc.y - hedef.y, e * (a * k - w * k)]; bar.g.visible = false; return; }
+      bar.koy(B, can);
     }
 
     // turmalin elektriği: pembe, beyaz ve yeşil kıvılcımlar, sim verilirse aralarında kısa şimşek
@@ -208,14 +227,14 @@ if (p.k === 'cam') { const an = Math.atan2(p.vy, Math.abs(p.vx)) * d; for (let i
     function parcalar() { for (const p of P) { p.t++; p.x += p.vx; p.y += p.vy; p.z += p.vz; p.vy -= p.g; p.vx *= p.dr; p.vy *= p.dr; p.vz *= p.dr; p.rot += p.vr; if (p.floor && p.y < 0.03 && p.vy < 0) { p.y = 0.03; p.vy *= -0.35; p.vx *= 0.7; p.vr *= 0.5; } } P = P.filter((p) => p.t < p.life); }
     const fx = {
       shells, add, now, sparks, smoke, shards, ring, gring, light, fire, bolt,
-      clear() { P = []; one = []; halka.count = bicak.count = 0; kanca.visible = kule.visible = false; for (const [, m] of pm) scene.remove(m); pm = new Map(); for (const m of beams) m.visible = false; sun.visible = ayna.visible = isin.visible = bar.g.visible = false; barX = null; for (const m of hal) m.visible = false; for (const q of trails) { q.p.length = 0; q.k = 0; q.m.visible = false; } for (const l of lights) l.intensity = 0; },
+      clear() { P = []; one = []; halka.count = bicak.count = 0; kanca.visible = kule.visible = false; for (const [, m] of pm) scene.remove(m); pm = new Map(); for (const m of beams) m.visible = false; sun.visible = ayna.visible = isin.visible = bar.g.visible = false; barX = null; V.sokuk[0] = V.sokuk[1] = false; V.kay[0] = V.kay[1] = null; for (const m of hal) m.visible = false; for (const q of trails) { q.p.length = 0; q.k = 0; q.m.visible = false; } for (const l of lights) l.intensity = 0; },
       tick(s, don) {
         if (don) { parcalar(); return; } // vuruş duraklamasında yalnızca kıvılcımlar ağır ağır yürür
         T0++; one = []; halka.count = bicak.count = 0; kanca.visible = kule.visible = false; for (const b of bolts) b.visible = false; bi = 0; for (const l of lights.slice(0, 2)) l.intensity *= 0.78; sun.visible = ayna.visible = isin.visible = false; for (const m of hal) m.visible = false;
         parcalar();
-        if (s) { for (const f of s.f) if (V.actors[f.i]) { fighterFx(s, f, V.actors[f.i], T0); buyu(s, f, V.actors[f.i], T0); } baskin(s, T0); projectiles(s, T0); for (const q of s.fires) if (T0 % 2 === 0) elek(wx(q.x), 0.12, 0.1, 1, 0.5 * Math.min(1, q.life / 40), T0 % 12 === 0); }
+        if (s) { for (const f of s.f) if (V.actors[f.i]) { fighterFx(s, f, V.actors[f.i], T0); buyu(s, f, V.actors[f.i], T0); } baskin(s); projectiles(s, T0); for (const q of s.fires) if (T0 % 2 === 0) elek(wx(q.x), 0.12, 0.1, 1, 0.5 * Math.min(1, q.life / 40), T0 % 12 === 0); }
       },
-      draw(time) {
+      draw(time) { barYer();
         const geri = V.geri || 0; // ağır çekimde iki kare arası
         M.uniforms.uT.value = aynaM.uniforms.uT.value = isin.material.uniforms.uT.value = time; sun.material.uniforms.uT.value = time; for (const b of beams) b.material.uniforms.uT.value = time; let i = 0;
         const put = (p, age, s, a) => { if (i >= N) return; aP.setXYZ(i, p.x - p.vx * geri, p.y - p.vy * geri, p.z - p.vz * geri); const st = p.st || 1; aV.setXYZ(i, p.vx * st, p.vy * st, p.vz * st); const f = p.k === 2 || p.k === 5 || p.k === 7 || p.k === 8 || p.k === 3 || p.k === 6 || p.k === 9 || p.k === 4 || p.k === 10 ? 1 : a; aC.setXYZW(i, p.c[0] * f, p.c[1] * f, p.c[2] * f, a * (f === 1 ? 1 : 1)); aS.setXYZW(i, s, p.rot, p.k, age); i++; };
@@ -239,7 +258,7 @@ if (p.k === 'cam') { const an = Math.atan2(p.vy, Math.abs(p.vx)) * d; for (let i
           case 'escape': ring(ex, ey, 0.4, '#ffffff', 0.2, 1.6, 16); sparks(ex, ey, 0.3, 24, '#bfe8ff', 0.15); V.kick(3); break;
           case 'sek': ring(wx(e.x), 0.08, 0.1, PC[e.k], 0.1, 0.6, 12); gring(wx(e.x), PC[e.k], 0.8, 14, 0.7); sparks(wx(e.x), 0.06, 0.1, 8, PC[e.k], 0.08); break;
           case 'patla': { const X = wx(e.x); if (e.k === 'tutsu' || e.k === 'duman') { shards(X, 0.1, 0.1, 9, '#b06a20', 0.07); sparks(X, 0.1, 0.1, 12, '#ff9a3a', 0.07, { s: 0.012 }); break; } if (e.k !== 'bomba') { dagil(e.k, X, ey); break; } light(X, ey, 1, '#ffb03a', 60); alev(X, ey + 0.1, 0.1, 16, 1.3, 0.025); ring(X, ey, 0.2, '#ffc53a', 0.2, 1.8, 14); gring(X, '#ffc53a', 2, 20, 1.2); smoke(X, 0.5, 0, 8, '#e8e0d0', 0.8, { a: 0.3 }); sparks(X, ey, 0.1, 36, ['#ffc53a', '#fff0a8'], 0.19); shards(X, 0.1, 0.1, 12, '#d9a83a', 0.12); V.kick(4.5, 0.4, 0.3); break; }
-          case 'bar': { const B = bar.g.position, d = V.actors[1 - e.i]; if (e.k === 'tut') { V.kick(3, 0.3); if (barX) barX.sars = 0.8; sparks(a.fist[0].x, a.fist[0].y, 0.1, 14, ['#ffd27a', '#ffffff'], 0.09); } else if (e.k === 'vur') { const h = v3(B.x - f.face * 0.24, B.y + 0.2, B.z + 0.09); if (barX) { barX.sars = 1; barX.v = f.face; barX.cat = (barX.cat || 0) + 1; } shards(h.x, h.y, h.z + 0.1, 14, s.f[e.d].hp < 250 ? '#ff6a4a' : '#ffc45a', 0.1); sparks(h.x, h.y, h.z + 0.1, 18, ['#ffd27a', '#ffffff'], 0.16); add({ k: 4, x: h.x, y: h.y, z: h.z + 0.2, s: 0.25, s1: 0.8, life: 8, c: mul('#ffd9a0', 1.3) }); light(h.x, h.y, 0.8, '#ffb040', 24); for (let i = 0; i < 9; i++) add({ k: 0, x: B.x + R(-0.7, 0.7), y: B.y + 0.1, z: 0.1, vx: (d.chest.x - B.x) * 0.012, vy: -R(0.02, 0.05), g: 0.001, s: 0.05, s1: 0.01, life: 30, c: mul('#ffae17', 1.4) }); V.kick(3.4, 0.35); } else if (e.k === 'kop') { sparks(B.x, B.y, 0, 30, ['#ffd27a', '#ffffff'], 0.14); V.kick(4, 0.3); } else if (e.k === 'salla') { if (barX) barX.sars = 0.7; V.kick(0.8); } break; }
+          case 'bar': { const B = bar.ic.position, d = V.actors[1 - e.i]; if (e.k === 'sicra') { const y = V.yuva[e.d]; if (y) for (const q of [[y.x0, y.y0], [y.x1, y.y1]]) { const c = ekrandan(v3(), q[0], q[1], 0.02); sparks(c.x, c.y, 0.05, 16, ['#ffd27a', '#ffffff'], 0.1); } V.kick(2, 0.2); } else if (e.k === 'tut') { V.kick(3, 0.3); if (barX) barX.sars = 0.8; sparks(a.fist[0].x, a.fist[0].y, 0.1, 14, ['#ffd27a', '#ffffff'], 0.09); } else if (e.k === 'vur') { const h = v3(barX ? barX.ucx : B.x, B.y, B.z + 0.12); if (barX) { barX.sars = 1; barX.vur = 1; } shards(h.x, h.y, h.z + 0.1, 14, s.f[e.d].hp < 250 ? '#ff6a4a' : '#ffc45a', 0.1); sparks(h.x, h.y, h.z + 0.1, 18, ['#ffd27a', '#ffffff'], 0.16); add({ k: 4, x: h.x, y: h.y, z: h.z + 0.2, s: 0.25, s1: 0.8, life: 8, c: mul('#ffd9a0', 1.3) }); light(h.x, h.y, 0.8, '#ffb040', 24); for (let i = 0; i < 9; i++) add({ k: 0, x: h.x + R(-0.3, 0.3), y: B.y - 0.05, z: 0.1, vx: (d.chest.x - B.x) * 0.012, vy: -R(0.02, 0.05), g: 0.001, s: 0.05, s1: 0.01, life: 30, c: mul('#ffae17', 1.4) }); V.kick(3.4, 0.35); } else if (e.k === 'kop') { sparks(B.x, B.y, 0, 30, ['#ffd27a', '#ffffff'], 0.14); V.kick(4, 0.3); } else if (e.k === 'salla') { if (barX) barX.sars = 0.7; V.kick(0.8); } break; }
           case 'ayna': { const h = a.fist[0]; ring(h.x, h.y + 0.14, h.z + 0.1, '#ff6a2e', 0.15, 0.9, 16, { a: 0.6 }); break; }
           case 'buyu': { const h = a.head; if (e.k === 'hipnoz') { add({ k: 3, x: h.x, y: h.y, z: h.z + 0.2, s: 1.3, s1: 0.1, life: 18, c: mul('#ff6a2e', 1.1), dr: 1 }); V.focus(h.x, h.y, '#ff6a2e'); V.kick(1.5, 0.5); } else smoke(h.x, h.y, 0.2, 5, '#cdb890', 0.45, { a: 0.35 }); break; }
           case 'balon': ring(x, y + 1, 0.3, '#ffa52e', 0.3, 1.2, 18); break;
