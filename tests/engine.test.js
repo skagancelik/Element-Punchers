@@ -177,3 +177,37 @@ test('karşılama yumruğu, tekmeyi ve atışı geri çevirir, tutuşa yenilir',
   }
   const s = fight('C', 'O', 60), L = []; run(s, 60, tapAt(B.TUT), tapAt(B.BOND), L); assert.ok(L.some((e) => e.type === 'grab' && e.i === 1));
 });
+
+test('dövüşçü rakip öbür yana geçer geçmez ona döner, ikisi iç içe geçmez', () => {
+  const s = fight('C', 'O', 75); let gec = 0, yan = 1; // soldaki sağdakinin üstünden atlar
+  for (let i = 0; i < 120; i++) { EP.step(s, i < 3 ? B.U | B.R : B.R, 0); const [a, b] = s.f, y = Math.sign(b.x - a.x); if (y && y !== yan) { gec++; yan = y; } if (y && a.st !== 'attack' && Math.abs(a.x - b.x) > 3) { assert.equal(b.face, -y, 'kare ' + i); assert.equal(a.face, y, 'kare ' + i); } }
+  assert.ok(gec > 0);
+  for (const id of ids) { const q = fight(id, 'Fe', 300); run(q, 200, B.R, B.L); assert.ok(Math.abs(q.f[0].x - q.f[1].x) >= EP.GOVDE - 10, id + ' ' + Math.abs(q.f[0].x - q.f[1].x)); }
+});
+
+const tepeye = (a, b) => { const s = fight(a, b, 60), f = s.f[0]; f.x = s.f[1].x; f.y = 190; f.vy = -2; f.st = 'jump'; let n = 0; while (f.st !== 'tepe' && n++ < 60) EP.step(s, 0, 0); assert.equal(f.st, 'tepe', a); return s; };
+test('tepeden bara tutunulur, yumruk canı düşürür, raunt bitmez ve ikinci kez yapılamaz', () => {
+  for (const id of ids) {
+    const s = tepeye(id, 'C'), L = []; run(s, 12, 0, 0); run(s, 150, (i) => (i < 3 ? B.U : i > 20 && i % 18 < 2 ? B.P : 0), 0, L);
+    assert.ok(L.filter((e) => e.type === 'bar' && e.k === 'vur').length >= 4, id); assert.ok(s.f[1].hp < 1000 && s.f[1].hp > 800, id + ' ' + s.f[1].hp); assert.equal(s.f[0].baskin, 1);
+  }
+  const s = tepeye('C', 'O'), L = []; s.f[1].hp = 5; run(s, 12, 0, 0); run(s, 170, (i) => (i < 3 ? B.U : i > 20 && i % 18 < 2 ? B.P : 0), 0, L); assert.equal(s.f[1].hp, 1); assert.equal(s.phase, 'fight');
+});
+
+test('bara asılan rakip zıplayıp vurarak indirilir, sağa sola basmak süreyi kısaltır', () => {
+  const sure = (b) => { const s = tepeye('C', 'O'); run(s, 12, 0, 0); let n = 0; for (let i = 0; i < 400; i++) { EP.step(s, i < 3 ? B.U : 0, b(i)); if (s.f[0].st === 'bar') n++; } return n; };
+  const bos = sure(() => 0); assert.ok(sure((i) => (i % 8 < 3 ? B.L : i % 8 > 3 && i % 8 < 7 ? B.R : 0)) < bos * 0.75); assert.ok(sure((i) => (i > 30 && i < 34 ? B.U : i > 44 && i < 48 ? B.K : 0)) < bos * 0.7);
+});
+
+test('hipnoz ayakta duranı tutar; gard alan, eğilen ve zıplayan kaçar; süresi ve vuruş sınırı vardır', () => {
+  const dene = (b, son) => { const s = fight('Ne', 'O', 120), L = []; run(s, son || 40, tapAt(B.MOVE), b, L); return [L.some((e) => e.type === 'buyu'), s]; };
+  assert.ok(dene(0)[0]); assert.ok(!dene(B.R)[0]); assert.ok(!dene(B.D)[0]); assert.ok(!dene((i) => (i > 8 && i < 12 ? B.U : 0))[0]);
+  let [, s] = dene(0); assert.equal(s.f[1].st, 'hipno'); run(s, 200, 0, 0); assert.notEqual(s.f[1].st, 'hipno'); assert.ok(s.f[1].uyanik > 0);
+  [, s] = dene(0); let n = 0, h = 0; while (s.f[1].st === 'hipno' && n++ < 200) { EP.step(s, (n % 20 < 3 ? B.P : 0) | (s.f[1].x - s.f[0].x > 72 ? B.R : 0), 0); if (s.ev.some((e) => e.type === 'hit')) h++; } assert.ok(h >= 3 && n < 200, h + ' ' + n);
+});
+
+test('tütsü dumanı içinde kalanı uyutur, içinden çıkan uyumaz, ilk vuruş uyandırır', () => {
+  const s = fight('He', 'Fe', 230), L = []; run(s, 130, tapAt(B.MOVE), 0, L); assert.ok(L.some((e) => e.type === 'buyu' && e.k === 'uyku' && e.i === 1));
+  const k = fight('He', 'Fe', 230), M = []; run(k, 130, tapAt(B.MOVE), (i) => (i > 30 ? B.R : 0), M); assert.ok(!M.some((e) => e.type === 'buyu'));
+  const q = fight('He', 'Fe', 60); Object.assign(q.f[1], { st: 'hipno', buyu: 'uyku', stun: 90, t: 0 }); run(q, 14, tapAt(B.P), 0); assert.ok(q.f[1].hp < 1000); assert.notEqual(q.f[1].st, 'hipno');
+});

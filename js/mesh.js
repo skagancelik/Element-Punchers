@@ -127,8 +127,29 @@
       }
       let sum = 0; for (let k = 0; k < 4; k++) { let j = 0; for (let q = 1; q < BN.length; q++) if (near[q] < near[j]) j = q; if (near[j] > 8) break; const w = exp(-(near[j] - best) / soft); near[j] = 9; si[v * 4 + k] = BN[j]; sw[v * 4 + k] = w; sum += w; } for (let k = 0; k < 4; k++) sw[v * 4 + k] /= sum;
     }
+    if (o.kivrim) kirisik(pos, nor, ao, o.kivrim);
     return { pos: new Float32Array(pos), nor, ao, hv, si, sw, idx, part: o.part || 0 };
   };
+
+  // Kumaş kıvrımı: yüzey, boyunca sıkışan yerlerde (diz, dirsek, kasık, paça) uzvu çepeçevre saran eğik dalgalarla kabarır. k: genlik (metre)
+  const h3 = (x, y, z) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - Math.floor(v); };
+  const gur = (x, y, z) => { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); x -= X; y -= Y; z -= Z; const a = x * x * (3 - 2 * x), b = y * y * (3 - 2 * y), c = z * z * (3 - 2 * z), m = (p, q, t) => p + (q - p) * t; return m(m(m(h3(X, Y, Z), h3(X + 1, Y, Z), a), m(h3(X, Y + 1, Z), h3(X + 1, Y + 1, Z), a), b), m(m(h3(X, Y, Z + 1), h3(X + 1, Y, Z + 1), a), m(h3(X, Y + 1, Z + 1), h3(X + 1, Y + 1, Z + 1), a), b), c); };
+  const B0 = (v, m, w) => exp(-((v - m) * (v - m)) / (w * w)), yu = (a, b, v) => { v = max(0, min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+  const dalga = (u, v, w, s, g) => { const e = gur(v * 9 + s * 3, u * 7, w * 9), a = u * 27 + v * 11 * Math.tanh(w * 30) + w * 7 + e * 3.4, n = gur(v * 7 + 11, a * 0.62, w * 7 + s * 5), q = 1 - abs(2 * n - 1); return g * (q * q - 0.1); }; // sırt: ince tepe, geniş vadi; kumaş içeri az çöker, altındaki gövde görünmez
+  function kivrim(x, y, z) { // kol, bacak ve gövdenin dalgaları sınırda yumuşakça karışır
+    const X = abs(x), s = Math.tanh(x * 40), J = M.JOINT, c = Math.cos(ARM), i = Math.sin(ARM), k = yu(-0.025, 0.025, min(X - 0.17, y - 1.0 - (0.4 - X) * 0.4)), b = yu(0.99, 0.95, y); let f = 0;
+    if (k > 0) { const ax = X - J.shoulder[0], ay = y - J.shoulder[1], u = ax * i - ay * c; f += k * dalga(u, ax * c + ay * i, z, s, 0.35 + 0.9 * B0(u, 0.285, 0.085) + 0.45 * B0(u, 0.03, 0.05) + 0.6 * B0(u, 0.47, 0.06)); }
+    if (k < 1 && b > 0) { const u = 0.97 - y; f += (1 - k) * b * dalga(u, X - 0.095, z, s, (0.35 + 0.8 * B0(u, 0.46, 0.1) + 0.55 * B0(u, 0.08, 0.07) + 0.95 * B0(u, 0.7, 0.085)) * yu(0, 0.06, u + 0.03)); }
+    if (k < 1 && b < 1) f += (1 - k) * (1 - b) * dalga((1.5 - y) * 0.8, x, z, 0, 0.3 + 0.75 * B0(y, 1.08, 0.07) + 0.5 * B0(X, 0.16, 0.04) * B0(y, 1.33, 0.07));
+    return f;
+  }
+  function kirisik(pos, nor, ao, k) {
+    const e = 0.002; for (let v = 0; v < ao.length; v++) {
+      const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2], f = kivrim(x, y, z), a = nor[v * 3], b = nor[v * 3 + 1], c = nor[v * 3 + 2]; if (ao[v] <= 0.13) continue;
+      let p = ((kivrim(x + e, y, z) - f) / e) * k, q = ((kivrim(x, y + e, z) - f) / e) * k, r = ((kivrim(x, y, z + e) - f) / e) * k; const d = p * a + q * b + r * c; p = a - p + d * a; q = b - q + d * b; r = c - r + d * c; const l = hypot(p, q, r);
+      pos[v * 3] += a * f * k; pos[v * 3 + 1] += b * f * k; pos[v * 3 + 2] += c * f * k; nor[v * 3] = p / l; nor[v * 3 + 1] = q / l; nor[v * 3 + 2] = r / l; ao[v] *= 0.8 + 0.2 * min(1, max(0, f + 0.5));
+    }
+  }
 
   // Parçaları tek geometride toplar. xf: dövüşçüye özel oran değişimi (kemiklerle birlikte uygulanır)
   M.merge = function (T, L) {

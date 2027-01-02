@@ -21,7 +21,7 @@
   // Ağ: low yansıma ve gölge, mid dövüş, geo yakın çekim. Hazırı yoksa yerinde kurulur, bu bir iki saniye sürer
   EP.buildCast = (id) => ag[id] || (ag[id] = (() => { const geo = EP.kurCast(id); return { geo, mid: EP.mesh.thin(T, geo, 2), low: EP.mesh.thin(T, geo, 4.5) }; })());
   EP.dovuscuYukle = (id) => hazir[id] || (hazir[id] = (async () => {
-    await Promise.all([`govde/${id}`, `doku/${id}`, `doku/${id}_yuz`].map((f) => betik(`js/${f}.js`).catch(() => betik(`js/${f}.js`)).catch(() => {})));
+    await Promise.all([`govde/${id}`, `doku/${id}`, `doku/${id}_yuz`, `doku/${id}_yan`].map((f) => betik(`js/${f}.js`).catch(() => betik(`js/${f}.js`)).catch(() => {})));
     const q = EP.govde && EP.govde[id]; if (q && !ag[id]) { try { ag[id] = await coz(q); } catch (e) { /* eski tarayıcı: buildCast kurar */ } q.z = null; } EP.buildCast(id);
     await Promise.race([Promise.all([EP.sheetTex(id).ready, EP.sheetTex(id + '_yuz').ready]), wait(15000)]);
   })());

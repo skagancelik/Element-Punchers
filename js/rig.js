@@ -13,7 +13,7 @@
       this.C = C; this.root = new T.Group(); this.bones = M.bones.map((b) => { const o = new T.Bone(); o.position.set(...b.p); o.quaternion.setFromAxisAngle(Z, b.r); o.updateMatrix(); return o; }); this.B = {}; M.bones.forEach((b, i) => (this.B[b.n] = this.bones[i]));
       const inv = this.bones.map((o) => o.matrix.clone().invert()); for (const o of this.bones) this.root.add(o);
       this.skel = new T.Skeleton(this.bones, inv); this.mesh = new T.SkinnedMesh(C.geo, C.mat); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.root.add(this.mesh); this.mesh.bind(this.skel, new T.Matrix4());
-      this.pq = new T.Quaternion(); this.cq = new T.Quaternion(); this.hq = new T.Quaternion(); this.sq = new T.Quaternion(); this.v = { p: V(), c: V(), s: V(), t: V(), k: V(), u: V(), w: V(), n: V(), h: V() };
+      this.pq = new T.Quaternion(); this.cq = new T.Quaternion(); this.hq = new T.Quaternion(); this.sq = new T.Quaternion(); this.v = { p: V(), c: V(), s: V(), t: V(), k: V(), u: V(), w: V(), n: V(), h: V(), d1: V() }; this.bilek = V();
       this.fist = [V(), V()]; this.toe = [V(), V()]; this.headAt = V(); this.chestAt = V();
     }
     apply(p) {
@@ -21,13 +21,13 @@
       v.p.set(p.px, p.py * lS, p.pz); B.hips.position.copy(v.p); B.hips.quaternion.copy(this.pq);
       this.sq.copy(this.pq).slerp(this.cq, 0.5); const at = (bone, from, off, q) => bone.position.copy(e.set(...off).applyQuaternion(q)).add(from);
       at(B.spine, v.p, [0, 0.14, 0], this.pq); B.spine.quaternion.copy(this.sq); at(B.chest, B.spine.position, [0, 0.17, -0.01], this.sq); B.chest.quaternion.copy(this.cq); v.c.copy(B.chest.position); this.chestAt.copy(v.c);
-      at(B.neck, v.c, [0, 0.23, -0.015], this.cq); B.neck.quaternion.copy(this.cq).slerp(this.hq, 0.45); at(B.head, B.neck.position, [0, 0.078, 0.024], B.neck.quaternion); B.head.quaternion.copy(this.hq); B.head.scale.setScalar(C.head || 1.1); this.headAt.copy(e.set(0, 0.08, 0.03).applyQuaternion(this.hq)).add(B.head.position);
+      at(B.neck, v.c, [0, 0.23, -0.015], this.cq); B.neck.quaternion.copy(this.cq).slerp(this.hq, 0.45); at(B.head, B.neck.position, [0, 0.078, 0.024], B.neck.quaternion); B.head.quaternion.copy(this.hq); B.head.scale.setScalar(C.head || 1.03); this.headAt.copy(e.set(0, 0.08, 0.03).applyQuaternion(this.hq)).add(B.head.position);
       for (const s of [1, -1]) this.limb(p, s, s > 0 ? 'L' : 'R', aS, lS, W);
     }
     limb(p, s, Q, aS, lS, W) {
       const B = this.B, v = this.v, i = s > 0 ? 0 : 1;
       // kol
-      v.s.set((J.shoulder[0]) * s * W, J.shoulder[1] - J.chest[1], J.shoulder[2] - J.chest[2]); v.t.set(p[Q + 'x'], p[Q + 'y'], p[Q + 'z']).multiplyScalar(aS); if (p.el && s < 0) v.t.lerp(e.set(p.el[0], p.el[1], p.el[2]).sub(v.c), p.el[3]); // el: sağ elin gövdeden bağımsız hedefi
+      v.s.set((J.shoulder[0]) * s * W, J.shoulder[1] - J.chest[1], J.shoulder[2] - J.chest[2]); v.t.set(p[Q + 'x'], p[Q + 'y'], p[Q + 'z']).multiplyScalar(aS); if (p.el && s < 0) v.t.lerp(e.set(p.el[0], p.el[1], p.el[2]).sub(v.c), p.el[3]); // el: sağ elin gövdeden bağımsız hedefi, elq: parmakların ve avucun baktığı yön
       // omuz, uzanan ele doğru biraz kayar
       v.u.copy(v.s).applyQuaternion(this.cq); v.w.copy(v.t).sub(v.u); const far = Math.min(1, v.w.length() / 0.6); v.u.addScaledVector(v.w.normalize(), 0.045 * far * far); v.s.copy(v.u).add(v.c); v.t.add(v.c); v.t.y = Math.max(0.05, v.t.y); // el yere batmaz
       const l1 = N.upper * aS, l2 = N.fore * aS; v.w.copy(v.t).sub(v.s); let L = v.w.length(); const mx = (l1 + l2) * 0.985; if (L > mx) { v.w.multiplyScalar(mx / L); L = mx; } if (L < 0.2) { v.w.multiplyScalar(0.2 / (L || 1)); L = 0.2; } v.t.copy(v.s).add(v.w); const dir = v.w.divideScalar(L);
@@ -37,7 +37,9 @@
       a.copy(v.k).sub(v.s).normalize(); v.h.copy(v.t).sub(v.k).normalize(); v.n.negate(); // ön kol dirseğin ters yönüne bükülür
       const up = B['arm' + Q], fo = B['fore' + Q], tw = B['twist' + Q], ha = B['hand' + Q]; up.position.copy(v.s); frame(up.quaternion, a, v.n); fo.position.copy(v.k); frame(fo.quaternion, v.h, v.n);
       const roll = -p[Q + 'r'] * D * s; tw.position.copy(v.k); tw.quaternion.copy(fo.quaternion).multiply(q1.setFromAxisAngle(Y, roll * 0.55)); ha.position.copy(v.k).addScaledVector(v.h, l2); ha.quaternion.copy(fo.quaternion).multiply(q1.setFromAxisAngle(Y, roll));
-      const cu = p[Q + 'c']; ha.quaternion.multiply(q1.setFromAxisAngle(Z, s * (1 - cu) * 0.25));
+      if (p.elq && s < 0 && p.el) { b.copy(v.d1.set(...p.elq.d)).normalize().negate(); d.set(...p.elq.n); d.addScaledVector(b, -d.dot(b)).normalize(); c.crossVectors(d, b); m1.makeBasis(d, b, c); ha.quaternion.slerp(q2.setFromRotationMatrix(m1), p.el[3]); tw.quaternion.slerp(q2.copy(ha.quaternion), 0.5 * p.el[3]); q2.setFromUnitVectors(a.set(0, -1, 0).applyQuaternion(tw.quaternion), v.h); tw.quaternion.premultiply(q2); }
+      if (s < 0) this.bilek.copy(ha.position);
+      const cu = p[Q + 'c']; if (!(p.elq && s < 0)) ha.quaternion.multiply(q1.setFromAxisAngle(Z, s * (1 - cu) * 0.25));
       const hs = this.C.hand || 1; ha.scale.setScalar(hs);
       M.FING.forEach((f, n) => {
         let from = ha, off = e.set(0.004 * s, -(0.088 - (n === 3 ? 0.008 : n === 1 ? -0.003 : 0)), f[0]);

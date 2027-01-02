@@ -62,7 +62,7 @@
       sig:  { n: 'Pirit Küpü', charge: 1, s: 7, a: 1, r: 18, proj: 'bomba', pose: 'firlat' },
       anti: { n: 'Ateş Taklası', s: 5, a: 10, r: 17, dmg: 46, gd: 12, hs: 22, bs: 13, kb: 7, up: 8, inv: [0, 3], hop: 14, hopx: 4.5, box: [-45, 60, -20, 60], around: 1, pose: 'burgu', fx: 'splash' },
       bond: { n: 'Kısa Fitil', s: 8, a: 12, r: 25, slide: 10.94, grab: { dur: 46, an: [12, 46], ates: 1, poz: 'fitil', yol: [[0, 52, 0, 0, 0, 0], [0.3, 48, 0, 0, 0, 0], [0.55, 60, 0, 0, 0, 0], [0.9, 84, 0, 0, -34, 26], [1, 96, 6, -12, -52, 0]] }, dmg: 128, kb: 13, up: 9, box: [0, 68, 0, 100], pose: 'grab' },
-      move: { n: 'Kıvılcım Atağı', charge: 1, s: 4, a: 18, r: 9, dmg: 101, gd: 20, hs: 23, bs: 19, kb: 8, up: 5, slide: 11.5, box: [0, 62, 15, 95], pose: 'dash', fx: 'flash' },
+      move: { n: 'Kıvılcım Atağı', charge: 1, s: 4, a: 18, r: 14, dmg: 101, gd: 20, hs: 23, bs: 15, kb: 8, up: 5, slide: 11.5, box: [0, 62, 15, 95], pose: 'dash', fx: 'flash' },
       super:{ n: 'Altın Patlama', s: 28, a: 7, r: 36, inv: [0, 28], dmg: 247, gd: 50, hs: 40, bs: 24, kb: 14, up: 13, self: 50, box: [-230, 260, 0, 170], around: 1, pose: 'charge', fx: 'flood' },
     },
     Fe: {
@@ -76,14 +76,14 @@
       sig:  { n: 'Reçine Damlası', s: 12, a: 1, r: 27, proj: 'balloon', pose: 'ufle' },
       bond: { n: 'Göğe Çıkış', s: 8, a: 12, r: 25, slide: 12.81, grab: { dur: 72, an: [72], carp: 1, poz: 'ucur', yol: [[0, 48, 0, 0, 0, 0], [0.12, 38, 6, 0, 0, 0], [0.52, 30, 176, 0, 26, 170], [0.68, 24, 176, 170, 34, 168], [1, 20, 6, 180, 60, 0]] }, dmg: 99, kb: 5, up: 7, box: [0, 68, 0, 100], pose: 'grab' },
       anti: { n: 'Reçine Sarmalı', s: 6, a: 20, r: 18, every: 9, dmg: 44, gd: 7, hs: 20, bs: 13, kb: 2, up: 8, inv: [0, 5], hop: 9.5, hopx: 0.8, box: [-50, 58, 0, 135], around: 1, pose: 'sarmal', fx: 'sarmal' },
-      move: { n: 'Yükseliş', s: 3, a: 1, r: 8, float: 1, airOk: 1, pose: 'float', fx: 'puff' },
+      move: { n: 'Tütsü Dumanı', s: 16, a: 1, r: 22, proj: 'tutsu', pose: 'tutsu' },
       super:{ n: 'Akan Reçine', s: 10, a: 1, r: 8, inv: [0, 18], buff: ['fluid', 330], pose: 'charge', fx: 'fluid' },
     },
     Ne: {
       sig:  { n: 'Cam Bıçak', s: 13, a: 4, r: 16, dmg: 55, gd: 10, hs: 18, bs: 13, kb: 6, beam: 1, box: [20, 620, 68, 84], pose: 'beam', fx: 'laser' },
       anti: { n: 'Lav Sütunu', s: 6, a: 8, r: 27, dmg: 80, gd: 12, hs: 24, bs: 14, kb: 5, up: 10, inv: [0, 5], beam: 1, box: [0, 58, 40, 260], pose: 'isaret', fx: 'pillar' },
       bond: { n: 'Ayna Kapısı', s: 8, a: 12, r: 25, slide: 11.22, grab: { dur: 54, an: [54], isin: 0.36, carp: 1, poz: 'ayna', yol: [[0, 52, 0, 0, 0, 0], [0.34, 46, 0, 0, 0, 0], [0.36, 190, 236, 150, 0, 0], [0.62, 190, 226, 176, 0, 0], [1, 190, 6, 180, 0, 0]] }, dmg: 133, kb: 4, up: 6, box: [0, 68, 0, 100], pose: 'grab' },
-      move: { n: 'Ayna Adımı', s: 6, a: 1, r: 10, blink: 165, inv: [2, 11], pose: 'blink', fx: 'blink' },
+      move: { n: 'Kara Ayna', s: 20, a: 2, r: 12, hipno: [300, 170], pose: 'ayna', fx: 'ayna' },
       super:{ n: 'Yanardağ', s: 20, a: 12, r: 34, inv: [0, 20], dmg: 192, stored: 1.1, gd: 45, hs: 40, bs: 24, kb: 13, up: 9, beam: 1, box: [10, 720, 10, 125], pose: 'beam', fx: 'bigbeam' },
     },
   };
@@ -103,6 +103,11 @@
     C: havadan('C', { proj: 'ball', capraz: [6, -4] }), H: havadan('H', { proj: 'proton', a: 7, shots: [0, 6], kat: [0, 0], capraz: [9.5, -7] }),
     O: havadan('O', { proj: 'su', capraz: [6.5, -6.5] }), Cl: havadan('Cl', { proj: 'kiymik', capraz: [6, -7] }), Na: havadan('Na', { proj: 'bomba', capraz: [5, -2] }),
     Fe: havadan('Fe', { proj: 'cevher', s: 12, capraz: [11, -5.5] }), He: havadan('He', { proj: 'balloon', capraz: [4, -2.4] }), Ne: havadan('Ne', { proj: 'cam', capraz: [12, -8.5] }),
+  };
+  // Hikaye tuşunun ikinci işi: yön tuşuyla birlikte ya da havada
+  const yon = {
+    He: { n: 'Yükseliş', slot: 'move', tier: 4, special: 1, el: 1, s: 3, a: 1, r: 8, float: 1, airOk: 1, pose: 'float', fx: 'puff' },
+    Ne: { n: 'Ayna Adımı', slot: 'move', tier: 4, special: 1, el: 1, s: 6, a: 1, r: 10, blink: 165, inv: [2, 11], pose: 'blink', fx: 'blink' },
   };
   for (const id in M) {
     for (const k in M[id]) {
@@ -128,19 +133,21 @@
     cevher:   { w: 36, h: 36, y: 66, vx: 13.31, don: 0.27, bir: 1, life: 130, dmg: 50, gd: 9, hs: 20, bs: 14, kb: 5, hits: 2, every: 16 },
     su:       { w: 30, h: 30, y: 50, vx: 6.5, g: 0.1, bir: 1, life: 90, dmg: 52, gd: 9, hs: 20, bs: 14, kb: 4, up: 8, patla: 'air' },
     kiymik:   { w: 30, h: 30, y: 50, vx: 6, g: 0.05, life: 90, dmg: 44, gd: 8, hs: 18, bs: 12, kb: 4, patla: 'cloud' },
+    tutsu:    { w: 24, h: 24, y: 84, vx: 5, vy: 6.5, g: 0.36, bir: 1, life: 120, dmg: 20, gd: 4, hs: 12, bs: 10, kb: 2, patla: 'duman' },
+    duman:    { w: 170, h: 120, y: 60, vx: 0, life: 230, dmg: 0, gd: 0, hs: 0, bs: 0, kb: 0, hayalet: 1 },
     cam:      { w: 40, h: 20, y: 56, vx: 13, life: 70, dmg: 50, gd: 8, hs: 17, bs: 12, kb: 5 },
   };
 
   // Gövde ayarları: can herkeste eşit (1000)
   const stats = {
     C:  { speed: 4.45, back: 3.06, jump: 14.6, grav: 0.78, jx: 4.4, weight: 1.0,  dmg: 1.002,  reach: 1.0,  guard: 1.0 },
-    H:  { speed: 5.34, back: 4.45, jump: 14.0, grav: 0.84, jx: 4.0, weight: 1.25, dmg: 0.99,  reach: 0.9,  guard: 1.0 },
-    O:  { speed: 3.52, back: 2.99, jump: 14.6, grav: 0.78, jx: 4.9, weight: 1.0,  dmg: 1.17,  reach: 1.0,  guard: 1.0 },
-    Cl: { speed: 3.54, back: 2.95, jump: 14.4, grav: 0.78, jx: 4.0, weight: 1.0,  dmg: 1.087, reach: 0.95, guard: 1.0 },
+    H:  { speed: 5.34, back: 4.45, jump: 14.0, grav: 0.84, jx: 4.0, weight: 1.25, dmg: 1.035, reach: 0.9,   guard: 1.0 },
+    O:  { speed: 3.52, back: 2.99, jump: 14.6, grav: 0.78, jx: 4.9, weight: 1.0,  dmg: 1.205, reach: 1.0,  guard: 1.0 },
+    Cl: { speed: 3.54, back: 2.95, jump: 14.4, grav: 0.78, jx: 4.0, weight: 1.0,  dmg: 1.06, reach: 0.95, guard: 1.0 },
     Na: { speed: 4.43, back: 3.4, jump: 14.4, grav: 0.8,  jx: 4.7, weight: 1.05, dmg: 0.984, reach: 1.0,  guard: 1.35 },
-    Fe: { speed: 3.79, back: 2.36, jump: 13.2, grav: 0.86, jx: 3.6, weight: 0.6, dmg: 1.184, reach: 1.08, guard: 0.9 },
-    He: { speed: 3.64, back: 2.95, jump: 12.4, grav: 0.48, jx: 4.4, weight: 1.3,  dmg: 1.139, reach: 0.95, guard: 1.0 },
-    Ne: { speed: 3.31, back: 2.55, jump: 14.2, grav: 0.8,  jx: 4.0, weight: 0.95, dmg: 1.004, reach: 1.02, guard: 0.9 },
+    Fe: { speed: 3.79, back: 2.36, jump: 13.2, grav: 0.86, jx: 3.6, weight: 0.6, dmg: 1.155, reach: 1.08, guard: 0.9 },
+    He: { speed: 3.64, back: 2.95, jump: 12.4, grav: 0.48, jx: 4.4, weight: 1.3,  dmg: 1.085, reach: 0.95, guard: 1.0 },
+    Ne: { speed: 3.31, back: 2.55, jump: 14.2, grav: 0.8,  jx: 4.0, weight: 0.95, dmg: 1.045, reach: 1.02, guard: 0.9 },
   };
 
   EP.normals = normals;
@@ -148,6 +155,7 @@
   EP.moves = M;
   EP.ortak = ortak;
   EP.hava = hava;
+  EP.yon = yon;
   EP.projs = projs;
   EP.stats = stats;
 })(globalThis);

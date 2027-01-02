@@ -139,6 +139,12 @@
     geriuc: [base, P({ px: -0.06, py: 0.92, pl: -14, pw: 60, cl: 4, cw: 46, hl: 14, Lx: 0.3, Ly: 0.24, Lz: -0.02, Lr: 60, Rx: 0.24, Ry: 0.2, Rz: 0.16, Rr: 60, lx: 0.3, ly: 0.4, lp: 10, rx: 0.02, ry: 0.36, rp: 40 })],
     aynaat: [base, P({ px: 0.2, py: 0.74, pl: 12, pw: 60, cl: 16, cw: 60, hl: 4, Lx: 0.56, Ly: 0.2, Lz: -0.18, Lr: 0, Lc: 0.02, Le: 40, Rx: 0.56, Ry: 0.04, Rz: 0.2, Rr: 0, Rc: 0.02, Re: 40, lx: 0.52, rx: -0.4, ry: 0.13, rp: 30 })],
     parmak: [base, P({ py: 0.9, pl: -4, pw: 60, cl: -8, cw: 80, hl: 0, hw: 76, Lx: -0.18, Ly: -0.36, Lz: -0.2, Lc: 0.4, Le: 70, Rx: 0.5, Ry: -0.1, Rz: 0.1, Rr: -30, Rc: 0.5, Re: 30, lx: 0.22, rx: -0.2, ry: 0.1, rp: 12 })],
+    // Obsidyen'in kara aynası: iki elle göğüs hizasında tutar, sonra öndeki eliyle rakibe uzatır. Kehribar tütsü topunu alttan savurur
+    ayna: [P({ px: -0.06, py: 0.86, pl: -2, pw: 60, cl: 4, cw: 60, hl: 16, Lx: 0.22, Ly: -0.1, Lz: 0.1, Lr: 0, Lc: 0.4, Le: 40, Rx: 0.22, Ry: -0.14, Rz: 0.18, Rr: 0, Rc: 0.4, Re: 50 }), P({ px: 0.1, py: 0.84, pl: 2, pw: 54, cl: 2, cw: 34, hl: -2, hw: 82, Lx: 0.56, Ly: 0.2, Lz: -0.02, Lr: 0, Lc: 0.45, Le: 40, Rx: -0.22, Ry: -0.34, Rz: 0.14, Rc: 0.3, Re: 70, lx: 0.36, rx: -0.34, rp: 24 })],
+    tutsu: [P({ px: -0.08, py: 0.94, pl: -4, pw: 84, cl: -2, cw: 104, hl: 6, hw: 80, Lx: 0.3, Ly: 0.06, Lc: 0.1, Rx: -0.34, Ry: -0.34, Rz: 0.24, Rc: 0.5, Re: 40, ly: 0.2, ry: 0.26, lp: 44, rp: 50 }), P({ px: 0.16, py: 0.94, pl: 8, pw: 60, cl: 10, cw: 40, hl: -6, hw: 76, Lx: -0.1, Ly: -0.06, Lz: -0.24, Lc: 0.1, Rx: 0.5, Ry: 0.2, Rz: 0.1, Rr: 120, Rc: 0.05, Re: 30, lx: 0.16, ly: 0.18, lp: 48, rx: -0.3, ry: 0.34, rp: 66 })],
+    // bara tek elle asılma ve öteki elle yukarı vurma
+    asili: [base, P({ px: 0, py: 0.96, pl: 4, pw: 70, cl: -4, ct: -6, cw: 78, hl: -22, hw: 80, Lx: 0.06, Ly: 0.66, Lz: -0.06, Lr: 0, Lc: 1, Le: 20, Rx: 0.0, Ry: 0.02, Rz: 0.3, Rr: 0, Rc: 1, Re: 60, lx: -0.1, ly: 0.2, lp: 58, rx: 0.1, ry: 0.36, rz: 0.1, rp: 56, rk: 20 })],
+    barvur: [P({ px: -0.03, py: 0.94, pl: -4, pw: 90, cl: -10, ct: -8, cw: 104, hl: -30, hw: 84, Lx: 0.06, Ly: 0.66, Lz: -0.1, Lr: 0, Lc: 1, Le: 20, Rx: -0.24, Ry: 0.06, Rz: 0.3, Rr: 20, Rc: 1, Re: 80, lx: 0.06, ly: 0.26, lp: 50, rx: -0.16, ry: 0.42, rp: 60 }), P({ px: 0.04, py: 1.0, pl: 8, pw: 40, cl: 2, ct: 4, cw: 32, hl: -30, hw: 72, Lx: 0.02, Ly: 0.62, Lz: -0.12, Lr: 0, Lc: 1, Le: 20, Rx: 0.24, Ry: 0.64, Rz: 0.12, Rr: 90, Rc: 1, Re: 20, lx: -0.24, ly: 0.24, lp: 60, rx: 0.18, ry: 0.4, rz: 0.12, rp: 50, rk: 20 })],
     makasla: [base, P({ py: 0.9, pl: -30, pw: 84, cl: 8, cw: 80, hl: 20, Lx: -0.1, Ly: 0.3, Lz: -0.34, Lc: 0.1, Rx: -0.24, Ry: 0.3, Rz: 0.34, Rc: 0.1, lx: 0.5, ly: 0.36, lz: -0.16, lp: 40, rx: 0.5, ry: 0.34, rz: 0.16, rp: 40, rk: 20, lk: 20 })],
   });
   const fall = P({ py: 1.0, pl: 60, pw: 80, cl: 70, cw: 108, hl: 40, hw: 80, Lx: -0.3, Ly: 0.2, Lz: -0.26, Rx: 0.36, Ry: -0.48, Rz: 0.02, lx: -0.5, ly: 1.2, lp: 60, rx: -0.3, ry: 1.0, rp: 60 });
@@ -159,6 +165,9 @@
     dostca: P({ cl: 1, hl: 4, hw: 70, cw: 50, pw: 44, Rx: 0.4, Ry: 0.0, Rz: 0.14, Rr: 60, Rc: 0.35, Re: 40, lw: 66, rw: 30 }, tall),
     tokus: P({ px: 0.03, cl: 7, hl: 6, hw: 72, cw: 58, pw: 48, Rx: 0.44, Ry: 0.06, Rz: 0.12, Rr: 88, Rc: 1, Re: 34, lx: 0.2, lw: 66, rw: 30 }, tall),
     selam: P({ cl: 8, hl: 24, hw: 66, cw: 46, pw: 42, Rx: 0.1, Ry: 0.0, Rz: 0.17, Rr: 80, Rc: 1, Re: 56, lw: 66, rw: 30 }, tall),
+    // hipnozda ayakta donup kalır, dumanda dizlerinin bağı çözülür
+    dalgin: P({ py: 0.885, pl: 2, pw: 44, cl: 8, cw: 42, hl: 6, ht: 8, hw: 74, Lx: 0.16, Ly: -0.46, Lz: -0.1, Lr: 10, Lc: 0.25, Le: 20, Rx: 0.0, Ry: -0.47, Rz: 0.2, Rr: 10, Rc: 0.25, Re: 24, lx: 0.14, rx: -0.16, ry: 0.085, rp: 0, rw: 40 }),
+    uykulu: P({ px: 0.02, py: 0.5, pl: 10, pw: 44, cl: 38, ct: 8, cw: 40, hl: 62, ht: 12, hw: 48, Lx: 0.2, Ly: -0.46, Lz: -0.1, Lc: 0.2, Rx: 0.12, Ry: -0.44, Rz: 0.2, Rc: 0.2, lx: 0.26, lk: 16, rx: -0.34, ry: 0.12, rz: 0.1, rp: 80, rw: 50 }),
     // kazanma duruşları: ciddi, gülmeyen
     armsCross: P({ cl: -6, hl: 2, hw: 34, cw: 16, pw: 18, Lx: 0.0, Ly: -0.03, Lz: 0.25, Lr: 60, Le: 40, Rx: 0.08, Ry: -0.07, Rz: 0.28, Rr: 60, Re: 40 }, tall),
     fistUp: P({ cl: -8, hl: -6, hw: 44, Rx: 0.0, Ry: 0.62, Rz: 0.12, Rr: 0, Re: 20 }, tall),
@@ -167,35 +176,37 @@
   };
 
   // Dövüşçüye özel duruş: d temel duruşa eklenir, bob zıplama, sp hız, hang havada asılı durma.
-  // y yürüyüş: a adım açıklığı, n adım boyu, k ayak kaldırma, e öne eğilme, s omuz salınımı, z zıplama
+  // y yürüyüş: a adım açıklığı, n adım boyu, k ayak kaldırma, e öne eğilme, s omuz salınımı, z zıplama,
+  // kol [ileri geri salınım, yükselme, yana açılma, dirsek açısı], v ağırlığın basan ayağa geçişi
   const ST = {
     // Elmas: boksör, dengeli ve sakin
-    C: { d: {}, bob: 0.014, sp: 1, win: 'armsCross', y: { a: 0.13, n: 0.46, k: 1, e: 5, s: 5, z: 0.016 } },
+    C: { d: {}, bob: 0.014, sp: 1, win: 'armsCross', y: { a: 0.13, n: 0.46, k: 1, e: 5, s: 5, z: 0.016, kol: [0.075, 0.03, 0.03, 10], v: 2.4 } },
     // Turmalin: parmak ucunda seken kısa mesafe koşucusu, dar basar, eller yukarıda
-    H: { d: { py: 0.045, pl: 6, cl: 2, hl: 2, pw: 14, cw: 16, lx: -0.1, rx: 0.12, lp: 16, ly: 0.02, rp: 22, ry: 0.05, Lx: -0.04, Ly: 0.05, Rx: 0.02, Ry: 0.03 }, bob: 0.05, sp: 2.3, win: 'point', y: { a: 0.2, n: 0.8, k: 1.9, e: 16, s: 9, z: 0.055 } },
+    H: { d: { py: 0.045, pl: 6, cl: 2, hl: 2, pw: 14, cw: 16, lx: -0.1, rx: 0.12, lp: 16, ly: 0.02, rp: 22, ry: 0.05, Lx: -0.04, Ly: 0.05, Rx: 0.02, Ry: 0.03 }, bob: 0.05, sp: 2.3, win: 'point', y: { a: 0.2, n: 0.8, k: 1.9, e: 16, s: 9, z: 0.055, kol: [0.06, 0.05, 0.03, 12], v: 2 } },
     // Akuamarin: eskrimci gibi yan durur, öndeki açık el mesafeyi ölçer, arkadaki göğsünün önünde bekler
-    O: { d: { pw: 30, cw: 36, hw: 8, Lx: 0.2, Ly: -0.05, Lz: 0.02, Lc: -0.95, Lr: -20, Rx: 0.02, Ry: -0.14, Rz: 0.05, Rc: -0.55, Rr: -10, Re: 34, lx: 0.13, rx: -0.12, py: -0.06, cl: -6 }, bob: 0.018, sp: 1.1, win: 'fistUp', y: { a: 0.17, n: 0.6, k: 0.6, e: 3, s: 2, z: 0.004 } },
+    O: { d: { pw: 30, cw: 36, hw: 8, Lx: 0.2, Ly: -0.05, Lz: 0.02, Lc: -0.95, Lr: -20, Rx: 0.02, Ry: -0.14, Rz: 0.05, Rc: -0.55, Rr: -10, Re: 34, lx: 0.13, rx: -0.12, py: -0.06, cl: -6 }, bob: 0.018, sp: 1.1, win: 'fistUp', y: { a: 0.17, n: 0.6, k: 0.6, e: 3, s: 2, z: 0.004, kol: [0.1, 0.06, 0.05, 16], v: 3 } },
     // Zümrüt: iki büklüm, kolları sarkık, sinsi
-    Cl: { d: { py: -0.13, pl: 12, cl: 26, hl: 4, Lx: 0.14, Ly: -0.3, Lz: -0.06, Lc: -0.72, Rx: 0.12, Ry: -0.36, Rz: 0.1, Rc: -0.72, Le: 44, Re: 46, lx: 0.1, rx: -0.1, lk: 16, rk: 16 }, bob: 0.02, sp: 0.6, win: 'point', y: { a: 0.21, n: 0.74, k: 0.7, e: 8, s: 11, z: 0.012 } },
+    Cl: { d: { py: -0.13, pl: 12, cl: 26, hl: 4, Lx: 0.14, Ly: -0.3, Lz: -0.06, Lc: -0.72, Rx: 0.12, Ry: -0.36, Rz: 0.1, Rc: -0.72, Le: 44, Re: 46, lx: 0.1, rx: -0.1, lk: 16, rk: 16 }, bob: 0.02, sp: 0.6, win: 'point', y: { a: 0.21, n: 0.74, k: 0.7, e: 8, s: 11, z: 0.012, kol: [0.13, 0.05, 0.05, 12], v: 4.5 } },
     // Pirit: çenesi yumruklarının arkasında, yerinde duramaz
-    Na: { d: { Lx: 0.0, Ly: 0.05, Lz: 0.0, Rx: 0.02, Ry: 0.07, Rz: -0.01, cl: 12, hl: 12, py: -0.05, pw: -8, cw: -6, lx: -0.05, rx: 0.05 }, bob: 0.034, sp: 1.9, win: 'flex', y: { a: 0.09, n: 0.32, k: 0.8, e: 10, s: 13, z: 0.024 } },
+    Na: { d: { Lx: 0.0, Ly: 0.05, Lz: 0.0, Rx: 0.02, Ry: 0.07, Rz: -0.01, cl: 12, hl: 12, py: -0.05, pw: -8, cw: -6, lx: -0.05, rx: 0.05 }, bob: 0.034, sp: 1.9, win: 'flex', y: { a: 0.09, n: 0.32, k: 0.8, e: 10, s: 13, z: 0.024, kol: [0.05, 0.045, 0.045, 14], v: 4 } },
     // Manyetit: geniş basar, göğsü açık, yumrukları kalçasının yanında
-    Fe: { d: { cl: -12, pl: -4, hl: 6, pw: -14, cw: -20, hw: -8, Lx: 0.02, Ly: -0.3, Lz: -0.18, Rx: -0.2, Ry: -0.34, Rz: 0.16, Le: 34, Re: 38, lx: 0.1, rx: -0.12, lz: -0.06, rz: 0.08, py: -0.03 }, bob: 0.009, sp: 0.5, win: 'armsCross', y: { a: 0.17, n: 0.52, k: 1.6, e: 4, s: 10, z: 0.03 } },
+    Fe: { d: { cl: -12, pl: -4, hl: 6, pw: -14, cw: -20, hw: -8, Lx: 0.02, Ly: -0.3, Lz: -0.18, Rx: -0.2, Ry: -0.34, Rz: 0.16, Le: 34, Re: 38, lx: 0.1, rx: -0.12, lz: -0.06, rz: 0.08, py: -0.03 }, bob: 0.009, sp: 0.5, win: 'armsCross', y: { a: 0.17, n: 0.52, k: 1.6, e: 4, s: 10, z: 0.03, kol: [0.12, 0.04, 0.03, 8], v: 4.5 } },
     // Kehribar: yere basmaz, avuçları açık
     He: { d: { py: 0.04, cl: -10, pl: -4, Lx: 0.1, Ly: -0.16, Lz: -0.1, Lc: -0.9, Lr: 60, Rx: -0.14, Ry: -0.34, Rz: 0.1, Rc: -0.85, Rr: 60, lx: -0.16, lp: 44, rx: 0.16, rp: 48, ry: 0.12, rk: 14 }, bob: 0.036, sp: 0.5, hang: 0.14, win: 'armsCross' },
     // Obsidyen: dimdik, bir eli belinde, öndeki eliyle meydan okur
-    Ne: { d: { cl: -14, pl: -4, cw: -4, hl: -4, Lx: 0.16, Ly: 0.02, Lc: -0.95, Lr: 40, Rx: -0.24, Ry: -0.38, Rz: 0.06, Rc: -0.5, Re: 78, py: 0.05, lx: -0.1, rx: 0.12, rp: -8, ry: -0.015 }, bob: 0.008, sp: 0.7, win: 'armsCross', y: { a: 0.15, n: 0.62, k: 0.9, e: 0, s: 7, z: 0.01 } },
+    Ne: { d: { cl: -14, pl: -4, cw: -4, hl: -4, Lx: 0.16, Ly: 0.02, Lc: -0.95, Lr: 40, Rx: -0.24, Ry: -0.38, Rz: 0.06, Rc: -0.5, Re: 78, py: 0.05, lx: -0.1, rx: 0.12, rp: -8, ry: -0.015 }, bob: 0.008, sp: 0.7, win: 'armsCross', y: { a: 0.15, n: 0.62, k: 0.9, e: 0, s: 7, z: 0.01, kol: [0.1, 0.035, 0.03, 8], v: 2.5 } },
   };
   EP.stance = ST;
   const ease = (k) => k * k * (3 - 2 * k), out = (k) => 1 - Math.pow(1 - k, 3), cl = (v) => Math.max(0, Math.min(1, v));
 
   function idle(id, t) {
     const s = ST[id], b = P({}); for (const k in s.d) b[k] += s.d[k]; const w = t * 0.085 * s.sp, q = S(w), r = S(w - 0.8);
-    b.py += q * s.bob; b.cl += r * 1.6; b.Ly += r * 0.012; b.Ry += S(w - 1.2) * 0.014; b.Lx += S(w * 0.5) * 0.012; b.Rx += S(w * 0.5 + 1) * 0.01; b.hl -= r; b.px += S(w * 0.5) * 0.014;
+    b.py += q * s.bob; b.cl += r * 1.6; b.Ly += r * 0.02 + S(w * 0.5 - 0.6) * 0.012; b.Ry += S(w - 1.2) * 0.022; b.Lx += S(w * 0.5) * 0.022; b.Rx += S(w * 0.5 + 1) * 0.02; b.Lz += S(w * 0.5 + 0.8) * 0.014; b.Rz -= S(w * 0.5 + 1.7) * 0.014; b.Le += r * 3; b.Re += S(w - 1.4) * 3; b.Lr += S(w * 0.5 + 0.4) * 5; b.Rr -= S(w * 0.5 + 1.3) * 5; b.cw += S(w * 0.5 + 0.3) * 1.8; b.ct += S(w * 0.5) * 0.9; b.hl -= r; b.px += S(w * 0.5) * 0.014;
     if (s.hang) { b.ly += s.hang + q * 0.02; b.ry += s.hang + 0.05 + q * 0.03; b.py += s.hang; } return b;
   }
   const walkFoot = (ph, a) => { ph -= Math.floor(ph); if (ph < 0.6) return [a - (2 * a * ph) / 0.6, 0]; const k = (ph - 0.6) / 0.4; return [-a + 2 * a * ease(k), S(k * PI)]; };
 
+  const t2 = (f) => f.t || 0;
   // f: motorun dövüşçüsü, r: görüntü tarafının notları { t, dist, hitLow, side }
   EP.poseOf = function (f, r) {
     const id = f.id, t = r.t, st = f.st, i0 = idle(id, t), hang = ST[id].hang || 0;
@@ -203,15 +214,29 @@
     switch (st) {
       case 'idle': if (r.yuk) { i0.py -= 0.05; i0.cl += 10; i0.hl += 16; i0.lk += 10; i0.rk += 10; i0.Ly += 0.12; i0.Ry += 0.1; return i0; } return r.intro > 0 ? mix(i0, breathe(P({}, N.tall), t), ease(cl(r.intro))) : i0;
       case 'walk': {
-        const Y = ST[id].y, fw = f.vx * f.face > 0, run = Math.abs(f.vx) > 5.8, a = run ? 0.25 : Y && Y.a, ph = r.dist / (run ? 0.9 : Y ? Y.n : 1); if (hang) { i0.pl += fw ? 12 : -8; i0.cl += fw ? 14 : -8; i0.rx -= fw ? 0.14 : -0.1; i0.lx -= fw ? 0.06 : -0.06; return i0; }
+        const Y = ST[id].y, fw = f.vx * f.face > 0, run = Math.abs(f.vx) > 5.8, a = run ? 0.25 : Y && Y.a, ph = r.dist / (run ? 0.9 : Y ? Y.n : 1); if (hang) { // süzülürken kollar ve bacaklar suda gibi arkadan gelir
+          const u = t * 0.075, d = fw ? 1 : -1, k = cl(t2(f) / 14); i0.pl += (fw ? 13 : -9) * k; i0.cl += (fw ? 15 : -8) * k; i0.cw += S(u) * 7; i0.pw -= S(u) * 5; i0.ct += S(u * 0.9 + 1) * 3; i0.rx -= (fw ? 0.14 : -0.1) * k - S(u - 0.9) * 0.05; i0.lx -= (fw ? 0.06 : -0.06) * k + S(u - 0.5) * 0.04; i0.ly += S(u - 0.4) * 0.03;
+          i0.Lx += -0.09 * d * k + S(u - 0.7) * 0.09; i0.Ly += S(u - 0.2) * 0.07 + 0.04 * k; i0.Lz -= 0.07 * k + S(u - 1) * 0.04; i0.Lr += S(u - 1.2) * 22; i0.Le += S(u - 0.9) * 10; i0.Rx += -0.14 * d * k - S(u - 0.7) * 0.1; i0.Ry += 0.1 * k + S(u - 1.6) * 0.07; i0.Rz += 0.05 * k + S(u) * 0.04; i0.Rr += S(u - 1.9) * 22; i0.Re += S(u - 1.4) * 10; return i0; }
         const [x, h] = walkFoot(fw ? ph : -ph, a), [y, j] = walkFoot((fw ? ph : -ph) + 0.5, a), w = S(ph * PI * 2); i0.lx += x; i0.ly += h * (run ? 0.16 : 0.07 * Y.k); i0.lp += h * 18; i0.rx += y; i0.ry += j * (run ? 0.2 : 0.08 * Y.k); i0.rp += j * 26; i0.py += Math.abs(w) * Y.z - 0.02;
-        i0.cl += fw ? (run ? 16 : Y.e) : -3; i0.pl += fw ? (run ? 10 : Y.e * 0.6) : -2; i0.cw += w * Y.s; i0.pw -= w * Y.s * 0.8; i0.Lx -= w * Y.s * 0.006; i0.Rx += w * Y.s * 0.006; return i0; }
+        i0.cl += fw ? (run ? 16 : Y.e) : -3; i0.pl += fw ? (run ? 10 : Y.e * 0.6) : -2; i0.cw += w * Y.s; i0.pw -= w * Y.s * 0.8; 
+        // Kollar karşı bacakla salınır. El dirseğin, dirsek omzun biraz arkasından gelir, adım basınca omuzlar ağırlığı karşılar
+        const W = ph * PI * 2, w1 = S(W - 0.45), w2 = S(W - 0.95), b2 = S(W * 2 - 0.7), [ax, ay, az, ae] = Y.kol, hz = run ? 1.9 : 1;
+        i0.Lx -= w1 * ax * hz; i0.Ly += (0.5 * b2 - 0.35 * w2) * ay * hz; i0.Lz += w2 * az * hz; i0.Le += w2 * ae; i0.Lr += w2 * 12;
+        i0.Rx += w1 * ax * hz; i0.Ry += (0.5 * b2 + 0.35 * w2) * ay * hz; i0.Rz -= w2 * az * hz; i0.Re -= w2 * ae; i0.Rr -= w2 * 12;
+        if (i0.Lc < 0.9) i0.Lc = Math.max(0, i0.Lc + 0.1 * S(W - 1.5)); if (i0.Rc < 0.9) i0.Rc = Math.max(0, i0.Rc - 0.1 * S(W - 1.5));
+        i0.ct += w * Y.v * 0.7; i0.pt -= w * Y.v; i0.pz += w * 0.012 * Y.v * 0.4; i0.cl += S(W * 2 - 0.4) * 1.3; i0.hw -= w * Y.s * 0.35; i0.hl -= b2 * 1.2; return i0; }
       case 'crouch': { const c = P({}, crouch); for (const k of ['Lc', 'Rc']) if (ST[id].d[k]) c[k] += ST[id].d[k]; c.py += S(t * 0.08) * 0.008; return c; }
       case 'jump': { const c = P({}, f.float > 0 ? A.float[1] : air), k = cl((f.vy + 8) / 16); if (!f.float) { c.ly += 0.14 * k; c.ry += 0.1 * k; c.Ly += 0.12 * (1 - k); c.Ry += 0.16 * (1 - k); c.pl += f.vx * f.face * 2; } return c; }
       case 'charge': { const c = P({}, A.charge[0]), z = f.charge / 50; c.py -= z * 0.06; c.px += S(t * 2.3) * 0.008 * (1 + z); c.Rx -= z * 0.1; c.cw -= z * 10; return c; }
       case 'attack': return attack(f, t);
       case 'grab': return grabbing(f, t);
       case 'tepe': { const c = P({}, A.denge[1]), w = S(t * 0.16); c.ct += w * 5; c.Ly += w * 0.08; c.Ry -= w * 0.08; c.px += w * 0.015; c.py -= 0.1 * (1 - cl(f.t / 8)); return c; }
+      case 'bar': {
+        const n = f.t - f.vur, as = P({}, A.asili[1]), w = S(t * 0.07), sal = (f.salla || 0) / 10; as.lx += w * 0.08 + sal * S(t * 0.9) * 0.16; as.rx += S(t * 0.07 - 0.6) * 0.09 + sal * S(t * 0.9 - 0.5) * 0.18; as.cw += w * 5; as.pl += w * 3 + sal * S(t * 0.9) * 10;
+        if (f.t < EP.BAR.CIK) return mix(A.denge[1], as, ease(cl(f.t / 9))); if (n < 0 || n > 15) return as; if (n <= 4) return mix(as, A.barvur[0], out(n / 4)); if (n <= 7) return mix(A.barvur[0], A.barvur[1], out((n - 4) / 2)); return mix(A.barvur[1], as, ease(cl((n - 8) / 7))); }
+      case 'hipno': {
+        const u = f.buyu === 'uyku', c = P({}, u ? N.uykulu : N.dalgin), k = S(t * (u ? 0.035 : 0.05)), q = S(t * (u ? 0.035 : 0.05) - 0.8), sr = cl(1 - (r.sars === undefined ? 99 : r.sars) / 9);
+        c.ct += k * 5; c.ht += q * 9; c.hl += S(t * 0.1) * 2 - sr * 26; c.cl += q * 3 - sr * 15; c.cw -= sr * 18; c.px += k * 0.02 - sr * 0.05; c.Lx += q * 0.05; c.Rx += S(t * 0.05 - 1.3) * 0.05; c.Lz += k * 0.03; c.Rz += k * 0.03; return mix(i0, c, ease(cl(f.t / (u ? 22 : 12)))); }
       case 'lock': { const n = Math.floor(f.t / 8), k = cl((f.t % 8) / 3), q = [A.jab, A.cross, A.kick, A.jab, A.upper, A.cross][n % 6]; return mix(q[0], q[1], out(k)); }
       case 'hit': case 'broken': {
         if (st === 'broken') { const c = P({}, N.dizzy); c.cl += S(t * 0.09) * 9; c.ct += S(t * 0.07) * 12; c.ht += S(t * 0.07 + 1) * 16; c.px += S(t * 0.07) * 0.05; return c; }
@@ -239,7 +264,8 @@
     if (f.tek) return mix(c, dur('selam'), g(94, 114));
     if (f.rol !== 1) c = mix(mix(c, N.kaldir, g(D.YURU - 4, D.TUT - 2)), N.dostca, g(D.TUT + 6, D.KALK));
     const geri = P({ Rx: 0.16, Ry: -0.06, Rz: 0.2, Rc: 1, Rr: 88, cw: 38 }, N.dostca), v = g(D.KALK + 4, D.KALK + 18), w = g(D.TOK - 9, D.TOK); c = mix(mix(c, geri, v), dur('tokus'), w); c.cl -= 3 * S(cl((n - D.TOK) / 9) * PI); c.hl += 8 * S(cl((n - D.TOK - 12) / 22) * PI); // tokuşma sekmesi ve kısa baş selamı
-    const k1 = g(D.TUT - 12, D.TUT) * (1 - v), kk = g(D.TUT + 6, D.KALK); c.tut = k1 > w ? { x: f.tut, y: 0.86 + 0.24 * kk + 0.03 * S(cl((n - D.KALK + 8) / 10) * PI * 2), z: 0.16, u: 0.055, k: k1 } : { x: f.tut, y: 1.2, z: 0.14, u: 0.118 + 0.02 * S(cl((n - D.TOK) / 9) * PI), k: w }; return c;
+    const k1 = g(D.TUT - 12, D.TUT) * (1 - v), kk = g(D.TUT + 6, D.KALK); const ust = f.rol !== 1; // kaldıran üstten, kalkan alttan bileğe sarılır
+    c.tut = k1 > w ? { tur: 'kavra', x: f.tut, y: 0.84 + 0.24 * kk + 0.03 * S(cl((n - D.KALK + 8) / 10) * PI * 2), z: 0.16, ust, k: k1 } : { tur: 'tok', x: f.tut, y: 1.19, z: 0.15, u: 0.03 * S(cl((n - D.TOK) / 9) * PI), k: w }; if (k1 > w) { c.Rc = 0.15 + 0.5 * g(D.TUT - 5, D.TUT + 3); } return c;
   }
   function breathe(b, t) { const r = S(t * 0.06); b.cl -= r * 1.5; b.py += r * 0.004; b.Ly += r * 0.008; b.Ry += r * 0.008; return b; }
   const ES = { punch: ['jab', 'cross'], palm: ['palm', 'cross'], hizli: ['seri', 'seri2'], hook: ['hook', 'hook2'], back: ['back', 'kiris'], tokmak: ['tokmak', 'cross'], mizrak: ['mizrak', 'mizrak2'], pence: ['pence', 'pence2'], itme: ['itme', 'itme2'] }; // art arda yumrukta eller sırayla vurur

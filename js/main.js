@@ -226,6 +226,7 @@
     L.push(['capraz', `Zıplarken atış${tus(B.SIG)} ya da dalış${tus(B.E)} ile vur`, (e) => e.type === 'hit' && e.i === 0 && (e.m.slot === 'aE' || (e.m.slot === 'proj' && e.capraz))]);
     L.push(['karsi', `Eş dövüşürken bir vuruşunu karşıla${tus(B.TUT)}`, (e) => e.type === 'karsi' && e.i === 0]);
     L.push(['tepe', 'Zıplayıp eşin tepesine çık', (e) => e.type === 'tepe' && e.i === 0]);
+    L.push(['bar', 'Eşin tepesindeyken yukarı bas, can barına asılıp yumrukla', (e) => e.type === 'bar' && e.k === 'vur' && e.i === 0]); if (id === 'Ne' || id === 'He') L.push(['buyu', `${M.move.n}${tus(B.MOVE)} ile eşi ${id === 'Ne' ? 'hipnotize et' : 'uyut'}`, (e) => e.type === 'buyu' && e.i === 1]);
     L.push(['alcak', `Gard alan eşin gardını Taş Vuruşu${tus(B.E)} ile kır`, (e) => e.type === 'break' && e.i === 1]);
     L.push(['anti', `Zıplayan eşi ${M.anti.n}${tus(B.ANTI)} ile düşür`, (e) => e.type === 'hit' && e.i === 0 && e.m.slot === 'anti' && e.hava]);
     L.push(['super', `${M.super.n}${tus(B.S)}: süperini kullan`, (e) => e.type === 'super' && e.i === 0]); return L;
@@ -311,16 +312,18 @@
   let VW = 960, VH = 540, sc = 1; const hudScale = () => fit.k || 1;
   function fit() { const w = ui.clientWidth, h = ui.clientHeight, pr = Math.min(GRADES[grade].ui, g.devicePixelRatio || 1); sc = Math.min(h / 540, w / (w < h ? 620 : 900)); VW = w / sc; VH = h / sc; if (fit.k !== sc) { fit.k = sc; game.style.setProperty('--hs', sc); } sc *= pr; const W = Math.round(w * pr), H = Math.round(h * pr); if (ui.width !== W || ui.height !== H) { ui.width = W; ui.height = H; } }
   const mix2 = (c) => { const n = parseInt(c.slice(1), 16), f = (v) => Math.round(v * 0.62).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); };
-  const H = EP.makeHud(cx), Y = (H.yazi = EP.makeYazi($('yazi'))), T = H.text, mix = H.mix; if (Y) game.classList.add('yazi3'); const STEEL = ['#4a5266', '#1b1f2b', '#0d1019'], cut = {}, was = [EP.HP, EP.HP], kick = [0, 0], deny = [0, 0];
+  const H = EP.makeHud(cx), Y = (H.yazi = EP.makeYazi($('yazi'))), T = H.text, mix = H.mix; if (Y) game.classList.add('yazi3'); const STEEL = ['#4a5266', '#1b1f2b', '#0d1019'], cut = {}, was = [EP.HP, EP.HP], kick = [0, 0], sok = [0, 0], deny = [0, 0];
   // Bir oyuncunun göstergeleri. Sol taraf için ölçülür, sağ taraf izdüşümde aynalanır
   function side(i) {
     const f = s.f[i], L = label(i), G = EP.cast[f.id].glow, W = Math.min(400, VW / 2 - 118), x0 = 84, m = i ? -1 : 1, X = (x) => (i ? VW - x : x), al = i ? 'right' : 'left', low = f.hp < 250, t = state.t;
     if (f.hp < was[i]) kick[i] = Math.min(1, 0.35 + (was[i] - f.hp) / 160); was[i] = f.hp; const j = calm ? 0 : (kick[i] *= 0.88), sway = calm ? 0 : S(t * 0.018 + i * 2) * 0.02, top = H.plane({ px: 24, py: 34, yaw: 0.4 + sway + j * 0.1, pitch: 0.42 + j * 0.25, vy: 96, dx: S(t * 1.9) * j * 5, dy: S(t * 2.7) * j * 4, mir: i }), q4 = H.quad;
+    // bar baskınında can barı yerinden çıkar, sahnede zincirlerin ucundadır (vfx.js)
+    const ust = (sok[i] += ((s.f[1 - i].st === 'bar' ? 1 : 0) - sok[i]) * 0.16) > 0.01 ? (x, y, z) => { const p = top(x, y, z); return [p[0], p[1] - sok[i] * 110, p[2]]; } : top;
     // can barı: çelik yuva, içinde kabarık cam çubuk. Dıştan ortaya doğru azalır
-    H.slab(top, q4(x0 - 8, 16, W + 16, 34, -0.35), 0, 20, STEEL, '#2b3040', { drop: 12 }); H.hole(top, q4(x0 - 1, 21, W + 3, 24, -0.35), 0.5);
-    const bar = (v, z, d, c, sd, o) => { const w = W * v; if (w >= 2) return H.slab(top, q4(x0 + W - w, 22.5, w, 21, -0.35), z, d, c, sd, o); };
+    H.slab(ust, q4(x0 - 8, 16, W + 16, 34, -0.35), 0, 20, STEEL, '#2b3040', { drop: 12 }); H.hole(ust, q4(x0 - 1, 21, W + 3, 24, -0.35), 0.5);
+    const bar = (v, z, d, c, sd, o) => { const w = W * v; if (w >= 2) return H.slab(ust, q4(x0 + W - w, 22.5, w, 21, -0.35), z, d, c, sd, o); };
     const gc = combo[1 - i] ? '#ff2d2d' : '#e8ecf6'; if (ghost[i] > f.hp) bar(ghost[i] / EP.HP, 3, 3, [mix(gc, 0.3), gc, mix(gc, -0.2)], gc); const c = low ? (t % 24 < 12 ? '#ff3b2f' : '#ff7a2a') : '#ffae17';
-    if (bar(f.hp / EP.HP, 9, 9, [mix(c, 0.75), mix(c, 0.12), mix(c, -0.14)], mix2(c), low ? { glow: '#ff3b2f' } : 0)) { const w = (W * f.hp) / EP.HP, a = x0 + W - w; cx.fillStyle = 'rgba(255,255,255,.34)'; H.path(q4(a + 3, 24.5, Math.max(0, w - 6), 4.5, -0.35).map((p) => top(p[0], p[1], 9))); cx.fill(); const u = ((t * 3.2) % (W * 2.4)) + x0; if (!calm && u > a + 8 && u < x0 + W - 46) { cx.fillStyle = 'rgba(255,255,255,.3)'; H.path(q4(u, 22.5, 34, 21, -0.35).map((p) => top(p[0], p[1], 9))); cx.fill(); } }
+    if (bar(f.hp / EP.HP, 9, 9, [mix(c, 0.75), mix(c, 0.12), mix(c, -0.14)], mix2(c), low ? { glow: '#ff3b2f' } : 0)) { const w = (W * f.hp) / EP.HP, a = x0 + W - w; cx.fillStyle = 'rgba(255,255,255,.34)'; H.path(q4(a + 3, 24.5, Math.max(0, w - 6), 4.5, -0.35).map((p) => ust(p[0], p[1], 9))); cx.fill(); const u = ((t * 3.2) % (W * 2.4)) + x0; if (!calm && u > a + 8 && u < x0 + W - 46) { cx.fillStyle = 'rgba(255,255,255,.3)'; H.path(q4(u, 22.5, 34, 21, -0.35).map((p) => ust(p[0], p[1], 9))); cx.fill(); } }
     // gard
     const gx = x0 + W * 0.5, gw = W * 0.5 - 4; H.slab(top, q4(gx - 4, 56, gw + 8, 12, -0.35), 0, 9, STEEL, '#232838', { rim: 'rgba(255,255,255,.3)' }); const gn = (gw * f.guard) / 100, gd = f.st === 'broken' ? '#ff3b2f' : f.guard < 35 ? '#ff9a3a' : '#62cdff'; if (gn > 2) H.slab(top, q4(gx + gw - gn, 58.5, gn, 7, -0.35), 5, 5, [mix(gd, 0.7), gd, mix(gd, -0.2)], gd);
     for (let k = 0; k < 2; k++) { const p = top(x0 + W - 18 - k * 27, 84, 4); H.gem(p[0], p[1], 9.5 * p[2], s.wins[i] > k, t); }

@@ -5,6 +5,7 @@
   const ONE = { sig: B.SIG, anti: B.ANTI, bond: B.BOND, move: B.MOVE, tut: B.TUT }; // özel hareketin tek tuşu, iki tuşlu yol da geçerli
   const STAGE = (EP.STAGE = 1240);
   const HP = (EP.HP = 1000);
+  EP.GOVDE = 70; // iki dövüşçünün gövdeleri arasındaki en kısa uzaklık
   const EDGE = 48; // duvara en yakın durulabilecek yer
   const ROUND_FRAMES = 60 * 60;
   const TOL = 5; // iki tuşun aynı anda sayılması için kare toleransı
@@ -16,7 +17,7 @@
       hp: HP, bar: 0, guard: 100, st: 'idle', t: 0, move: null, mt: 0, hitAt: -99, contact: 0, nhit: 0,
       stun: 0, pr: { P: 99, K: 99, E: 99, S: 99, sig: 99, anti: 99, bond: 99, move: 99, tut: 99 }, used: {}, prev: 0, inp: 0, chain: 0,
       armor: 0, ozone: 0, fluid: 0, squeak: 0, balon: 0, bleach: 0, stored: 0, combo: 0, float: 0, airAct: 0,
-      charge: 0, power: 0, inv: 0, tepeT: 0, passT: 0, flash: 0,
+      charge: 0, power: 0, inv: 0, tepeT: 0, passT: 0, flash: 0, baskin: 0, buyu: '', buyuN: 0, duman: 0, uyanik: 0,
     };
   }
 
@@ -49,6 +50,7 @@
   }
 
   function read(f, inp) {
+    for (const [k, b] of [['l', B.L], ['r', B.R]]) { if (inp & b && !(f.prev & b)) f.pr[k] = 0; else if (!(f.pr[k] > 98)) f.pr[k] = (f.pr[k] === undefined ? 98 : f.pr[k]) + 1; }
     for (const k of ['P', 'K', 'E', 'S']) {
       if (inp & B[k] && !(f.prev & B[k])) { f.pr[k] = 0; f.used[k] = 0; } else if (f.pr[k] < 99) f.pr[k]++;
     }
@@ -60,6 +62,8 @@
 
   // Zıplarken aynı tuşlar havanın karşılığını yapar: atış çapraz iner, tutuş havada kapar, geri kalanı çapraz dalar
   const inAir = (f, n) => (n === 'sig' ? EP.hava[f.id] : n === 'bond' ? EP.ortak.hava : n === 'move' || n === 'anti' ? EP.kit[f.id].aE : null);
+  // Hikaye tuşu Obsidyen ve Kehribar'da iki iş yapar: düz basınca büyü, yön tuşuyla birlikte ya da havada eski hareket
+  const yonlu = (f, m, air) => (m && m.slot === 'move' && EP.yon[f.id] && (air || f.inp & (B.L | B.R)) ? EP.yon[f.id] : m);
   function wanted(f) {
     const p = f.pr.P <= TOL, k = f.pr.K <= TOL, e = f.pr.E <= TOL, mv = EP.moves[f.id], air = f.y > 0;
     let slot = null, one = null;
@@ -70,7 +74,7 @@
     else if (e && p) slot = 'bond';
     else if (e && k) slot = 'move';
     if (slot) {
-      const m = mv[slot] || EP.ortak[slot];
+      const m = yonlu(f, mv[slot] || EP.ortak[slot], air);
       return !air || m.airOk ? m : inAir(f, slot);
     }
     const N = EP.kit[f.id], low = f.inp & B.D;
@@ -88,7 +92,7 @@
   function control(s, f, o) {
     const inp = f.inp, st = EP.stats[f.id], air = f.y > 0;
     let w = wanted(f); if (w && w.proj && EP.projs[w.proj].bir && s.proj.some((p) => p.o === f.i && EP.projs[p.k].bir)) w = null; // küre, hortum ve cevher aynı anda tektir
-    if (f.st === 'tepe') return tepede(s, f, o);
+    if (f.st === 'tepe') return tepede(s, f, o); if (f.st === 'bar') return;
     if (o.st === 'tepe' && o.t > 5 && (free(f) || f.st === 'block') && (f.pr.bond <= TOL || f.pr.tut <= TOL || (f.pr.E <= TOL && f.pr.P <= TOL))) { consume(f, EP.ortak.kap); return yakala(s, f, o, EP.ortak.kap); } // başının üstündekini yakalar
     if (w) {
       const cur = f.st === 'attack' ? f.move : null;
@@ -126,7 +130,7 @@
         if (l && r) { f.vx = 0; if (f.st !== 'idle') setSt(f, 'idle'); }
         else {
           const d = r ? 1 : -1;
-          f.vx = d * (d === f.face ? st.speed : st.back) * spd;
+          f.vx = d * (d === f.face ? st.speed : st.back) * spd * (f.duman > 20 ? 0.7 : 1);
           if (f.st !== 'walk') setSt(f, 'walk');
         }
       } else { f.vx = 0; if (f.st !== 'idle') setSt(f, 'idle'); }
@@ -146,7 +150,7 @@
   const BOY = (f) => (f.st === 'crouch' ? 72 : 104);
   function sicra(s, f, d, vy) { const st = EP.stats[f.id]; setSt(f, 'jump'); f.vy = vy || st.jump * 0.8; f.vx = d * st.jx; f.airAct = 0; f.tepeT = 40; ev(s, 'jump', { i: f.i }); }
   function tepeyeCik(s, f, o) {
-    if (f.st !== 'jump' || f.tepeT || f.float || f.vy > 0 || Math.abs(f.x - o.x) > 30 || o.y > 0 || o.fluid || o.inv || !(free(o) || o.st === 'block')) return;
+    if (f.st !== 'jump' || f.tepeT || f.float || f.vy > 0 || Math.abs(f.x - o.x) > 46 || o.y > 0 || o.fluid || o.inv || !(free(o) || o.st === 'block')) return;
     const h = BOY(o); if (f.y > h + 12 || f.y < h - 22) return;
     setSt(f, 'tepe'); f.vx = f.vy = 0; f.y = h; ev(s, 'tepe', { i: f.i });
   }
@@ -158,9 +162,34 @@
     if (['P', 'K', 'E', 'sig', 'move', 'anti'].some(basti)) {
       const m = EP.ortak.ez; consume(f, m); strike(s, f, o, m, { dir: f.face, dmg: m.dmg, gd: m.gd, hs: m.hs, bs: m.bs, kb: m.kb, x: o.x, y: 96, tepe: 1 }); if (f.st === 'tepe') sicra(s, f, d || f.face); return;
     }
-    if (inp & B.U) return sicra(s, f, d, EP.stats[f.id].jump);
+    if (inp & B.U) { if (f.baskin) return sicra(s, f, d, EP.stats[f.id].jump); f.baskin = 1; setSt(f, 'bar'); f.vx = f.vy = 0; f.barx = clamp(o.x, 150, STAGE - 150); f.bary = f.y; f.barx0 = f.x; f.bart = EP.BAR.SURE; f.barn = 0; f.vur = -99; ev(s, 'bar', { k: 'sicra', i: f.i, d: o.i }); return; }
     if (f.t > 75 || inp & B.D) sicra(s, f, d || f.face);
   }
+
+  // Rakip öbür yana geçtiği anda dövüşçü ona döner. Yalnızca vuruşun hazırlığı ve etkin kareleri yönünü korur
+  function don(f, o) {
+    const m = f.st === 'attack' && f.move; if (!(free(f) || f.st === 'jump' || f.st === 'charge' || f.st === 'block' || f.st === 'getup' || f.st === 'tepe' || (m && !m.grab && f.mt > m.s + m.a))) return;
+    if (f.st !== 'tepe' && Math.abs(o.x - f.x) > 2) f.face = o.x > f.x ? 1 : -1;
+  }
+
+  // Bar baskını: rakibin başından yukarı sıçrayıp onun can barına tutunur, yumruk ya da tekme tuşuyla bara vurur.
+  // Süre bitince tutamak kopar. Rakip zıplayıp vurarak indirir ya da sağa sola basarak barı sallayıp süreyi kısaltır. Bir rauntta bir kez yapılır ve raundu bitiremez
+  EP.BAR = { CIK: 16, SURE: 150, ARA: 15, Y: 150, DMG: 17, SALLA: 7 };
+  function barda(s, f, o) {
+    const Q = EP.BAR, u = Math.min(1, f.t / Q.CIK), e = 1 - (1 - u) * (1 - u); f.vx = f.vy = 0; f.x = f.barx0 + (f.barx - f.barx0) * e; f.y = f.bary + (Q.Y - f.bary) * e;
+    if (f.t < Q.CIK) return; if (f.t === Q.CIK) ev(s, 'bar', { k: 'tut', i: f.i, d: o.i });
+    if (o.y <= 0 && (o.pr.l === 0 || o.pr.r === 0) && !['down', 'ko', 'hipno'].includes(o.st)) { f.bart -= Q.SALLA; f.salla = 10; ev(s, 'bar', { k: 'salla', i: f.i, d: o.i }); } if (f.salla > 0) f.salla--;
+    if (['P', 'K', 'E'].some((k) => f.pr[k] <= TOL && !f.used[k]) && f.t - f.vur >= Q.ARA) {
+      for (const k of ['P', 'K', 'E']) f.used[k] = 1; f.vur = f.t; f.barn++;
+    }
+    if (f.t === f.vur + 5) { const n = Math.min(o.hp - 1, Math.round(Q.DMG * EP.stats[f.id].dmg)); o.hp -= n; if (n > 0) gain(f, 1.5); s.stop = Math.max(s.stop, 3); ev(s, 'bar', { k: 'vur', i: f.i, d: o.i, dmg: n, n: f.barn, y: f.y + 120, x: f.x }); }
+    if (--f.bart <= 0 || (f.inp & B.D && f.t > Q.CIK + 4)) { const kop = f.bart <= 0; setSt(f, 'jump'); f.vy = 1; f.vx = -o.face * 1.5; f.airAct = 1; f.tepeT = 60; ev(s, 'bar', { k: kop ? 'kop' : 'birak', i: f.i, d: o.i }); }
+  }
+
+  // Büyü: hipnoz (Obsidyen) ve uyku (Kehribar'ın dumanı). Büyülenen kıpırdamaz, tuşlara basarak daha çabuk uyanır
+  function buyule(s, o, tur, n) { Object.assign(o, { move: null, vx: 0, buyu: tur, buyuN: 0, stun: n, duman: 0, combo: 0, charge: 0 }); setSt(o, 'hipno'); ev(s, 'buyu', { i: o.i, k: tur }); }
+  function uyan(s, f) { f.buyu = ''; f.uyanik = EP.UYANIK; }
+  EP.UYANIK = 420; // uyanan dövüşçü bu kadar kare yeniden büyülenmez
 
   function advance(s, f, o) {
     const st = EP.stats[f.id];
@@ -186,12 +215,15 @@
     } else if (f.st === 'getup') {
       if (f.t > 14) { setSt(f, 'idle'); f.inv = 8; f.combo = 0; }
     } else if (f.st === 'tepe') { f.y += (BOY(o) - f.y) * 0.5; f.x += (o.x - f.x) * 0.5; }
+    else if (f.st === 'bar') barda(s, f, o);
+    else if (f.st === 'hipno') { f.vx *= 0.8; f.stun -= 1 + (Object.values(f.pr).some((v) => v === 0) ? 2 : 0); if (f.stun <= 0 && f.y <= 0) { setSt(f, 'idle'); f.combo = 0; } }
     else if (f.st === 'grab') grab(s, f, o);
+    if (f.buyu && f.st !== 'hipno') uyan(s, f);
     else if (f.st === 'lock') lock(s, f, o);
 
     // yerçekimi
     if (f.y > 0 || f.vy > 0) {
-      if (f.st !== 'held' && f.st !== 'grab' && f.st !== 'tepe' && !(f.st === 'attack' && f.move.meteor)) {
+      if (f.st !== 'held' && f.st !== 'grab' && f.st !== 'tepe' && f.st !== 'bar' && !(f.st === 'attack' && f.move.meteor)) {
         let gr = f.st === 'launched' ? (f.balon > 0 ? 0.045 : 0.62) : st.grav; // balonun içindeki ağır ağır yükselir
         if (f.float > 0) { f.float--; gr = f.vy < 0.4 ? 0.02 : 0.35; if (f.vy < -0.6) f.vy = -0.6; }
         f.vy -= gr; f.y += f.vy;
@@ -205,7 +237,7 @@
       }
     }
     if (f.st !== 'held') f.x = clamp(f.x + f.vx, EDGE, STAGE - EDGE);
-    for (const k of ['armor', 'ozone', 'fluid', 'squeak', 'balon', 'bleach', 'inv', 'passT', 'flash', 'tepeT']) if (f[k] > 0) f[k]--;
+    for (const k of ['armor', 'ozone', 'fluid', 'squeak', 'balon', 'bleach', 'inv', 'passT', 'flash', 'tepeT', 'uyanik']) if (f[k] > 0) f[k]--;
     if (f.st !== 'block' && f.guard < 100) f.guard = Math.min(100, f.guard + 0.22);
     if (f.stored > 0 && s.frame % 6 === 0) f.stored = Math.max(0, f.stored - 0.7);
   }
@@ -231,6 +263,10 @@
       const d = f.inp & (f.face > 0 ? B.L : B.R) ? -1 : 1;
       f.x = clamp(f.x + f.face * d * m.blink, EDGE, STAGE - EDGE);
       f.face = o.x >= f.x ? 1 : -1; ev(s, 'blink', { i: f.i });
+    }
+    if (m.hipno) { // bakışını ayırmayan, yerdeki ve gard almayan rakip aynaya kapılır
+      const d = (o.x - f.x) * f.face, bakar = (f.x - o.x) * o.face > 0, acik = free(o) || o.st === 'attack' || o.st === 'charge';
+      const ok = d > 0 && d < m.hipno[0] && o.y <= 0 && bakar && acik && !blocking(o, f.x) && o.st !== 'crouch' && !o.uyanik && !invuln(o) && !karsilar(o); ev(s, 'ayna', { i: f.i, d: o.i, ok }); if (ok) buyule(s, o, 'hipnoz', m.hipno[1]);
     }
     if (m.self) f.hp = Math.max(1, f.hp - m.self);
     if (m.fire) s.fires.push({ x: f.x, life: 200 });
@@ -377,6 +413,7 @@
     hurt(s, a, d, m, o.dmg, o);
     s.stop = Math.max(s.stop, m.slot === 'super' ? 14 : o.dmg > 70 ? 12 : o.dmg > 42 ? 7 : 4); // darbe ağırlaştıkça duraklama uzar
     if (d.hp <= 0) { s.stop = 16; return 'hit'; }
+    if (d.st === 'hipno' && d.buyu === 'hipnoz' && !o.proj && m.tier <= 2 && d.buyuN < 3 && d.stun > 8) { d.buyuN++; d.vx = 0; d.sars = s.frame; return 'hit'; } // hipnoz ilk üç hafif vuruşta bozulmaz
     d.move = null; d.float = 0; d.face = -dir || d.face;
     const kb = dir * o.kb * EP.stats[d.id].weight;
     if (o.up || was || d.combo > 9) { d.st = 'launched'; d.t = 0; d.vy = (o.up || 4) * (EP.stats[d.id].weight > 1.2 ? 1.08 : 1); d.y = Math.max(d.y, 0.1); d.vx = kb * 0.7; }
@@ -416,7 +453,7 @@
       if (f.st === 'held' || o.st === 'held' || o.st === 'grab' || o.st === 'lock') continue;
       const dir = m.around ? (o.x >= f.x ? 1 : -1) : f.face;
       if (m.grab) {
-        const uygun = m.grab.hava ? o.y > 0 && (o.st === 'jump' || o.st === 'attack' || o.st === 'hit' || (o.st === 'launched' && o.combo < 4 && o.y > 24)) : o.y <= 0 && (free(o) || o.st === 'attack' || o.st === 'charge' || o.st === 'broken');
+        const uygun = m.grab.hava ? o.y > 0 && (o.st === 'jump' || o.st === 'attack' || o.st === 'hit' || (o.st === 'launched' && o.combo < 4 && o.y > 24)) : o.y <= 0 && (free(o) || o.st === 'attack' || o.st === 'charge' || o.st === 'broken' || o.st === 'hipno');
         if (!uygun || o.fluid || ikili) continue;
         yakala(s, f, o, m);
         continue;
@@ -436,6 +473,7 @@
 
   function patla(s, p, d) { ev(s, 'patla', { x: p.x, y: Math.max(20, p.y), k: p.k, i: p.o }); p.k = d.patla; const q = EP.projs[p.k]; Object.assign(p, { w: q.w * (1 + p.pow * 0.4), h: q.h, y: q.y, vx: q.hayalet ? 0 : q.vx * Math.sign(p.vx), vy: 0, life: q.hits ? 110 : q.life, dmg: q.dmg, hits: q.hits ? 3 : 1, cd: 0, t: 0 }); }
 
+  EP.DUMAN = 38; // dumanın içinde bu kadar kare kalan uyur
   function projectiles(s) {
     for (const p of s.proj) {
       let d = EP.projs[p.k];
@@ -452,6 +490,9 @@
       d = EP.projs[p.k]; if (p.x < -60 || p.x > STAGE + 60) { if (d.don) p.vx = -p.yon * 2; else p.life = 0; }
       if (p.life <= 0) continue;
       const a = s.f[p.o], o = s.f[1 - p.o];
+      if (p.k === 'duman') { // içinde kalan ağır ağır uyuşur, çıkan ayılır
+        if (o.st !== 'hipno' && !o.uyanik && o.y < 90 && Math.abs(o.x - p.x) < p.w / 2 && !invuln(o) && (o.duman += 2) >= 2 * EP.DUMAN) { if (o.y <= 0 && o.st !== 'launched' && o.st !== 'tepe') { buyule(s, o, 'uyku', 96); p.life = Math.min(p.life, 30); } else o.duman = 2 * EP.DUMAN; } continue;
+      }
       const box = [p.x - p.w / 2, p.x + p.w / 2, p.y - p.h / 2, p.y + p.h / 2];
       for (const q of s.proj) {
         if (q.o === p.o || q.life <= 0 || EP.projs[p.k].hayalet || EP.projs[q.k].hayalet) continue;
@@ -462,6 +503,7 @@
       const m = { slot: 'proj', el: d.el, special: 1, dmg: p.dmg };
       const r = strike(s, a, o, m, { proj: 1, p: p.k === 'patlama' ? null : p, dir: d.hayalet ? (o.x >= p.x ? 1 : -1) : Math.sign(p.vx) || 1, dmg: p.dmg, gd: d.gd, hs: d.hs, bs: d.bs, kb: d.kb, x: o.x, y: clamp(p.y, 20, 300), debuff: d.debuff, el: d.el, up: d.up, balon: d.balon });
       if (r === 'karsi') continue;
+      if (d.patla === 'duman' && r !== 'karsi') { patla(s, p, d); continue; }
       if (d.patla ) ev(s, 'patla', { x: p.x, y: p.y, k: p.k, i: p.o });
       if (p.k === 'cloud') s.stop = 0;
       if (r === 'hit' && d.gain) gain(a, d.gain);
@@ -469,13 +511,14 @@
       if (--p.hits <= 0) p.life = 0;
     }
     s.proj = s.proj.filter((p) => p.life > 0);
+    for (const f of s.f) if (f.duman > 0) f.duman--;
     for (const q of s.fires) q.life--;
     s.fires = s.fires.filter((q) => q.life > 0);
   }
 
   function separate(s) {
     const [a, b] = s.f;
-    const solid = (f) => !['down', 'launched', 'ko', 'getup', 'held', 'grab', 'lock', 'tepe'].includes(f.st);
+    const solid = (f) => !['launched', 'ko', 'held', 'grab', 'lock', 'tepe', 'bar'].includes(f.st), yerde = a.st === 'down' || b.st === 'down' || a.st === 'getup' || b.st === 'getup', G = yerde ? 52 : EP.GOVDE;
     const fl = a.fluid ? a : b.fluid ? b : null, dx = Math.abs(a.x - b.x);
     if (fl) {
       const o = s.f[1 - fl.i];
@@ -485,11 +528,12 @@
       }
       return;
     }
-    if (!solid(a) || !solid(b) || Math.abs(a.y - b.y) > 84 || dx >= 50) return;
-    const push = (50 - dx) / 2, d = a.x < b.x || (a.x === b.x && a.face > 0) ? 1 : -1;
+    if (!solid(a) || !solid(b) || Math.abs(a.y - b.y) > 84 || dx >= G) return;
+    const push = Math.min((G - dx) / 2, 8), // üst üste düşünce bir anda ışınlanmaz, birkaç karede ayrılır
+       d = a.x < b.x || (a.x === b.x && a.face > 0) ? 1 : -1;
     a.x = clamp(a.x - d * push, EDGE, STAGE - EDGE); b.x = clamp(b.x + d * push, EDGE, STAGE - EDGE);
-    const left = 50 - Math.abs(a.x - b.x);
-    if (left > 0) { if (a.x <= EDGE || a.x >= STAGE - EDGE) b.x = clamp(b.x + d * left, EDGE, STAGE - EDGE); else a.x = clamp(a.x - d * left, EDGE, STAGE - EDGE); }
+    const left = Math.min(G - Math.abs(a.x - b.x), 16);
+    if (left > 0 && (a.x <= EDGE || a.x >= STAGE - EDGE || b.x <= EDGE || b.x >= STAGE - EDGE)) { if (a.x <= EDGE || a.x >= STAGE - EDGE) b.x = clamp(b.x + d * left, EDGE, STAGE - EDGE); else a.x = clamp(a.x - d * left, EDGE, STAGE - EDGE); }
   }
 
   function endRound(s, w) {
@@ -531,6 +575,7 @@
     const ord = s.frame & 1 ? s.f : [s.f[1], s.f[0]];
     for (const f of ord) control(s, f, s.f[1 - f.i]);
     for (const f of ord) advance(s, f, s.f[1 - f.i]);
+    for (const f of s.f) if (f.hp > 0) don(f, s.f[1 - f.i]);
     if (s.phase === 'fight') {
       for (const f of ord) tepeyeCik(s, f, s.f[1 - f.i]);
       attacks(s); projectiles(s);
